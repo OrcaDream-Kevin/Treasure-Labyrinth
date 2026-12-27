@@ -157,7 +157,7 @@ function score(n,k){let c=1,sum=0;for(let j=0;j<=n;j++){if(j>=k)sum+=c;c=c*(n-j)
 let W=null,hover=-1,last=0,parts=[];
 const go=(s)=>{W.state=s;W.t=0};
 function enter(){W.x=360;W.y=690;W.door=-1;hover=-1;go('room')}
-function start(w){audio();rec.plays++;save();W={w,rooms:pending,n:0,k:0,t:0};$('start').hidden=true;enter()}
+function start(w){audio();rec.plays++;save();W={w,rooms:pending,n:0,k:0,t:0,gap:HEAD_START,step:0,hit:false};$('start').hidden=true;enter()}
 function finish(res){W.state='end';const s=score(W.n,W.k);rec.list.push({name:W.w.name,score:s,w:W.w});rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
  const many=(n,a,b)=>`${n} ${n==1?a:b}`,rooms=many(W.n,'room','rooms'),low=s<rec.plays;
  const story=`He made it ${rooms} into the labyrinth`+(W.k?`, collecting ${many(W.k,'piece','pieces')} of treasure.`:'. But he did not find any of the treasure!');
@@ -180,15 +180,56 @@ $('home').onclick=()=>$('title').hidden=false;
 function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*720/r.height;return WALLS.findIndex(q=>{path(g,doorShape(q));return g.isPointInPath(x,y)})}
 cv.onpointermove=e=>{hover=W&&W.state=='room'&&W.door<0?doorAt(e):hover;cv.style.cursor=hover>=0?'pointer':''};
 cv.onpointerdown=e=>{if(!W||W.state!='room'||W.door>=0)return;const i=doorAt(e);if(i>=0){audio();W.door=hover=i;W.took=false}};
+// ---- the minotaur: just a distance behind the player (in pixels) until he is close enough to see
+const PLAYER_SPEED=300,MINO_SPEED=PLAYER_SPEED*.8,REACH=95,HEAD_START=REACH+MINO_SPEED*10;
+const FUR='#4a2a1c',FUR_DARK='#311a11',HORN='#d9cfae';
+function minoPos(){const ex=360-W.x,ey=(W.state=='room'||W.state=='fade'||W.from=='room'&&W.state=='mino'?760:W.y+400)-W.y,len=Math.hypot(ex,ey)||1;return[W.x+ex/len*W.gap,W.y+ey/len*W.gap]}
+// seen from behind; x,y = feet. step is 0 or 1 (two-frame walk)
+function minotaur(x,y,step,pose){g.save();g.translate(x,y);oval(g,0,0,48,14,'#0008');
+ const bob=step&&pose==0?-4:0;
+ for(const d of[-1,1]){const lift=(d<0)==(step==0)?-10:0;line(g,[[d*17,-58+bob],[d*24,-30+lift/2],[d*20,-5+lift]],FUR_DARK,19);oval(g,d*20,-4+lift,13,7,'#1a100b')}
+ g.translate(0,bob);
+ line(g,[[0,-58],[step?9:-9,-34],[step?5:-5,-16]],FUR_DARK,5);oval(g,step?5:-5,-14,6,9,'#1a100b');
+ // shaggy back
+ poly(g,[[-22,-52],[-30,-62],[-27,-70],[-40,-92],[-35,-95],[-45,-112],[-28,-124],[-10,-128],[10,-128],[28,-124],[45,-112],[35,-95],[40,-92],[27,-70],[30,-62],[22,-52],[12,-58],[5,-49],[-4,-57],[-13,-48]],FUR);
+ poly(g,[[-42,-108],[-28,-122],[-18,-90],[-22,-56],[-30,-70],[-38,-92]],'#0000002e');
+ line(g,[[0,-118],[-4,-100],[1,-88],[-2,-72]],FUR_DARK,5);
+ oval(g,0,-132,18,17,FUR);poly(g,[[-19,-128],[-10,-116],[-5,-122],[0,-112],[6,-122],[11,-115],[19,-129]],FUR_DARK);
+ for(const d of[-1,1]){poly(g,[[d*15,-134],[d*29,-132],[d*17,-126]],FUR_DARK);
+  poly(g,[[d*9,-145],[d*25,-143],[d*35,-150],[d*40,-168],[d*44,-150],[d*38,-138],[d*26,-133],[d*13,-136]],HORN)}
+ g.restore()}
+// arms and axe: pose 0 carry, 1 half raised, 2 overhead, 3 struck
+function axe(x,y,pose,step){g.save();g.translate(x,y+(step&&pose==0?-4:0));
+ const hand=[[50,-70],[44,-118],[22,-160],[18,-112]][pose];
+ const head=pose==3?[(W.x-x),(W.y-45-y)]:[[66,-150],[70,-182],[8,-228]][pose];
+ const ux=head[0]-hand[0],uy=head[1]-hand[1],len=Math.hypot(ux,uy)||1,nx=ux/len,ny=uy/len,butt=[hand[0]-nx*42,hand[1]-ny*42];
+ if(pose==3){const q=g.createLinearGradient(8,-228,head[0],head[1]);q.addColorStop(0,'#fff0');q.addColorStop(1,'#fffd');
+  g.beginPath();g.moveTo(8,-228);g.quadraticCurveTo(110,-190,head[0]+14,head[1]);g.lineTo(head[0]-10,head[1]-4);g.quadraticCurveTo(55,-170,8,-228);g.fillStyle=q;g.fill()}
+ line(g,[[32,-108],[(32+hand[0])/2+14,(-108+hand[1])/2+10],hand],FUR,16);
+ line(g,[[-34,-108],pose?[(-34+hand[0])/2-14,(-108+hand[1])/2]:[-50,-86+(step?5:-5)],pose?[hand[0]-nx*22,hand[1]-ny*22]:[-48,-62+(step?8:-8)]],FUR,16);
+ line(g,[butt,[head[0]+nx*8,head[1]+ny*8]],'#6b4526',7);
+ g.save();g.translate(...head);g.rotate(Math.atan2(uy,ux)+Math.PI/2);
+ for(const d of[-1,1])poly(g,[[d*3,-7],[d*20,-22],[d*29,-6],[d*29,6],[d*20,20],[d*3,9]],'#aab2bb');
+ for(const d of[-1,1])line(g,[[d*20,-21],[d*28,-6],[d*28,6],[d*20,19]],'#eef3f8',3);
+ oval(g,0,1,6,10,'#555c66');g.restore();
+ oval(g,...hand,9,9,FUR_DARK);g.restore()}
+function thud(v){tone(58,.28,'sine',.32*v);tone(105,.16,'triangle',.2*v);tone(41,.2,'square',.08*v)}
+let minoT=0;
+function chase(dt,moved){
+ W.gap=Math.min(HEAD_START,W.gap-MINO_SPEED*dt+moved); // never falls more than 10s behind
+ const eta=(W.gap-REACH)/MINO_SPEED;minoT+=dt;
+ if(minoT>.4){minoT=0;W.step^=1;if(eta<5)thud(.08+.92*Math.min(1,1-eta/5))}
+ if(W.gap<=REACH){W.gap=REACH;W.from=W.state=='room'?'room':'hall';go('mino')}}
 let stepT=0;
-function walk(tx,ty,dt){const dx=tx-W.x,dy=ty-W.y,d=Math.hypot(dx,dy),m=300*dt;if(d<=m){W.x=tx;W.y=ty;return true}W.x+=dx/d*m;W.y+=dy/d*m;stepT+=dt;if(stepT>.22){stepT=0;tone(70+R(30),.08,'square',.09)}W.walk=true;return false}
+function walk(tx,ty,dt){const dx=tx-W.x,dy=ty-W.y,d=Math.hypot(dx,dy),m=PLAYER_SPEED*dt;if(d<=m){W.x=tx;W.y=ty;return true}W.x+=dx/d*m;W.y+=dy/d*m;stepT+=dt;if(stepT>.22){stepT=0;tone(70+R(30),.08,'square',.09)}W.walk=true;return false}
 function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/1000);last=ms;const t=ms/1000;
  if(!W){return}
  if(W.state!='end')W.t+=dt;W.walk=false;
  if(W.state=='fade'&&W.t>=.375){W.x=360;W.y=750}
+ const was=[W.x,W.y],playing=W.state=='room'||W.state=='hall';
  const rm=W.rooms[W.n],d=W.door>=0?rm.doors[W.door]:null;let front=false,up=false;
  if(W.state=='room'){const to=W.door<0?[360,520]:at(WALLS[W.door],.5,0);if(walk(...to,dt)&&W.door>=0){go('fade');W.turn=W.door-1}}
- else if(W.state=='fade'&&W.t>=.75){W.x=360;W.y=750;go('hall');W.sp=-150;W.dust=null;W.dustT=0}
+ else if(W.state=='fade'&&W.t>=.75){W.x=360;W.y=750;go('hall');W.from=null;W.sp=-150;W.dust=null;W.dustT=0}
  else if(W.state=='hall'){
   if(d.out=='doom'&&W.y<=530){W.dust=W.dust||[];W.dustT=(W.dustT||0)-dt;if(W.dustT<=0){W.dustT=.0175;W.dust.push({x:245+R(230),y:0,r:.8+Math.random()*.8,end:165+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
   if(d.out=='gold'&&!W.took){if(walk(360,440,dt)){W.took=true;W.k++;go('burst');fanfare();parts=[...Array(90)].map(()=>({a:Math.random()*7,v:40+R(160),c:pick(COL)}))}}
@@ -196,15 +237,21 @@ function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/10
   else if(d.out=='doom'&&W.y<190){go('grab');dadum()}}
  else if(W.state=='burst'){if(W.t>.5){front=up=true}if(W.t>2.2)go('hall')}
  else if(W.state=='grab'){W.sp=Math.min(W.y-55,W.sp+dt*1500);if(W.t>1.1)W.y-=dt*200,W.sp-=dt*200;if(W.t>1.9){finish('dead')}}
+ else if(W.state=='mino'){if(W.t>=.85&&!W.hit){W.hit=true;dadum()}if(W.t>2)finish('dead')}
  else if(W.state=='out'&&W.t>.25){W.n++;if(W.n>=33)finish(W.k>=33?'gold':'win');else enter()}
+ if(playing&&(W.state=='room'||W.state=='hall'||W.state=='burst'))chase(dt,Math.hypot(W.x-was[0],W.y-was[1]));
  if(W.state=='end')return;
- const inRoom=W.state=='room'||(W.state=='fade'&&W.t<.375);
+ const inRoom=W.state=='room'||(W.state=='mino'&&W.from=='room')||(W.state=='fade'&&W.t<.375);
  g.save();
  if(inRoom)drawRoom(rm,t,W.n);else drawHall(rm,t,d.out=='gold');
  const took=W.state=='burst'||W.took;
  if(d&&d.out=='gold'&&!inRoom&&!took)loot(rm.loot,360,290+Math.sin(t*3)*3);
  if(!inRoom&&W.dust){if(W.state!='fade')for(const p of W.dust){if(p.y<p.end)p.y+=350*dt;oval(g,p.x,p.y,p.r,p.r,p.c)}}
- wizard(g,W.w,W.x,W.y,1,front,up,W.walk?Math.sin(t*14):0);
+ g.save();if(W.hit){g.translate(W.x,W.y);g.scale(1.25,.35);g.translate(-W.x,-W.y)}
+ wizard(g,W.w,W.x,W.y,1,front,up,W.walk?Math.sin(t*14):0);g.restore();
+ const seen=W.state!='grab'&&!(W.state=='fade'&&!inRoom),[mx,my]=minoPos();
+ if(seen&&my<920){const pose=W.state!='mino'?0:W.t<.35?1:W.t<.85?2:3,st=pose?0:W.step;minotaur(mx,my,st,pose);axe(mx,my,pose,st)}
+ if(W.hit&&W.t<1.15){g.fillStyle=`rgba(160,0,0,${(1.15-W.t)*1.6})`;g.fillRect(0,0,720,720)}
  if(W.state=='burst'){if(up)loot(rm.loot,W.x,W.y-145);for(const p of parts){const r=p.v*W.t;if(W.t<1.1)oval(g,W.x+Math.cos(p.a)*r,W.y-55+Math.sin(p.a)*r,9*(1.1-W.t),9*(1.1-W.t),p.c)}if(W.t<.6)oval(g,W.x,W.y-55,50,65,`rgba(255,235,160,${1-Math.abs(W.t-.3)*2})`)}
  if(W.state=='grab')spider(360,W.sp);
  g.restore();
