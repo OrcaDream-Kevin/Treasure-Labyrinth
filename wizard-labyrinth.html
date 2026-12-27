@@ -311,7 +311,7 @@ function runGroup(q,dt,n){q.t+=dt;const move=ty=>{const o={x:q.x,y:q.y},there=st
   if(q.out=='doom'&&q.y<=380){q.dustT-=dt;if(q.dustT<=0){q.dustT=.025;q.dust.push({x:q.x-65+R(130),y:0,r:.8+Math.random()*.8,end:165+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
   if(q.out=='gold'&&!q.took){if(move(440)){q.took=true;q.state='burst';q.t=0;q.who.forEach(p=>{p.k++;p.walking=false});fanfare();q.parts=[...Array(70)].map(()=>({a:Math.random()*7,v:40+R(120),c:pick(COL)}))}}
   else if(move(-20)){q.state='done'}
-  else if(q.out=='doom'&&q.y<190){q.state='grab';q.t=0;dadum();q.who.forEach((p,i)=>{p.walking=false;p.x=q.x+(i-(q.who.length-1)/2)*14})}}
+  else if(q.out=='doom'&&q.y<190){q.halt=q.y+q.gap;q.state='grab';q.t=0;dadum();q.who.forEach((p,i)=>{p.walking=false;p.x=q.x+(i-(q.who.length-1)/2)*14})}}
  else if(q.state=='burst'){if(q.t>2.2)q.state='walk'}
  else if(q.state=='grab'){q.sp=Math.min(q.y-55,q.sp+dt*1500);if(q.t>1.1){q.y-=dt*200;q.sp-=dt*200;q.who.forEach(p=>p.y=q.y)}
   if(q.t>1.9){q.state='done';q.who.forEach(p=>{p.alive=false;p.n=n})}}}
@@ -372,11 +372,12 @@ function drawHallScene(H,rm,t,step){drawHalls(rm,t);
    const u=Math.max(0,Math.min(1,(H.hallT-1.3)/1.4));if(u>0)spider(l.x,-150+210*u*u*(3-2*u))}
   for(const q of H.groups){
    for(const d of q.dust)oval(g,d.x,d.y,d.r,d.r,d.c);
+   if(q.halt<920){minotaur(q.x,q.halt,0,0);axe(q.x,q.halt,0,0,q.x,q.y)}
    if(q.state=='done')continue;
    const up=q.state=='burst'&&q.t>.5;for(const p of q.who)wizard(g,p.w,p.x,p.y,1,up,up,bob(p,t));
    if(q.state=='burst'){if(up)q.who.forEach((p,i)=>loot(rm.loot,p.x,p.y-145-(i%2)*30));for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55,75,65,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
    if(q.state=='grab')spider(q.x,q.sp);
-   else if(q.y+q.gap<920){const st=q.state=='walk'?step:0;minotaur(q.x,q.y+q.gap,st,0);axe(q.x,q.y+q.gap,0,st,q.x,q.y)}}}
+   else if(!q.halt&&q.y+q.gap<920){const st=q.state=='walk'?step:0;minotaur(q.x,q.y+q.gap,st,0);axe(q.x,q.y+q.gap,0,st,q.x,q.y)}}}
 function drawNames(){const w=720/roster.length;g.textBaseline='middle';g.textAlign='center';
  roster.forEach((p,i)=>{const x=i*w;g.fillStyle='#14100eee';g.fillRect(x+1,674,w-2,46);
   g.fillStyle='#eadfc8';g.font='15px Georgia';g.fillText(`P${p.id+1} ${p.w.name}`,x+w/2,688,w-10);g.fillStyle='#e8b84a';g.fillText(`Treasure: ${p.k}`,x+w/2,708,w-10);
