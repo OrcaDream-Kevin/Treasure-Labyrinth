@@ -1,6 +1,6 @@
 # Treasure Labyrinth
 
-A 2D intuition game: pick one of three doors, find treasure, and stay ahead of what lives in the labyrinth.
+A simple psi-training game. Pick one of three doors, find treasure, and stay ahead of what lives in the labyrinth.
 
 - `wizard-labyrinth.html`: the game
 - `wizard-workshop.html`: wizard art workshop (newer head, hat and crown art, not yet in the game)
