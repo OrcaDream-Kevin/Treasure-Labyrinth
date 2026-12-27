@@ -20,7 +20,7 @@ button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #
 #schemes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,460px)}.scheme{border:2px solid #4a3a2c;border-radius:10px;padding:12px;opacity:.6}.scheme.on{opacity:1;border-color:var(--gold);box-shadow:0 0 18px #e8b84a66;background:#2a2016}
 kbd{display:inline-block;min-width:34px;margin:6px 3px 0;padding:6px 8px;border:1px solid #8a7a66;border-bottom-width:4px;border-radius:6px;background:#2a2521;font:bold 16px Georgia,serif}kbd.hit{background:var(--gold);color:#1b1208}
 #panels{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#panels.one{grid-template-columns:minmax(0,360px);justify-content:center}
-.panel{border:2px solid #4a3a2c;border-radius:10px;padding:6px;min-width:0}.panel.done{border-color:var(--gold)}.panel.pending{border-color:var(--gold);animation:edge .7s ease-in-out infinite}.panel.pending .say{color:var(--gold);font-weight:bold;animation:fade .7s ease-in-out infinite}@keyframes edge{50%{border-color:#4a3a2c}}@keyframes fade{50%{opacity:.15}}.panel.flash,.panel.pending.flash{animation:blink .35s,edge .7s ease-in-out .35s infinite}@keyframes blink{40%{background:#e8b84a99}}
+.panel{border:2px solid #4a3a2c;border-radius:10px;padding:6px;min-width:0}.panel.done{border-color:var(--gold)}.panel.pending{border-color:var(--gold);animation:edge .7s ease-in-out infinite}.panel.pending .say{color:var(--gold);font-weight:bold;animation:fade .7s ease-in-out infinite}@keyframes edge{50%{border-color:#4a3a2c}}@keyframes fade{50%{opacity:.15}}.panel.flash{animation:blink .35s}.panel.pending.flash{animation:blink .35s,edge .7s ease-in-out .35s infinite}@keyframes blink{40%{background:#e8b84a99}}
 .cand{flex:1;min-width:0;border:2px solid transparent;border-radius:8px}.cand.sel{border-color:var(--gold);background:#4a3a1c}.cand canvas{width:100%;max-height:18vh;object-fit:contain}.cand small{display:block;font-size:11px;min-height:2.4em}.say{min-height:2.6em;font-size:13px}
 .result{font-size:14px;line-height:1.4}
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;border-bottom:1px solid #3a2d22;text-align:left}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
@@ -256,7 +256,7 @@ function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/10
  else drawHallScene(W.state=='fade'?null:W.H,rm,t,W.step);
  let a=0;if(W.state=='fade')a=W.t<.25?W.t*4:W.t<.5?1:(.75-W.t)*4;if(W.state=='out')a=W.t*4;if(W.state=='room'&&W.t<.25&&W.n)a=1-W.t*4;
  if(a>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,a)})`;g.fillRect(0,0,720,720)}
- if(W.state=='fade')swing([W.door],W.t,a)}
+ if(W.state=='fade')swing(W.t,a)}
 menu();requestAnimationFrame(loop);
 </script><script>
 // ---- local multiplayer -------------------------------------------------------
@@ -290,7 +290,7 @@ function pickKey(id,k){const p=picking.find(q=>q.id==id);if(!p||p.done)return;
 function startMulti(){roster=picking.map(p=>({id:p.id,w:p.trio[p.sel],k:0,n:0,alive:true}));picking=null;hideAll();
  rec.plays++;save();W=null;hover=-1;M={rooms:newRooms(),n:0,gap:HEAD_START,step:0,t:0,footT:0};multiRoom()}
 const living=()=>roster.filter(p=>p.alive);
-function multiRoom(){M.state='room';M.t=0;M.hit=false;M.target=null;roster.forEach(p=>p.struck=false);const a=living();
+function multiRoom(){M.ref=735;M.state='room';M.t=0;M.hit=false;M.target=null;roster.forEach(p=>p.struck=false);const a=living();
  a.forEach((p,i)=>{const off=i-(a.length-1)/2;Object.assign(p,{x:360+off*32,y:735,slot:360+off*Math.min(78,300/a.length),door:-1,doomed:false,struck:false,walking:false})})}
 function chooseDoor(id,k){const p=living().find(q=>q.id==id);if(!p||M.state!='room'||p.door>=0||p.doomed)return;p.door=k;tone(330,.12,'triangle',.08)}
 
@@ -316,30 +316,31 @@ function runGroup(q,dt,n){q.t+=dt;const move=ty=>{const o={x:q.x,y:q.y},there=st
  else if(q.state=='grab'){q.sp=Math.min(q.y-55,q.sp+dt*1500);if(q.t>1.1){q.y-=dt*200;q.sp-=dt*200;q.who.forEach(p=>p.y=q.y)}
   if(q.t>1.9){q.state='done';q.who.forEach(p=>{p.alive=false;p.n=n})}}}
 // advance every hall; true once all of them have played out
-function stepHalls(H,dt,n){H.hallT+=dt;H.groups.forEach(q=>runGroup(q,dt,n));
+function stepHalls(H,dt,n){const prize=H.groups.find(q=>q.state=='burst');
+ if(prize){runGroup(prize,dt,n);return false}
+ H.hallT+=dt;for(const o of[...H.groups,H.lurk])if(o)for(const d of o.dust)if(d.y<d.end)d.y+=350*dt;H.groups.forEach(q=>runGroup(q,dt,n));
  const l=H.lurk;if(l&&H.hallT>.8){l.dustT-=dt;if(l.dustT<=0&&H.hallT<2.4){l.dustT=.025;l.dust.push({x:l.x-65+R(130),y:0,r:.8+Math.random()*.8,end:165+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
  return H.groups.every(q=>q.state=='done')&&(!l||H.hallT>3)}
-// screen fades out while a dark strip swings from each chosen door to its hallway
-function swing(doors,time,alpha){const p=Math.max(0,Math.min(1,(time-.25)/.25)),left=1-p*p*(3-2*p);g.save();g.globalAlpha=Math.max(0,Math.min(1,alpha));
- for(const c of new Set(doors)){const from=360+(c-1)*150,to=HALL_X[c];g.save();g.translate(to+(from-to)*left,360);g.rotate((c-1)*Math.PI/4*left);g.fillStyle='#121114';g.fillRect(-75,-700,150,1400);g.restore()}g.restore()}
-
+// screen fades out while three dark strips leave their doors and slide into parallel hallways
+function swing(time,alpha){const p=Math.max(0,Math.min(1,(time-.25)/.25)),u=p*p*(3-2*p);g.save();g.globalAlpha=Math.max(0,Math.min(1,alpha));
+ WALLS.forEach((q,c)=>{const from=at(q,.5,0),[x,y]=lerp(from,[HALL_X[c],760],u);g.save();g.translate(x,y);g.rotate((c-1)*Math.PI/4*(1-u));g.fillStyle='#121114';g.fillRect(-75,-1100,150,1100);g.restore()});g.restore()}
 function mloop(dt,t){
  if(M.state=='end')return;M.t+=dt;roster.forEach(p=>p.walking=false);
  const rm=M.rooms[M.n];
  if(M.state=='room'){const a=living();let moved=Infinity;
   for(const p of a){const y0=p.y,x0=p.x;stepTo(p,p.slot,p.door>=0?FRONT_Y:BACK_Y,dt);moved=Math.min(moved,Math.max(0,y0-p.y))}
-  M.gap=creep(M.gap,dt,moved);stalk(dt,M.gap);
+  M.ref-=moved;M.gap=creep(M.gap,dt,moved);stalk(dt,M.gap);
   const waiting=a.filter(p=>p.door<0);
   if(!waiting.length){if(a.every(p=>p.y<=FRONT_Y+1)){M.state='leave';M.t=0}}
   else if(M.gap<=REACH){M.state='attack';M.t=0;waiting.forEach(p=>p.doomed=true);M.target=[waiting.reduce((s,p)=>s+p.x,0)/waiting.length,waiting.reduce((s,p)=>s+p.y,0)/waiting.length]}}
  else if(M.state=='attack'){living().forEach(p=>{if(!p.doomed)stepTo(p,p.slot,FRONT_Y,dt)});
   if(M.t>=.85&&!M.hit){M.hit=true;dadum();roster.forEach(p=>{if(p.doomed&&p.alive){p.alive=false;p.struck=true;p.n=M.n}})}
-  if(M.t>1.6){if(!living().length)return endMulti();M.gap=REACH+BACK_Y-FRONT_Y;M.state='leave';M.t=0}}
+  if(M.t>1.6){if(!living().length)return endMulti();M.ref=FRONT_Y;M.gap=REACH+BACK_Y-FRONT_Y;M.state='leave';M.t=0}}
  else if(M.state=='leave'){let all=true,moved=Infinity;for(const p of living()){const y0=p.y,x0=p.x;if(!stepTo(p,...doorSpot(p),dt))all=false;moved=Math.min(moved,Math.hypot(p.x-x0,p.y-y0))}
-  M.gap=creep(M.gap,dt,moved);stalk(dt,M.gap);if(all){M.state='fade';M.t=0}}
+  M.ref-=moved;M.gap=creep(M.gap,dt,moved);stalk(dt,M.gap);if(all){M.state='fade';M.t=0}}
  else if(M.state=='fade'){if(M.t>=.75){M.state='halls';M.t=0;M.H=buildHalls(rm.doors,living(),M.gap)}}
  else if(M.state=='halls'){const done=stepHalls(M.H,dt,M.n),chased=M.H.groups.filter(q=>q.state=='walk');
-  if(chased.length)stalk(dt,Math.min(...chased.map(q=>q.gap)));if(done){M.state='out';M.t=0}}
+  if(chased.length&&!M.H.groups.some(q=>q.state=='burst'))stalk(dt,Math.min(...chased.map(q=>q.gap)));if(done){M.state='out';M.t=0}}
  else if(M.state=='out'){if(M.t>.25){if(!living().length)return endMulti();M.gap=Math.min(...M.H.groups.filter(q=>q.who.some(p=>p.alive)).map(q=>q.gap));M.n++;living().forEach(p=>p.n=M.n);if(M.n>=33)return endMulti();multiRoom()}}
  if(living().some(p=>p.walking)){M.stepSound=(M.stepSound||0)+dt;if(M.stepSound>.22){M.stepSound=0;tone(70+R(30),.08,'square',.09)}}
  drawMulti(rm,t)}
@@ -356,21 +357,21 @@ function drawMulti(rm,t){
  if(!inHalls){drawRoom(rm,t,M.n);
   for(const p of roster)if(p.struck)flat(p,()=>wizard(g,p.w,p.x,p.y,1));
   for(const p of living().slice().sort((a,b)=>a.y-b.y))wizard(g,p.w,p.x,p.y,1,false,false,bob(p,t));
-  const my=BACK_Y+M.gap;
+  const my=M.ref+M.gap;
   if(my<920){const pose=M.state!='attack'?0:M.t<.35?1:M.t<.85?2:3,st=pose?0:M.step;const mx=M.state=='attack'&&M.target?M.target[0]:360;minotaur(mx,my,st,pose);axe(mx,my,pose,st,...(M.target||[360,BACK_Y]))}
   if(M.state=='attack'&&M.hit&&M.t<1.5){g.fillStyle=`rgba(160,0,0,${(1.5-M.t)*.9})`;g.fillRect(0,0,720,720)}}
  else drawHallScene(M.state=='fade'?null:M.H,rm,t,M.step);
  let a=0;if(M.state=='fade')a=M.t<.25?M.t*4:M.t<.5?1:(.75-M.t)*4;if(M.state=='out')a=M.t*4;if(M.state=='room'&&M.t<.25&&M.n)a=1-M.t*4;
  if(a>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,a)})`;g.fillRect(0,0,720,720)}
- if(M.state=='fade')swing(living().map(q=>q.door),M.t,a);
+ if(M.state=='fade')swing(M.t,a);
  drawNames()}
 function drawHallScene(H,rm,t,step){drawHalls(rm,t);
   const gd=rm.doors.findIndex(d=>d.out=='gold'),px=HALL_X[gd];g.fillStyle='#8d877c';g.fillRect(px-30,320,60,45);oval(g,px,320,38,12,'#b5ad9e');
   if(!(H&&H.groups.some(q=>q.door==gd&&q.took)))loot(rm.loot,px,290+Math.sin(t*3)*3);
-  if(!H)return;const l=H.lurk;if(l){for(const d of l.dust){if(d.y<d.end)d.y+=350/60;oval(g,d.x,d.y,d.r,d.r,d.c)}
+  if(!H)return;const l=H.lurk;if(l){for(const d of l.dust)oval(g,d.x,d.y,d.r,d.r,d.c);
    const u=Math.max(0,Math.min(1,(H.hallT-1.3)/1.4));if(u>0)spider(l.x,-150+210*u*u*(3-2*u))}
   for(const q of H.groups){
-   for(const d of q.dust){if(d.y<d.end)d.y+=350/60;oval(g,d.x,d.y,d.r,d.r,d.c)}
+   for(const d of q.dust)oval(g,d.x,d.y,d.r,d.r,d.c);
    if(q.state=='done')continue;
    const up=q.state=='burst'&&q.t>.5;for(const p of q.who)wizard(g,p.w,p.x,p.y,1,up,up,bob(p,t));
    if(q.state=='burst'){if(up)q.who.forEach((p,i)=>loot(rm.loot,p.x,p.y-145-(i%2)*30));for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55,75,65,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
