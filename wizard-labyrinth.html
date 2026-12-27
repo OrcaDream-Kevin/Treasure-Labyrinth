@@ -361,8 +361,9 @@ function drawMulti(rm,t){
   if(my<920){const pose=M.state!='attack'?0:M.t<.35?1:M.t<.85?2:3,st=pose?0:M.step;const mx=M.state=='attack'&&M.target?M.target[0]:360;minotaur(mx,my,st,pose);axe(mx,my,pose,st,...(M.target||[360,BACK_Y]))}
   if(M.state=='attack'&&M.hit&&M.t<1.5){g.fillStyle=`rgba(160,0,0,${(1.5-M.t)*.9})`;g.fillRect(0,0,720,720)}}
  else{drawHalls(rm,t);
+  const gd=rm.doors.findIndex(d=>d.out=='gold'),px=HALL_X[gd];g.fillStyle='#8d877c';g.fillRect(px-30,320,60,45);oval(g,px,320,38,12,'#b5ad9e');
+  if(!(M.state!='fade'&&M.groups.some(q=>q.door==gd&&q.took)))loot(rm.loot,px,290+Math.sin(t*3)*3);
   for(const q of M.groups||[]){if(M.state=='fade')break;
-   const gold=q.out=='gold';if(gold){g.fillStyle='#8d877c';g.fillRect(q.x-30,320,60,45);oval(g,q.x,320,38,12,'#b5ad9e');if(!q.took)loot(rm.loot,q.x,290+Math.sin(t*3)*3)}
    for(const d of q.dust){if(d.y<d.end)d.y+=350/60;oval(g,d.x,d.y,d.r,d.r,d.c)}
    if(q.state=='done')continue;
    const up=q.state=='burst'&&q.t>.5;for(const p of q.who)wizard(g,p.w,p.x,p.y,1,up,up,bob(p,t));
