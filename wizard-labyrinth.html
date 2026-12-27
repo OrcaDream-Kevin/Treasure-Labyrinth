@@ -20,7 +20,7 @@ button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #
 #schemes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,460px)}.scheme{border:2px solid #4a3a2c;border-radius:10px;padding:12px;opacity:.6}.scheme.on{opacity:1;border-color:var(--gold);box-shadow:0 0 18px #e8b84a66;background:#2a2016}
 kbd{display:inline-block;min-width:34px;margin:6px 3px 0;padding:6px 8px;border:1px solid #8a7a66;border-bottom-width:4px;border-radius:6px;background:#2a2521;font:bold 16px Georgia,serif}kbd.hit{background:var(--gold);color:#1b1208}
 #panels{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#panels.one{grid-template-columns:minmax(0,360px);justify-content:center}
-.panel{border:2px solid #4a3a2c;border-radius:10px;padding:6px;min-width:0}.panel.done{border-color:var(--gold)}.panel.flash{animation:blink .35s}@keyframes blink{40%{background:#e8b84a99}}
+.panel{border:2px solid #4a3a2c;border-radius:10px;padding:6px;min-width:0}.panel.done{border-color:var(--gold)}.panel.pending{border-color:var(--gold);animation:edge .7s ease-in-out infinite}.panel.pending .say{color:var(--gold);font-weight:bold;animation:fade .7s ease-in-out infinite}@keyframes edge{50%{border-color:#4a3a2c}}@keyframes fade{50%{opacity:.15}}.panel.flash,.panel.pending.flash{animation:blink .35s,edge .7s ease-in-out .35s infinite}@keyframes blink{40%{background:#e8b84a99}}
 .cand{flex:1;min-width:0;border:2px solid transparent;border-radius:8px}.cand.sel{border-color:var(--gold);background:#4a3a1c}.cand canvas{width:100%;max-height:18vh;object-fit:contain}.cand small{display:block;font-size:11px;min-height:2.4em}.say{min-height:2.6em;font-size:13px}
 .result{font-size:14px;line-height:1.4}
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;border-bottom:1px solid #3a2d22;text-align:left}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
@@ -234,39 +234,29 @@ function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/10
  if(M){mloop(dt,t);return}
  if(!W){return}
  if(W.state!='end')W.t+=dt;W.walk=false;
- if(W.state=='fade'&&W.t>=.375){W.x=360;W.y=750}
- const was=[W.x,W.y],playing=W.state=='room'||W.state=='hall';
- const rm=W.rooms[W.n],d=W.door>=0?rm.doors[W.door]:null;let front=false,up=false;
- if(W.state=='room'){const to=W.door<0?[360,520]:at(WALLS[W.door],.5,0);if(walk(...to,dt)&&W.door>=0){go('fade');W.turn=W.door-1}}
- else if(W.state=='fade'&&W.t>=.75){W.x=360;W.y=750;go('hall');W.from=null;W.sp=-150;W.dust=null;W.dustT=0}
- else if(W.state=='hall'){
-  if(d.out=='doom'&&W.y<=530){W.dust=W.dust||[];W.dustT=(W.dustT||0)-dt;if(W.dustT<=0){W.dustT=.0175;W.dust.push({x:245+R(230),y:0,r:.8+Math.random()*.8,end:165+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
-  if(d.out=='gold'&&!W.took){if(walk(360,440,dt)){W.took=true;W.k++;go('burst');fanfare();parts=[...Array(90)].map(()=>({a:Math.random()*7,v:40+R(160),c:pick(COL)}))}}
-  else if(walk(360,-20,dt)){go('out')}
-  else if(d.out=='doom'&&W.y<190){go('grab');dadum()}}
- else if(W.state=='burst'){if(W.t>.5){front=up=true}if(W.t>2.2)go('hall')}
- else if(W.state=='grab'){W.sp=Math.min(W.y-55,W.sp+dt*1500);if(W.t>1.1)W.y-=dt*200,W.sp-=dt*200;if(W.t>1.9){finish('dead')}}
+ const was=[W.x,W.y],playing=W.state=='room';
+ const rm=W.rooms[W.n];
+ if(W.state=='room'){const to=W.door<0?[360,520]:at(WALLS[W.door],.5,0);if(walk(...to,dt)&&W.door>=0){go('fade')}}
+ else if(W.state=='fade'&&W.t>=.75){go('halls');W.from=null;W.solo={w:W.w,id:0,door:W.door,k:W.k,alive:true,walking:false};W.H=buildHalls(rm.doors,[W.solo],W.gap)}
+ else if(W.state=='halls'){const q=W.H.groups[0];W.solo.walking=false;const done=stepHalls(W.H,dt,W.n);W.k=W.solo.k;W.gap=q.gap;
+  if(q.state=='walk'){W.footT=(W.footT||0)+dt;if(W.footT>.4){W.footT=0;W.step^=1;const eta=(q.gap-REACH)/MINO_SPEED;if(eta<5)thud(.08+.92*Math.min(1,1-eta/5))}}
+  if(W.solo.walking){stepT+=dt;if(stepT>.22){stepT=0;tone(70+R(30),.08,'square',.09)}}
+  if(done){if(W.solo.alive)go('out');else finish('dead')}}
  else if(W.state=='mino'){if(W.t>=.85&&!W.hit){W.hit=true;dadum()}if(W.t>2)finish('dead')}
  else if(W.state=='out'&&W.t>.25){W.n++;if(W.n>=33)finish(W.k>=33?'gold':'win');else enter()}
- if(playing&&(W.state=='room'||W.state=='hall'||W.state=='burst'))chase(dt,Math.hypot(W.x-was[0],W.y-was[1]));
+ if(playing&&W.state=='room')chase(dt,Math.hypot(W.x-was[0],W.y-was[1]));
  if(W.state=='end')return;
  const inRoom=W.state=='room'||(W.state=='mino'&&W.from=='room')||(W.state=='fade'&&W.t<.375);
- g.save();
- if(inRoom)drawRoom(rm,t,W.n);else drawHall(rm,t,d.out=='gold');
- const took=W.state=='burst'||W.took;
- if(d&&d.out=='gold'&&!inRoom&&!took)loot(rm.loot,360,290+Math.sin(t*3)*3);
- if(!inRoom&&W.dust){if(W.state!='fade')for(const p of W.dust){if(p.y<p.end)p.y+=350*dt;oval(g,p.x,p.y,p.r,p.r,p.c)}}
- g.save();if(W.hit){g.translate(W.x,W.y);g.scale(1.25,.35);g.translate(-W.x,-W.y)}
- wizard(g,W.w,W.x,W.y,1,front,up,W.walk?Math.sin(t*14):0);g.restore();
- const seen=W.state!='grab'&&!(W.state=='fade'&&!inRoom),[mx,my]=minoPos();
- if(seen&&my<920){const pose=W.state!='mino'?0:W.t<.35?1:W.t<.85?2:3,st=pose?0:W.step;minotaur(mx,my,st,pose);axe(mx,my,pose,st)}
- if(W.hit&&W.t<1.15){g.fillStyle=`rgba(160,0,0,${(1.15-W.t)*1.6})`;g.fillRect(0,0,720,720)}
- if(W.state=='burst'){if(up)loot(rm.loot,W.x,W.y-145);for(const p of parts){const r=p.v*W.t;if(W.t<1.1)oval(g,W.x+Math.cos(p.a)*r,W.y-55+Math.sin(p.a)*r,9*(1.1-W.t),9*(1.1-W.t),p.c)}if(W.t<.6)oval(g,W.x,W.y-55,50,65,`rgba(255,235,160,${1-Math.abs(W.t-.3)*2})`)}
- if(W.state=='grab')spider(360,W.sp);
- g.restore();
+ if(inRoom){drawRoom(rm,t,W.n);
+  g.save();if(W.hit){g.translate(W.x,W.y);g.scale(1.25,.35);g.translate(-W.x,-W.y)}
+  wizard(g,W.w,W.x,W.y,1,false,false,W.walk?Math.sin(t*14):0);g.restore();
+  const[mx,my]=minoPos();
+  if(my<920){const pose=W.state!='mino'?0:W.t<.35?1:W.t<.85?2:3,st=pose?0:W.step;minotaur(mx,my,st,pose);axe(mx,my,pose,st)}
+  if(W.hit&&W.t<1.15){g.fillStyle=`rgba(160,0,0,${(1.15-W.t)*1.6})`;g.fillRect(0,0,720,720)}}
+ else drawHallScene(W.state=='fade'?null:W.H,rm,t,W.step);
  let a=0;if(W.state=='fade')a=W.t<.25?W.t*4:W.t<.5?1:(.75-W.t)*4;if(W.state=='out')a=W.t*4;if(W.state=='room'&&W.t<.25&&W.n)a=1-W.t*4;
  if(a>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,a)})`;g.fillRect(0,0,720,720)}
- if(W.state=='fade'){const p=Math.max(0,Math.min(1,(W.t-.25)/.25)),left=1-p*p*(3-2*p);g.save();g.globalAlpha=Math.max(0,Math.min(1,a));g.translate(360+W.turn*150*left,360);g.rotate(W.turn*Math.PI/4*left);g.fillStyle='#121114';g.fillRect(-120,-700,240,1400);g.restore()}}
+ if(W.state=='fade')swing([W.door],W.t,a)}
 menu();requestAnimationFrame(loop);
 </script><script>
 // ---- local multiplayer -------------------------------------------------------
@@ -293,8 +283,8 @@ function openPick(players){hideAll();$('mpick').hidden=false;const taken=rec.lis
 function pickKey(id,k){const p=picking.find(q=>q.id==id);if(!p||p.done)return;
  if(p.sel===k){p.done=true;tone(660,.25,'triangle',.12)}else{p.sel=k;tone(440,.15,'triangle',.1)}
  p.el.querySelectorAll('.cand').forEach((c,i)=>c.classList.toggle('sel',i==k));
- p.el.classList.remove('flash');void p.el.offsetWidth;p.el.classList.add('flash');p.el.classList.toggle('done',p.done);
- p.el.querySelector('.say').textContent=p.done?'Ready!':'Are you sure? Press again to commit.';
+ p.el.classList.remove('flash');void p.el.offsetWidth;p.el.classList.add('flash');p.el.classList.toggle('done',p.done);p.el.classList.toggle('pending',!p.done);
+ p.el.querySelector('.say').textContent=p.done?'Ready!':'Press again to commit.';
  if(picking.every(q=>q.done)){const now=picking;setTimeout(()=>{if(picking===now)startMulti()},900)}}
 
 function startMulti(){roster=picking.map(p=>({id:p.id,w:p.trio[p.sel],k:0,n:0,alive:true}));picking=null;hideAll();
@@ -309,12 +299,14 @@ const creep=(gap,dt,moved)=>Math.max(REACH,Math.min(HEAD_START,gap-MINO_SPEED*dt
 function stalk(dt,gap){M.footT+=dt;if(M.footT>.4){M.footT=0;M.step^=1;const eta=(gap-REACH)/MINO_SPEED;if(eta<5)thud(.08+.92*Math.min(1,1-eta/5))}}
 function doorSpot(p){const same=living().filter(q=>q.door==p.door),j=same.indexOf(p);return at(WALLS[p.door],.5+(j-(same.length-1)/2)*Math.min(.17,.6/same.length),0)}
 
-function enterHalls(){M.state='halls';M.t=0;M.hallT=0;
-  const dd=M.rooms[M.n].doors.findIndex(d=>d.out=='doom');M.lurk=living().some(p=>p.door==dd)?null:{x:HALL_X[dd],dust:[],dustT:0};M.groups=[0,1,2].map(door=>{const who=living().filter(p=>p.door==door);if(!who.length)return null;
-  const out=M.rooms[M.n].doors[door].out,gx=HALL_X[door],space=Math.min(46,110/Math.max(1,who.length-1));
+function buildHalls(doors,players,gap){const dd=doors.findIndex(d=>d.out=='doom');
+  const lurk=players.some(p=>p.door==dd)?null:{x:HALL_X[dd],dust:[],dustT:0};
+  const groups=[0,1,2].map(door=>{const who=players.filter(p=>p.door==door);if(!who.length)return null;
+  const out=doors[door].out,gx=HALL_X[door],space=Math.min(46,110/Math.max(1,who.length-1));
   who.forEach((p,i)=>{p.off=(i-(who.length-1)/2)*space;p.x=gx+p.off;p.y=750});
-  return{door,out,who,x:gx,y:750,state:'walk',t:0,gap:M.gap,took:false,dust:[],dustT:0,sp:-150,parts:[]}}).filter(Boolean)}
-function runGroup(q,dt){q.t+=dt;const move=ty=>{const o={x:q.x,y:q.y},there=stepTo(o,q.x,ty,dt);const moved=q.y-o.y;q.y=o.y;q.who.forEach(p=>{p.y=q.y;p.walking=!there});q.gap=creep(q.gap,dt,moved);return there};
+  return{door,out,who,x:gx,y:750,state:'walk',t:0,gap,took:false,dust:[],dustT:0,sp:-150,parts:[]}}).filter(Boolean);
+  return{groups,lurk,hallT:0}}
+function runGroup(q,dt,n){q.t+=dt;const move=ty=>{const o={x:q.x,y:q.y},there=stepTo(o,q.x,ty,dt);const moved=q.y-o.y;q.y=o.y;q.who.forEach(p=>{p.y=q.y;p.walking=!there});q.gap=creep(q.gap,dt,moved);return there};
  if(q.state=='walk'){
   if(q.out=='doom'&&q.y<=380){q.dustT-=dt;if(q.dustT<=0){q.dustT=.025;q.dust.push({x:q.x-65+R(130),y:0,r:.8+Math.random()*.8,end:165+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
   if(q.out=='gold'&&!q.took){if(move(440)){q.took=true;q.state='burst';q.t=0;q.who.forEach(p=>{p.k++;p.walking=false});fanfare();q.parts=[...Array(70)].map(()=>({a:Math.random()*7,v:40+R(120),c:pick(COL)}))}}
@@ -322,7 +314,14 @@ function runGroup(q,dt){q.t+=dt;const move=ty=>{const o={x:q.x,y:q.y},there=step
   else if(q.out=='doom'&&q.y<190){q.state='grab';q.t=0;dadum();q.who.forEach((p,i)=>{p.walking=false;p.x=q.x+(i-(q.who.length-1)/2)*14})}}
  else if(q.state=='burst'){if(q.t>2.2)q.state='walk'}
  else if(q.state=='grab'){q.sp=Math.min(q.y-55,q.sp+dt*1500);if(q.t>1.1){q.y-=dt*200;q.sp-=dt*200;q.who.forEach(p=>p.y=q.y)}
-  if(q.t>1.9){q.state='done';q.who.forEach(p=>{p.alive=false;p.n=M.n})}}}
+  if(q.t>1.9){q.state='done';q.who.forEach(p=>{p.alive=false;p.n=n})}}}
+// advance every hall; true once all of them have played out
+function stepHalls(H,dt,n){H.hallT+=dt;H.groups.forEach(q=>runGroup(q,dt,n));
+ const l=H.lurk;if(l&&H.hallT>.8){l.dustT-=dt;if(l.dustT<=0&&H.hallT<2.4){l.dustT=.025;l.dust.push({x:l.x-65+R(130),y:0,r:.8+Math.random()*.8,end:165+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
+ return H.groups.every(q=>q.state=='done')&&(!l||H.hallT>3)}
+// screen fades out while a dark strip swings from each chosen door to its hallway
+function swing(doors,time,alpha){const p=Math.max(0,Math.min(1,(time-.25)/.25)),left=1-p*p*(3-2*p);g.save();g.globalAlpha=Math.max(0,Math.min(1,alpha));
+ for(const c of new Set(doors)){const from=360+(c-1)*150,to=HALL_X[c];g.save();g.translate(to+(from-to)*left,360);g.rotate((c-1)*Math.PI/4*left);g.fillStyle='#121114';g.fillRect(-75,-700,150,1400);g.restore()}g.restore()}
 
 function mloop(dt,t){
  if(M.state=='end')return;M.t+=dt;roster.forEach(p=>p.walking=false);
@@ -338,12 +337,10 @@ function mloop(dt,t){
   if(M.t>1.6){if(!living().length)return endMulti();M.gap=REACH+BACK_Y-FRONT_Y;M.state='leave';M.t=0}}
  else if(M.state=='leave'){let all=true,moved=Infinity;for(const p of living()){const y0=p.y,x0=p.x;if(!stepTo(p,...doorSpot(p),dt))all=false;moved=Math.min(moved,Math.hypot(p.x-x0,p.y-y0))}
   M.gap=creep(M.gap,dt,moved);stalk(dt,M.gap);if(all){M.state='fade';M.t=0}}
- else if(M.state=='fade'){if(M.t>=.75)enterHalls()}
- else if(M.state=='halls'){M.hallT+=dt;M.groups.forEach(q=>runGroup(q,dt));
-  const chased=M.groups.filter(q=>q.state=='walk');if(chased.length)stalk(dt,Math.min(...chased.map(q=>q.gap)));
-  const l=M.lurk;if(l&&M.hallT>.8){l.dustT-=dt;if(l.dustT<=0&&M.hallT<2.4){l.dustT=.025;l.dust.push({x:l.x-65+R(130),y:0,r:.8+Math.random()*.8,end:165+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
-  if(M.groups.every(q=>q.state=='done')&&(!l||M.hallT>3)){M.state='out';M.t=0}}
- else if(M.state=='out'){if(M.t>.25){if(!living().length)return endMulti();M.gap=Math.min(...M.groups.filter(q=>q.who.some(p=>p.alive)).map(q=>q.gap));M.n++;living().forEach(p=>p.n=M.n);if(M.n>=33)return endMulti();multiRoom()}}
+ else if(M.state=='fade'){if(M.t>=.75){M.state='halls';M.t=0;M.H=buildHalls(rm.doors,living(),M.gap)}}
+ else if(M.state=='halls'){const done=stepHalls(M.H,dt,M.n),chased=M.H.groups.filter(q=>q.state=='walk');
+  if(chased.length)stalk(dt,Math.min(...chased.map(q=>q.gap)));if(done){M.state='out';M.t=0}}
+ else if(M.state=='out'){if(M.t>.25){if(!living().length)return endMulti();M.gap=Math.min(...M.H.groups.filter(q=>q.who.some(p=>p.alive)).map(q=>q.gap));M.n++;living().forEach(p=>p.n=M.n);if(M.n>=33)return endMulti();multiRoom()}}
  if(living().some(p=>p.walking)){M.stepSound=(M.stepSound||0)+dt;if(M.stepSound>.22){M.stepSound=0;tone(70+R(30),.08,'square',.09)}}
  drawMulti(rm,t)}
 
@@ -362,23 +359,23 @@ function drawMulti(rm,t){
   const my=BACK_Y+M.gap;
   if(my<920){const pose=M.state!='attack'?0:M.t<.35?1:M.t<.85?2:3,st=pose?0:M.step;const mx=M.state=='attack'&&M.target?M.target[0]:360;minotaur(mx,my,st,pose);axe(mx,my,pose,st,...(M.target||[360,BACK_Y]))}
   if(M.state=='attack'&&M.hit&&M.t<1.5){g.fillStyle=`rgba(160,0,0,${(1.5-M.t)*.9})`;g.fillRect(0,0,720,720)}}
- else{drawHalls(rm,t);
+ else drawHallScene(M.state=='fade'?null:M.H,rm,t,M.step);
+ let a=0;if(M.state=='fade')a=M.t<.25?M.t*4:M.t<.5?1:(.75-M.t)*4;if(M.state=='out')a=M.t*4;if(M.state=='room'&&M.t<.25&&M.n)a=1-M.t*4;
+ if(a>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,a)})`;g.fillRect(0,0,720,720)}
+ if(M.state=='fade')swing(living().map(q=>q.door),M.t,a);
+ drawNames()}
+function drawHallScene(H,rm,t,step){drawHalls(rm,t);
   const gd=rm.doors.findIndex(d=>d.out=='gold'),px=HALL_X[gd];g.fillStyle='#8d877c';g.fillRect(px-30,320,60,45);oval(g,px,320,38,12,'#b5ad9e');
-  if(!(M.state!='fade'&&M.groups.some(q=>q.door==gd&&q.took)))loot(rm.loot,px,290+Math.sin(t*3)*3);
-  const l=M.state!='fade'&&M.lurk;if(l){for(const d of l.dust){if(d.y<d.end)d.y+=350/60;oval(g,d.x,d.y,d.r,d.r,d.c)}
-   const u=Math.max(0,Math.min(1,(M.hallT-1.3)/1.4));if(u>0)spider(l.x,-150+210*u*u*(3-2*u))}
-  for(const q of M.groups||[]){if(M.state=='fade')break;
+  if(!(H&&H.groups.some(q=>q.door==gd&&q.took)))loot(rm.loot,px,290+Math.sin(t*3)*3);
+  if(!H)return;const l=H.lurk;if(l){for(const d of l.dust){if(d.y<d.end)d.y+=350/60;oval(g,d.x,d.y,d.r,d.r,d.c)}
+   const u=Math.max(0,Math.min(1,(H.hallT-1.3)/1.4));if(u>0)spider(l.x,-150+210*u*u*(3-2*u))}
+  for(const q of H.groups){
    for(const d of q.dust){if(d.y<d.end)d.y+=350/60;oval(g,d.x,d.y,d.r,d.r,d.c)}
    if(q.state=='done')continue;
    const up=q.state=='burst'&&q.t>.5;for(const p of q.who)wizard(g,p.w,p.x,p.y,1,up,up,bob(p,t));
    if(q.state=='burst'){if(up)q.who.forEach((p,i)=>loot(rm.loot,p.x,p.y-145-(i%2)*30));for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55,75,65,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
    if(q.state=='grab')spider(q.x,q.sp);
-   else if(q.y+q.gap<920){const st=q.state=='walk'?M.step:0;minotaur(q.x,q.y+q.gap,st,0);axe(q.x,q.y+q.gap,0,st,q.x,q.y)}}}
- let a=0;if(M.state=='fade')a=M.t<.25?M.t*4:M.t<.5?1:(.75-M.t)*4;if(M.state=='out')a=M.t*4;if(M.state=='room'&&M.t<.25&&M.n)a=1-M.t*4;
- if(a>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,a)})`;g.fillRect(0,0,720,720)}
- if(M.state=='fade'){const p=Math.max(0,Math.min(1,(M.t-.25)/.25)),left=1-p*p*(3-2*p);g.save();g.globalAlpha=Math.max(0,Math.min(1,a));
-  for(const c of new Set(living().map(q=>q.door))){const from=360+(c-1)*150,to=HALL_X[c];g.save();g.translate(to+(from-to)*left,360);g.rotate((c-1)*Math.PI/4*left);g.fillStyle='#121114';g.fillRect(-75,-700,150,1400);g.restore()}g.restore()}
- drawNames()}
+   else if(q.y+q.gap<920){const st=q.state=='walk'?step:0;minotaur(q.x,q.y+q.gap,st,0);axe(q.x,q.y+q.gap,0,st,q.x,q.y)}}}
 function drawNames(){const w=720/roster.length;g.textBaseline='middle';g.textAlign='center';
  roster.forEach((p,i)=>{const x=i*w;g.fillStyle='#14100eee';g.fillRect(x+1,674,w-2,46);
   g.fillStyle='#eadfc8';g.font='15px Georgia';g.fillText(`P${p.id+1} ${p.w.name}`,x+w/2,688,w-10);g.fillStyle='#e8b84a';g.fillText(`Treasure: ${p.k}`,x+w/2,708,w-10);
