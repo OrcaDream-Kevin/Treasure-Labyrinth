@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8"><title>NYC skyline study</title>
+<body style="margin:0;background:#000;display:flex;justify-content:center">
+<canvas id="c" width="1440" height="1440" style="width:min(100vw,100vh);height:min(100vw,100vh)"></canvas>
+<script>
+// Drawn on a 720x720 stage. Heights are to scale: one mile = 600 px, so the sky has room for it.
+const g=document.getElementById('c').getContext('2d');g.scale(2,2);
+const FT=600/5280,GROUND=640;let seed=7;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
+const rect=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
+const poly=(p,f)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fillStyle=f;g.fill()};
+const grad=(y0,y1,stops)=>{const q=g.createLinearGradient(0,y0,0,y1);stops.forEach((s,i)=>q.addColorStop(i/(stops.length-1),s));return q};
+rect(0,0,720,720,grad(0,GROUND,['#141a3d','#2c3566','#6b5b8e','#d9807a','#ffc58a']));
+for(let i=0;i<90;i++){const y=rnd(0,300);rect(rnd(0,720),y,1.2,1.2,`rgba(255,255,255,${.8*(1-y/300)})`)}
+g.fillStyle='#ffe2b0';g.beginPath();g.arc(590,590,34,0,7);g.fill();
+function windows(x,y,w,h,p){for(let v=y+4;v<y+h-3;v+=5)for(let u=x+2.5;u<x+w-3;u+=4.5)if(rnd(0,1)<p)rect(u,v,1.6,2.2,'#ffdf8a')}
+function block(x,w,ft,col,p=.3){const h=ft*FT;rect(x,GROUND-h,w,h,col);windows(x,GROUND-h,w,h,p)}
+for(let x=-5;x<720;x+=rnd(13,24))block(x,rnd(16,28),rnd(250,620),'#57487a',.08);
+for(let x=170;x<700;x+=rnd(20,34))block(x,rnd(16,28),rnd(180,520),'#352d58',.2);
+function spire(x,y0,ft,w=1.6){rect(x-w/2,GROUND-ft*FT,w,ft*FT-(GROUND-y0),'#1b1734')}
+const tall='#211c40',Y=ft=>GROUND-ft*FT;
+// One World Trade Center (1,776 ft with spire)
+poly([[222,GROUND],[245,GROUND],[241,Y(1368)],[226,Y(1368)]],'#2b3a66');
+poly([[222,GROUND],[233.5,Y(1368)],[245,GROUND]],'#46619a');spire(233.5,Y(1368),1776,2);windows(226,Y(1300),15,1250*FT,.2);
+// Empire State Building (1,454 ft)
+block(362,34,330,tall);block(367,24,1000,tall,.4);block(371,16,1140,tall,.4);block(374,10,1250,tall);spire(379,Y(1250),1454);
+// Chrysler Building (1,046 ft)
+block(436,19,770,tall,.35);for(let i=0;i<5;i++){const w=17-i*3.2,y=Y(770+i*42);g.fillStyle='#b9b6c9';g.beginPath();g.ellipse(445.5,y,w/2,9,0,Math.PI,0);g.fill()}spire(445.5,Y(940),1046,1.2);
+block(492,9,1396,'#2a2449',.45);                                   // 432 Park Avenue
+block(523,17,1450,tall,.3);spire(528,Y(1450),1550);                 // Central Park Tower
+poly([[300,GROUND],[322,GROUND],[322,Y(1270)],[300,Y(1180)]],tall);windows(301,Y(1150),20,1100*FT,.3); // 30 Hudson Yards
+for(let x=185;x<720;x+=rnd(24,44))block(x,rnd(20,34),rnd(90,330),'#181430',.35);
+// harbour and reflections
+rect(0,GROUND,720,80,grad(GROUND,720,['#4b4272','#141233']));
+for(let i=0;i<260;i++){const y=rnd(GROUND+3,718);rect(rnd(0,720),y,rnd(4,18),1,rnd(0,1)<.6?'rgba(255,214,140,.35)':'rgba(160,170,230,.3)')}
+// Statue of Liberty on her island (305 ft to the torch)
+const sx=78,b=652,y=ft=>b-ft*FT*1.9; // drawn larger than scale so she reads
+g.fillStyle='#161a2c';g.beginPath();g.ellipse(sx,b+3,48,8,0,0,7);g.fill();
+poly([[sx-19,b],[sx+19,b],[sx+13,y(65)],[sx-13,y(65)]],'#8d8494');poly([[sx-10,y(65)],[sx+10,y(65)],[sx+7,y(154)],[sx-7,y(154)]],'#a79cab');
+const teal='#6fbfa8';poly([[sx-9,y(154)],[sx+9,y(154)],[sx+4,y(250)],[sx-4,y(250)]],teal);
+g.fillStyle=teal;g.beginPath();g.arc(sx,y(260),4.2,0,7);g.fill();
+g.strokeStyle=teal;g.lineWidth=1.4;for(let a=-4;a<=4;a+=2){g.beginPath();g.moveTo(sx,y(262));g.lineTo(sx+Math.sin(a*.3)*10,y(262)-Math.cos(a*.3)*10);g.stroke()}
+g.lineWidth=3;g.beginPath();g.moveTo(sx+3,y(232));g.lineTo(sx+12,y(296));g.stroke();
+poly([[sx+9,y(296)],[sx+15,y(296)],[sx+13,y(318)],[sx+10,y(312)]],'#ffd35a');
+</script>
