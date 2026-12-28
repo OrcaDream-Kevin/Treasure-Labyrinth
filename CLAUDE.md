@@ -211,13 +211,13 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 Raised by the owner, not yet built:
 
 - Refine the feet (the owner knows they are huge).
-- New eyes. The current ones, angry eyebrows included, are placeholders.
+- New eyes: five sets, one per emotion, white with black pupils, except one set that glows red. No other eye
+  colours in this game. The current eyes, angry eyebrows included, are placeholders.
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread so the hands stand clear of the feet, which the owner
-  may change back once the feet are redone. Hair, beards, the cap and faces are still flat.
+  sketch) serves every pose; the sitting arms are spread wide on purpose. Hair, beards, the cap and faces are still flat.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
