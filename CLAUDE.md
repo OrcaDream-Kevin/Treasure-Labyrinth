@@ -144,8 +144,8 @@ front of the robe has a lighter bar with a black line in it and a pointed collar
 draws it all; its shading rules (left side, undersides of sleeves, right-hand glow) follow the owner's spec.
 A hooded robe has no collar: the bar runs up around the face instead. From the front the hood is layered:
 `hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
-`hoodBrow`. Its shapes are measured from a sketch the owner drew over a render, which works well: offer one
-large, with room to draw. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
+`hoodBrow`. Its shapes are measured from sketches the owner drew over a render in Inkscape, which works well:
+offer a large render with room to draw, and measure the lines that come back. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 
 **Esc during play** asks "Are you sure you want to quit?" while the game carries on underneath. The
 cutscene's skip prompt, by contrast, pauses.
@@ -211,6 +211,7 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 Raised by the owner, not yet built:
 
 - Refine the feet (the owner knows they are huge).
+- New eyes. The current ones, angry eyebrows included, are placeholders.
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
