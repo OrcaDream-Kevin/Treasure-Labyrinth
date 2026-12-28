@@ -303,6 +303,7 @@ function labelOf(e){const c=e.code;if(NAMES[c])return NAMES[c];if(c.startsWith('
 function openSetup(i,at=0){document.activeElement.blur();const c=SCHEMES[i];edit={i,keys:[0,1,2].map(k=>c?{codes:c.keys[k],label:c.labels[k]}:null),active:at,err:''};$('setup').hidden=false;drawSetup()}
 function closeSetup(){edit=null;$('setup').hidden=true}
 const nextBlank=()=>edit.keys.findIndex(k=>!k);
+const repeated=()=>edit.keys.some((k,i)=>k&&edit.keys.some((o,j)=>j!=i&&o&&o.codes.some(c=>k.codes.includes(c))));
 function clearKey(j){edit.keys[j]=null;edit.active=j;edit.err='';drawSetup()}
 function drawSetup(){const a=edit.active,done=nextBlank()<0;let shared=-1;
  $('stitle').textContent=`Player ${edit.i+1} Setup`;
@@ -311,8 +312,8 @@ function drawSetup(){const a=edit.active,done=nextBlank()<0;let shared=-1;
  $('squares').innerHTML=edit.keys.map((k,j)=>{if(!k)return`<div class="sq${j==a?' active':''}">?</div>`;const o=usedBy(k.codes,edit.i);if(o>=0)shared=o;return`<button class="sq${j==a?' active':''}${o>=0?' bad':''}" data-k="${j}">${esc(k.label)}</button>`}).join('');
  $('squares').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.blur();clearKey(+b.dataset.k)});
  $('serr').textContent=edit.err||(shared>=0?`Red keys are already used by Player ${shared+1}.`:'');
- $('sok').disabled=!done}
-function lockIn(){if(!edit||nextBlank()>=0)return;const{i,keys}=edit,old=SCHEMES[i];
+ $('sok').disabled=!done||repeated()}
+function lockIn(){if(!edit||nextBlank()>=0)return;if(repeated()){edit.err='Each square needs a different key.';return drawSetup()}const{i,keys}=edit,old=SCHEMES[i];
  SCHEMES[i]={keys:keys.map(k=>k.codes),labels:keys.map(k=>k.label),on:old?old.on:-1};closeSetup();tone(660,.25,'triangle',.12);drawLobby()}
 function setupKey(e){e.preventDefault();if(e.repeat)return;
  if(e.code=='Escape')return closeSetup();
@@ -323,7 +324,7 @@ function setupKey(e){e.preventDefault();if(e.repeat)return;
  if(edit.active<0)return;
  const a=edit.active,twin=edit.keys.findIndex((k,j)=>j!=a&&k&&k.codes.includes(e.code));
  if(twin>=0&&twin<a){edit.err='You already chose that key.';return drawSetup()}
- if(twin>a)edit.keys[twin]=null; // a later square is about to be retyped anyway
+ // a later square keeps its value, even if it now repeats this one, until retyped
  edit.keys[a]={codes:[e.code],label:labelOf(e)};edit.err='';edit.active=a<2?a+1:nextBlank();tone(440,.12,'triangle',.1);drawSetup()}
 
 // wizard selection: each player presses once to look, again to commit
