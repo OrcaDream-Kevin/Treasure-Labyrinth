@@ -146,7 +146,8 @@ A hooded robe has no collar: the bar runs up around the face instead. From the f
 `hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
 `hoodBrow`. Its shapes are measured from sketches the owner drew over a render in Inkscape, which works well:
 offer a large render with room to draw, and measure the lines that come back. Eyes (`w.eyes`): 0 neutral,
-1 surprised, 2 sad, 3 angry, 4 red (1 wizard in 10), each with matching `brows`. White with black pupils; the glowing red set is the only eye colour in the
+1 surprised, 2 sad, 3 angry, 4 red (1 wizard in 10), each with matching `brows` (on trial; the
+owner may drop them). White with black pupils; the glowing red set is the only eye colour in the
 game. `sockets` shades around them in solid shaded skin, so it cannot stack with a hat's shadow.
 The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 

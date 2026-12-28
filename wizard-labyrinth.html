@@ -211,7 +211,7 @@ function head(c,w,front,cast){
   cast(()=>{c.beginPath();c.ellipse(d*16.5,-67,3,6,0,0,Math.PI*2);c.closePath();c.moveTo(d*17+1.2,-67);c.ellipse(d*17,-67,1.2,3.2,0,0,Math.PI*2,true)},true)} // not inside the ear, already shaded
  headPath(c);c.fillStyle=hooded?w.robe:w.skin;c.fill();
  c.save();headPath(c);c.clip();c.fillStyle='#0000002e';c.fill();headPath(c,3.5,-2.5);c.fillStyle=hooded?w.robe:w.skin;c.fill();c.restore();
- if(w.hat=='none'&&w.len===0)oval(c,6.6,-83.4,2,1.5,'#fff')}
+ if(w.hat=='none'&&w.len===0)oval(c,8.5,-80.5,1.33,1.07,'#fff')}
 // ---- the hand, from the owner's sketch: a palm, a rounder end for the fingers, and a thumb
 // (x,y) is the middle of the palm, dir the way the fingers point, and thumb which side the thumb is on
 function handPath(c,h,dx=0,dy=0){const[a,b]=h.dir,t=h.thumb;c.beginPath();c.save();c.translate(h.x+dx,h.y+dy);c.transform(b*t,-a*t,a,b,0,0);
@@ -309,9 +309,9 @@ function eye(c,w,d,cast){eyePath(c,w.eyes,d);c.fillStyle='#fff';c.fill();let sha
  if(w.eyes==4){const q=c.createRadialGradient(x,y,1,x,y,7);q.addColorStop(0,'#ff20285a');q.addColorStop(.5,'#ff202824');q.addColorStop(1,'#ff202800');oval(c,x,y,7,7,q)}}
 // eyebrows: one line each in the hair colour, given as inner end, pull and outer end, a little thinner at the outside.
 // Hair and headwear are drawn over them, so they mostly show on bald and bare heads
-const BROWS=[[[-3.9,-5.7],[.6,-8.7],[4.7,-5.5]],[[-3.9,-8],[.4,-12],[4.7,-7.8]],[[-4.2,-7.3],[.4,-6.5],[4.6,-3.9]],[[-4.3,-3.5],[-.2,-5.9],[4.6,-7.3]],[[-4,-5],[.4,-6.5],[4.8,-6.4]]];
+const BROWS=[[[-3.3,-4.7],[.5,-7.1],[3.9,-4.5]],[[-3.3,-6.6],[.4,-9.5],[4,-6.4]],[[-3.6,-5.4],[.3,-4.7],[3.8,-2.5]],[[-3.6,-2],[-.2,-4],[3.9,-5.3]],[[-3.4,-4.3],[.4,-5.7],[4,-5.4]]];
 function browPath(c,kind,d){const[a,b,e]=BROWS[kind].map(([x,y])=>[d*(6+x),y-71]);c.beginPath();
- c.moveTo(a[0],a[1]-.95);c.quadraticCurveTo(b[0],b[1]-.95,e[0],e[1]-.4);c.lineTo(e[0],e[1]+.4);c.quadraticCurveTo(b[0],b[1]+.95,a[0],a[1]+.95);c.closePath()}
+ c.moveTo(a[0],a[1]-.5);c.quadraticCurveTo(b[0],b[1]-.5,e[0],e[1]-.22);c.lineTo(e[0],e[1]+.22);c.quadraticCurveTo(b[0],b[1]+.5,a[0],a[1]+.5);c.closePath()}
 function brows(c,w,kind,cast){for(const d of[-1,1]){browPath(c,kind,d);c.fillStyle=w.hair;c.fill();cast(()=>browPath(c,kind,d))}}
 // x,y = feet
 function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
