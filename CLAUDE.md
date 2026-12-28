@@ -199,5 +199,4 @@ Raised by the owner, not yet built:
 - Changes to the oak tree.
 - Devlogs or video of progress.
 - Commenting and organising the code for open-source readers; adding a licence.
-- Cinzel is on trial as the game's font; the owner has not settled on it. Its weak spot is the name
-  plates with 14 players, where long names are squeezed narrow.
+- Cinzel is on trial as the game's font; the owner likes it on the title screen but has not settled it.
