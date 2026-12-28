@@ -215,7 +215,9 @@ Raised by the owner, not yet built:
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
-  hood are in, with the owner still refining. Hair, beards, hands, the cap and faces are still flat.
+  hood are in, with the owner still refining. `hand` (three ovals, from another
+  sketch) serves every pose; the sitting arms are spread so the hands stand clear of the feet, which the owner
+  may change back once the feet are redone. Hair, beards, the cap and faces are still flat.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
