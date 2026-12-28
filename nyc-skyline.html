@@ -5,18 +5,19 @@
 <script>
 // 1100x606 stage. About 0.175 px per foot, so One World Trade Center (1,776 ft) stands about 310 px.
 const g=document.getElementById('c').getContext('2d');g.scale(2,2);
-const SHORE=356;let seed=11;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
+const SHORE=356,DROP=48,WATER=SHORE+DROP; /* waterline sits 1/3 up from the bottom */let seed=11;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
 const rect=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
 const path=p=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath()};
 const poly=(p,f)=>{path(p);g.fillStyle=f;g.fill()};
 const oval=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=f;g.fill()};
 const grad=(y0,y1,a,b)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
-rect(0,0,1100,SHORE,grad(0,SHORE,'#4ea8ec','#cdeeff'));
+rect(0,0,1100,WATER,grad(0,WATER,'#4ea8ec','#cdeeff'));
 function cloud(x,y,s){g.save();g.translate(x,y);g.scale(s,s);const puffs=[[-48,0,22],[-20,-16,30],[18,-22,34],[50,-4,26],[8,2,30],[-24,6,22],[70,8,16]];
  const all=(d,dy,f)=>{g.beginPath();for(const[a,b,r]of puffs){g.moveTo(a+r+d,b+dy);g.arc(a,b+dy,r+d,0,7)}g.fillStyle=f;g.fill()};
  g.beginPath();g.rect(-90,-90,190,108);g.clip();all(0,0,'#d5e9fb');all(-2,-5,'#fff');g.restore()}
 cloud(130,110,1.1);cloud(300,62,.65);cloud(640,92,1.25);cloud(880,150,.8);cloud(1010,70,.55);cloud(520,160,.45);
 
+g.save();g.translate(0,DROP);
 // a building: walls, a shaded right side, and windows ('grid', 'bands' or 'stripes')
 function tower(x0,x1,top,col,kind='grid',shape){const w=x1-x0,h=SHORE-top,p=shape||[[x0,SHORE],[x0,top],[x1,top],[x1,SHORE]];
  poly(p,col);g.save();path(p);g.clip();rect(x0+w*.64,top-30,w*.36,h+30,'#00103022');
@@ -80,13 +81,13 @@ rect(0,351,1100,7,'#77808a');
 for(let x=0;x<1100;x+=rnd(3,8)){if(x>265&&x<440)continue;const r=rnd(2.5,x>440?7:5);oval(x,352-r*.5,r,r,rnd(0,1)<.5?'#3f8a46':'#57a552')}
 for(let x=268;x<440;x+=rnd(18,34))oval(x,350,4,5,'#4c9a4c');
 poly([[222,352],[228,345],[234,349],[242,345],[250,349],[258,346],[258,352]],'#fff');
-dome(404,354,10,22,'#33415c');dome(404,354,6,16,'#9fc4dc');
+g.restore();
 // ---- water, with soft reflections of the skyline
-const snap=document.createElement('canvas');snap.width=2200;snap.height=2*SHORE;snap.getContext('2d').drawImage(g.canvas,0,0);
-rect(0,SHORE+1,1100,606-SHORE,grad(SHORE,606,'#8fc6e6','#2f6f9e'));
-for(let y=0;y<225;y+=3){const src=(SHORE-6-y*1.15)*2;if(src<0)break;g.globalAlpha=.42*(1-y/250);g.drawImage(snap,0,src,2200,6,Math.sin(y*.55)*(1+y/45),SHORE+2+y,1100,3)}
+const snap=document.createElement('canvas');snap.width=2200;snap.height=2*WATER;snap.getContext('2d').drawImage(g.canvas,0,0);
+rect(0,WATER+1,1100,606-WATER,grad(WATER,606,'#8fc6e6','#2f6f9e'));
+for(let y=0;y<200;y+=3){const src=(WATER-6-y*1.15)*2;if(src<0)break;g.globalAlpha=.42*(1-y/250);g.drawImage(snap,0,src,2200,6,Math.sin(y*.55)*(1+y/45),WATER+2+y,1100,3)}
 g.globalAlpha=1;
-for(let i=0;i<230;i++){const y=rnd(SHORE+6,602),w=rnd(8,26)*(.5+(y-SHORE)/300);rect(rnd(-10,1100),y,w,1.4,rnd(0,1)<.5?'#ffffff55':'#1f557f44')}
-rect(0,SHORE,1100,2,'#40586e');
-rect(0,363,88,6,'#56606c');rect(0,361,86,2,'#d8dde2');for(const x of[2,24,46])rect(x,369,5,18,'#3d4650');
+for(let i=0;i<230;i++){const y=rnd(WATER+6,602),w=rnd(8,26)*(.5+(y-WATER)/300);rect(rnd(-10,1100),y,w,1.4,rnd(0,1)<.5?'#ffffff55':'#1f557f44')}
+rect(0,WATER,1100,2,'#40586e');
+g.translate(0,DROP);rect(0,363,88,6,'#56606c');rect(0,361,86,2,'#d8dde2');for(const x of[2,24,46])rect(x,369,5,18,'#3d4650');
 </script>
