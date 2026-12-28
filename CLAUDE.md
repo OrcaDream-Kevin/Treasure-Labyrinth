@@ -202,6 +202,8 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 Raised by the owner, not yet built:
 
 - Port the workshop wizard art (head, pointed hat, crown) into the game; design the hood.
+- Bring the rest of the wizard up to the detail of the workshop's pointed hat and crown (lit from the
+  upper right, with cast shadows). Remove the secondary colour (`trim`); the crown no longer uses it.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.

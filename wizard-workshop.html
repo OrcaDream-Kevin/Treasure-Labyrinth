@@ -99,8 +99,18 @@ function gem(c,x,y,rx,ry,colour){
  c.fillStyle='#00000055';c.fill();oval(c,x+rx*.3,y-ry*.25,rx,ry,colour); // its own shadow, lower left
  oval(c,x+rx*.3,y-ry*.35,rx*.5,ry*.45,'#ffffff45');c.restore();
  oval(c,x+rx*.38,y-ry*.42,rx*.22,ry*.2,'#fff')}
+const RED='#d3202e',WHITE='#e9eef6';
+// an upright rhombus, cut into four facets; rx and ry are half its width and height
+function diamond(c,x,y,rx,ry,colour){
+ const at=(dx,dy)=>[x+dx*rx,y+dy*ry],facet=(p,q,f)=>poly(c,[at(0,0),at(...p),at(...q)],f),T=[0,-1],R=[1,0],B=[0,1],L=[-1,0];
+ poly(c,[T,R,B,L].map(([a,b])=>[x-.8+a*rx,y+.8+b*ry]),SHADE); // cast onto the crown
+ poly(c,[T,R,B,L].map(([a,b])=>at(a*1.22,b*1.16)),'#5a4a2c'); // setting, so white shows against the shine
+ poly(c,[T,R,B,L].map(q=>at(...q)),colour);
+ facet(T,R,'#ffffffd0');facet(R,B,'#5b77a530');facet(L,T,'#5b77a548');facet(B,L,'#3f5a8a85')}
 function gems(c,w){c.save();c.translate(0,-LIFT);c.scale(1.1,1);const y=CY-5;
- gem(c,0,y+1.65-4.29,3.25,4.29,w.robe);for(const d of[-1,1])gem(c,d*9.5,y,1.65/1.1,1.65,w.trim);c.restore()}
+ gem(c,0,y+1.65-4.29,3.25,4.29,w.robe);
+ for(const d of[-1,1]){gem(c,d*9.5,y,1.65/1.1,1.65,RED);diamond(c,d*14.7,y+.5,1.35,2.3,WHITE)}
+ gem(c,0,-98.1,1.5/1.1,1.5,WHITE);c.restore()} // in the ornament
 function crown(c,w,front,backHair){
  // seen from behind, the near side of the ring dips 5px at the centre and rises to the sides
  const drop=front?0:4,dip=x=>5*Math.max(0,1-(x/18)**2);
