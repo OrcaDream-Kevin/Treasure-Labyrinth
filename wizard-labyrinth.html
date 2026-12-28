@@ -59,13 +59,14 @@ const HATS=['pointy','hood','crown','none','cap'];
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=a=>`rgb(${a.map(Math.round)})`;
 const fresh=(list,used)=>pick(list.filter(v=>!used.includes(v)));
 // a rare visitor, 1 in 1000
-const TSUUL={name:'Tsuul the Observer',robe:'#050505',hat:'none',eyes:0,nose:1,face:3,len:3,skin:'#a9dcf5',hair:'#f4f4f4'};
+const TSUUL={name:'Tsuul the Observer',robe:'#000',hat:'none',eyes:0,nose:1,face:3,len:3,skin:'#a9dcf5',hair:'#f4f4f4'};
 // robe colours: red, amber, olive, green, teal, blue, violet, purple, crimson and back to red, each with an
-// equal share and everything in between possible. Muted, and more often dark than pale. Black and white
-// are drawn separately, 1 in 25 each; otherwise no robe comes close enough to either to pass for one.
+// equal share and everything in between possible. Muted, and more often dark than bright. Black, white and
+// pastels are drawn separately so that each stays rare: 1 in 25, 1 in 25 and 1 in 20.
 const ROBE_HUES=[0,38,75,130,182,225,272,305,335,360];
-function robeColour(){const u=Math.random()*9,i=Math.floor(u),h=Math.round(mix([ROBE_HUES[i]],[ROBE_HUES[i+1]],u-i)[0]),k=Math.random();
- return`hsl(${h},38%,${k<.04?5:k<.08?98:Math.round(15+57*Math.random()**1.4)}%)`}
+function robeColour(){const u=Math.random()*9,i=Math.floor(u),h=Math.round(mix([ROBE_HUES[i]],[ROBE_HUES[i+1]],u-i)[0]),k=Math.random(),v=Math.random();
+ const light=k<.04?5:k<.08?98:k<.13?54+20*v:15+34*v**1.2; // black, white, pastel, everything else
+ return`hsl(${h},38%,${Math.round(light)}%)`}
 function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))return{...TSUUL};
  const firsts=taken.map(n=>n.split(' the ')[0]),titles=taken.map(n=>n.split(' the ')[1]);
  // skin: 1 in 3 white, otherwise a random shade (t runs light to dark); darker shades have black hair
@@ -225,7 +226,7 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  c.restore();
  arm(-1);arm(1);
  // down the front: a lighter bar with a black line in the middle
- const bar=(half,hem)=>{if(!front)return;poly(c,[[-4.6,-55],[4.6,-55],[half,hem],[-half,hem]],PALE);line(c,[[0,-55],[0,hem]],'#000',1.3)};
+ const bar=(half,hem)=>{if(!front||w.name==TSUUL.name)return;poly(c,[[-4.6,-55],[4.6,-55],[half,hem],[-half,hem]],PALE);line(c,[[0,-55],[0,hem]],'#000',1.3)};
  if(pose.sit){poly(c,[[-13,-55],[13,-55],[31,-14],[-31,-14]],w.robe);bar(11,-14)}
  else{poly(c,[[-13,-55],[13,-55],[24,0],[-24,0]],w.robe);bar(8.5,0)}
  c.save();c.scale(HEAD_W,1); // head, hair, face and hat

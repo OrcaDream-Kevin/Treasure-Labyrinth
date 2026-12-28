@@ -138,7 +138,7 @@ work on desktop and mobile.
 **Wizards.** "X the Y", with no first name or title repeated on screen or on the high score list.
 1 in 3 is white, otherwise a random shade, with black hair for darker shades. 1 in 1000 is Tsuul the
 Observer. Robe colours come from `robeColour`: nine muted hues with equal shares, dark more often than
-pale, black and white 1 in 25 each. The pointed hat and the crown's middle gem match the robe. The
+bright, black and white 1 in 25 each, pastels 1 in 20. Tsuul is flat black with no bar. The pointed hat and the crown's middle gem match the robe. The
 front of the robe has a lighter bar with a black line in it. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 
 **Esc during play** asks "Are you sure you want to quit?" while the game carries on underneath. The
