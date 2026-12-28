@@ -10,7 +10,8 @@ body{background:var(--bg);color:var(--ink);font:16px Georgia,serif;display:flex;
 #wrap{position:relative;width:min(100%,98vh);aspect-ratio:1/1}
 canvas{display:block}#game{width:100%;height:100%;touch-action:manipulation}
 .scr{position:absolute;inset:0;background:#0d0a09;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;overflow:auto}
-#initials{background:#0d0a09f2;z-index:2}#inirows{display:grid;gap:8px;width:min(100%,380px)}#inirows.two{grid-template-columns:1fr 1fr;width:min(100%,620px)}#inirows label{display:flex;align-items:center;gap:8px;text-align:left;font-size:13px}#inirows span{flex:1;min-width:0}#inirows b{color:var(--gold);font-weight:normal}#inirows input{font:bold 24px Georgia,serif;width:4.6em;text-align:center;text-transform:uppercase;color:var(--gold);background:#2a201b;border:2px solid #7a6343;border-radius:8px;padding:4px}#inirows input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 10px #e8b84a66}th{text-align:left;color:var(--gold);font-weight:normal;padding:3px 4px}th:last-child{text-align:right}
+#initials{background:#0d0a09f2;z-index:2}#inirows{display:grid;gap:8px;width:min(100%,380px)}#inirows.two{grid-template-columns:1fr 1fr;width:min(100%,620px)}#inirows label{display:flex;align-items:center;gap:8px;text-align:left;font-size:13px}#inirows label>span{flex:1;min-width:0}.mini{display:flex;gap:3px;margin-top:3px}.mini i{font-style:normal;font-size:11px;min-width:20px;height:20px;padding:0 3px;display:flex;align-items:center;justify-content:center;border:1px solid #8a7a66;border-radius:4px;background:#2a2521;white-space:nowrap}#inirows b{color:var(--gold);font-weight:normal}#inirows input{font:bold 24px Georgia,serif;width:4.6em;text-align:center;text-transform:uppercase;color:var(--gold);background:#2a201b;border:2px solid #7a6343;border-radius:8px;padding:4px}#inirows input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 10px #e8b84a66}th{text-align:left;color:var(--gold);font-weight:normal;padding:3px 4px}th:last-child{text-align:right}
+#confirmq{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);z-index:2;width:min(92%,340px);background:#0d0a09ee;border:2px solid var(--gold);border-radius:10px;padding:12px;text-align:center}#confirmq[hidden]{display:none}#confirmq p{margin:0 0 4px;color:var(--gold);font-size:19px}#confirmq .row{margin-top:10px}
 .scr[hidden]{display:none}.scr{justify-content:safe center}.scr>*{flex-shrink:0}
 #schemes.many{grid-template-columns:repeat(3,1fr);width:min(100%,640px)}.scheme{position:relative}.keys{cursor:pointer}.trash{position:absolute;right:4px;top:4px;padding:2px 4px;line-height:0}
 .scheme.add{display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed}.add span{font-size:36px;line-height:1}
@@ -34,7 +35,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 .pod{display:flex;align-items:flex-end;gap:6px;width:100%}.pod>div{flex:1;min-width:0}.pod canvas{width:80%;margin:auto}
 .plaque{background:#4a3a28;border:1px solid var(--gold);padding:4px;font-size:12px;overflow-wrap:anywhere}
 .step{background:#57514c}
-#mute{position:absolute;right:6px;top:6px;padding:3px 8px;z-index:3;font-size:13px}
+#mute{position:absolute;right:6px;top:6px;padding:4px 6px;z-index:3;line-height:0}#mute .off,#mute.muted .on{display:none}#mute.muted .off{display:inline}
 </style></head><body>
 <div id="wrap">
 <canvas id="game" width="720" height="720"></canvas>
@@ -45,8 +46,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 <div class="scr" id="setup" hidden><h2 id="stitle"></h2><h3 id="sprompt"></h3><div id="ssub"></div><small>Adjacent Keys Recommended</small><div class="row" id="squares"></div><div id="serr"></div><div class="row"><button id="sok">OK</button><button id="scancel">Cancel</button></div></div>
 <div class="scr" id="mpick" hidden><h2>Press twice to choose your wizard.</h2><div id="panels"></div><button id="pback">Back</button></div>
 <div class="scr" id="scores" hidden></div>
+<div id="confirmq" hidden><p>Are you sure you want to quit?</p><small>Enter to quit · Esc to keep playing</small><div class="row"><button id="qyes">Quit</button><button id="qno">Keep playing</button></div></div>
 <div class="scr" id="initials" hidden><h2>You made the high score list!</h2><div>Enter your initials</div><div id="inirows"></div><button id="iniok">OK</button></div>
-<button id="mute">Sound on</button>
+<button id="mute" aria-label="Sound on" title="Sound on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 </div>
 <script>
 const $=id=>document.getElementById(id),cv=$('game'),g=cv.getContext('2d');
@@ -166,7 +168,7 @@ function drone(){if((M?M.state=='end':!W||W.state=='end'||W.state=='meadow')||AC
 function audio(){if(AC){if(!muted)AC.resume();return}try{AC=new(window.AudioContext||webkitAudioContext)();amb=AC.createGain();amb.connect(AC.destination);setInterval(drone,8000);setTimeout(drone,200)}catch(e){}}
 const fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36],[784,.6],[1047,.72]].forEach(([f,w],i)=>{tone(f,i==5?1.2:.22,'square',.08,w);tone(f/2,i==5?1.2:.22,'sawtooth',.05,w)});
 const dadum=()=>[[196,0,.2],[196,.25,.2],[92,.55,1.6]].forEach(([f,w,d])=>{tone(f,d,'sawtooth',.18,w);tone(f/2,d,'square',.1,w)});
-$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';if(AC)muted?AC.suspend():AC.resume()};
+$('mute').onclick=()=>{muted=!muted;const b=$('mute');b.classList.toggle('muted',muted);b.title=muted?'Sound off':'Sound on';b.setAttribute('aria-label',b.title);b.blur();if(AC)muted?AC.suspend():AC.resume()};
 // records
 const MERLIN={name:'Merlin the Top Dog',ini:'MER',score:3**15,w:{robe:'#336',trim:'#ec4',hat:'pointy',eyes:1,nose:1,face:0,len:3,skin:'#f6d3b8',hair:'#eeeae4'}};
 let rec={plays:0,list:[MERLIN]};
@@ -179,9 +181,9 @@ function score(n,k){let c=1,sum=0;for(let j=0;j<=n;j++){if(j>=k)sum+=c;c=c*(n-j)
 function askInitials(entries,after=()=>{},list=rec.list){const made=list.filter(e=>entries.includes(e)),box=$('initials'),rows=$('inirows');
  if(!made.length)return after();
  rows.className=made.length>6?'two':'';
- rows.innerHTML=made.map(e=>`<label><span><b>${e.by||''}</b>${e.name} · ${e.score.toLocaleString()}</span><input maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`).join('');
+ rows.innerHTML=made.map(e=>`<label><span><b>${e.by||''}</b>${e.name} · ${e.score.toLocaleString()}${e.keys?`<span class="mini">${e.keys.map(k=>`<i>${esc(k)}</i>`).join('')}</span>`:''}</span><input maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`).join('');
  const inputs=[...rows.querySelectorAll('input')];
- const done=()=>{made.forEach((e,i)=>{e.ini=inputs[i].value.trim().toUpperCase();delete e.by});save();box.hidden=true;after()};
+ const done=()=>{made.forEach((e,i)=>{e.ini=inputs[i].value.trim().toUpperCase();delete e.by;delete e.keys});save();box.hidden=true;after()};
  // typing here must not reach the game's keyboard controls; Enter moves down the list, then finishes
  inputs.forEach((input,i)=>input.onkeydown=e=>{e.stopPropagation();if(e.key!='Enter')return;e.preventDefault();if(e.repeat)return;inputs[i+1]?inputs[i+1].focus():done()});
  $('iniok').onclick=done;box.hidden=false;document.activeElement.blur();setTimeout(()=>inputs[0].focus(),50)}
@@ -190,7 +192,7 @@ let M=null,W=null,hover=-1,last=0,parts=[];
 const go=(s)=>{W.state=s;W.t=0};
 function enter(){W.x=360;W.y=690;W.door=-1;hover=-1;go('room')}
 function start(w){audio();rec.plays++;save();W={w,rooms:pending,n:0,k:0,t:0,gap:HEAD_START,step:0,hit:false,hoard:[]};$('start').hidden=true;enter()}
-function finish(res){W.state='end';const s=score(W.n,W.k),mine={name:W.w.name,score:s,w:W.w};rec.list.unshift(mine);rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
+function finish(res){$('confirmq').hidden=true;W.state='end';const s=score(W.n,W.k),mine={name:W.w.name,score:s,w:W.w};rec.list.unshift(mine);rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
  const many=(n,a,b)=>`${n} ${n==1?a:b}`,rooms=many(W.n,'room','rooms'),low=s<rec.plays;
  const story=`He made it ${rooms} into the labyrinth`+(W.k?`, collecting ${many(W.k,'piece','pieces')} of treasure.`:'. But he did not find any of the treasure!');
  const head=res=='dead'?`${W.w.name} has fallen!`:res=='gold'?`${W.w.name} found every single treasure!`:`${W.w.name} has escaped the labyrinth, one of the greatest wizards that has ever lived!`;
@@ -205,7 +207,7 @@ function menu(){W=null;if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=
 function statue(c,w){c.style.filter='grayscale(1)';const x=c.getContext('2d');wizard(x,w,60,160,1.3,true);x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,120,170);q.addColorStop(0,'#cbc8c0e8');q.addColorStop(.5,'#8b8882e8');q.addColorStop(1,'#4b4945f0');x.fillStyle=q;x.fillRect(0,0,120,170)}
 const iniOf=e=>e.ini?esc(e.ini):'—';
 function showScores(){const s=$('scores'),L=rec.list;s.hidden=false;
- s.innerHTML=`<div style="align-self:flex-start;font-size:13px">${rec.plays} playthroughs</div><h2>Hall of seers</h2><div class="pod">${[1,0,2].map(i=>`<div>${L[i]?`<canvas width="120" height="170" data-i="${i}"></canvas><div class="plaque"><b>${iniOf(L[i])}</b><br>${L[i].name}<br>${L[i].score.toLocaleString()}</div>`:''}<div class="step" style="height:${[60,36,20][i]}px">${i+1}</div></div>`).join('')}</div><table><tr><th></th><th>Initials</th><th>Wizard</th><th>Score</th></tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${iniOf(e)}</td><td>${e.name}</td><td>${e.score.toLocaleString()}</td></tr>`).join('')}</table><div class="row"><button id="back">Back</button><button id="reset">Reset all records</button></div>`;
+ s.innerHTML=`<div style="align-self:flex-start;font-size:13px">${rec.plays} playthroughs</div><h2>Hall of seers</h2><div class="pod">${[1,0,2].map(i=>`<div>${L[i]?`<canvas width="120" height="170" data-i="${i}"></canvas><div class="plaque"><b>${iniOf(L[i])}</b><br>${L[i].name}<br>${L[i].score.toLocaleString()}</div>`:''}<div class="step" style="height:${[60,36,20][i]}px">${i+1}</div></div>`).join('')}</div><table><tr><th></th><th>Wizard</th><th>Initials</th><th>Score</th></tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${e.name}</td><td>${iniOf(e)}</td><td>${e.score.toLocaleString()}</td></tr>`).join('')}</table><div class="row"><button id="back">Back</button><button id="reset">Reset all records</button></div>`;
  s.querySelectorAll('canvas').forEach(c=>statue(c,L[c.dataset.i].w));
  $('back').onclick=()=>s.hidden=true;
  $('reset').onclick=e=>{const b=e.target;if(b.dataset.sure){rec={plays:0,list:[MERLIN]};save();showScores()}else{b.dataset.sure=1;b.textContent='Are you sure? Reset'}}}
@@ -370,7 +372,7 @@ const conflicted=()=>SCHEMES.some((s,i)=>s.keys.some(c=>usedBy(c,i)>=0));
 const BACK_Y=600,FRONT_Y=460,HALL_X=[120,360,600];
 let lobby={},picking=null,roster=[];
 let edit=null; // the key setup popup
-function hideAll(){edit=null;for(const id of['title','start','dead','scores','lobby','mpick','setup','initials'])$(id).hidden=true}
+function hideAll(){edit=null;for(const id of['title','start','dead','scores','lobby','mpick','setup','initials','confirmq'])$(id).hidden=true}
 function toTitle(){endDebug();M=null;picking=null;hideAll();menu();$('title').hidden=false}
 function openLobby(){audio();document.activeElement.blur();M=null;W=null;picking=null;SCHEMES.forEach(s=>s.on=null);hideAll();$('lobby').hidden=false;drawLobby()}
 const esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
@@ -415,7 +417,7 @@ function setupKey(e){e.preventDefault();if(e.repeat)return;
  // a later square keeps its value, even if it now repeats this one, until retyped
  edit.keys[a]={codes:[e.code],label:labelOf(e)};edit.err='';edit.active=a<2?a+1:nextBlank();tone(440,.12,'triangle',.1);drawSetup()}
 
-// debug mode: 14 bot players; their runs are not recorded
+// debug mode: 14 bot players (their scores are recorded)
 let debug=null; // holds the real control schemes while the bots borrow the list
 const BOT_KEYS=[['KeyA KeyS KeyD','A S D'],['KeyJ KeyK KeyL','J K L'],['ArrowLeft ArrowDown ArrowRight','← ↓ →'],
  ['Numpad1 Numpad2 Numpad3','N1 N2 N3'],['Numpad4 Numpad5 Numpad6','N4 N5 N6'],['Numpad7 Numpad8 Numpad9','N7 N8 N9'],
@@ -443,7 +445,7 @@ function pickKey(id,k){const p=picking.find(q=>q.id==id);if(!p||p.done)return;
  if(picking.every(q=>q.done)){const now=picking;setTimeout(()=>{if(picking===now)startMulti()},900)}}
 
 function startMulti(){roster=picking.map(p=>({id:p.id,w:p.trio[p.sel],k:0,n:0,alive:true}));picking=null;hideAll();
- if(!debug){rec.plays++;save()}W=null;hover=-1;M={rooms:newRooms(),n:0,gap:HEAD_START,step:0,t:0,footT:0};multiRoom()}
+ rec.plays++;save();W=null;hover=-1;M={rooms:newRooms(),n:0,gap:HEAD_START,step:0,t:0,footT:0};multiRoom()}
 const living=()=>roster.filter(p=>p.alive);
 function multiRoom(){M.ref=735;M.state='room';M.t=0;M.hit=false;M.target=null;roster.forEach(p=>p.struck=false);const a=living();
  a.forEach((p,i)=>{const off=i-(a.length-1)/2;Object.assign(p,{x:360+off*32,y:735,slot:360+off*Math.min(78,300/a.length),door:-1,doomed:false,struck:false,walking:false})});if(debug)botPlan()}
@@ -539,18 +541,23 @@ function drawNames(){const rows=Math.ceil(roster.length/7),per=Math.ceil(roster.
   g.fillStyle='#eadfc8';g.font='15px Georgia';g.fillText(`P${p.id+1} ${p.w.name}`,x+w/2,688,w-10);g.fillStyle='#e8b84a';g.fillText(`Treasure: ${p.k}`,x+w/2,708,w-10);
   if(!p.alive){line(g,[[x+w/2-24,678],[x+w/2+24,716]],'#e02020',6);line(g,[[x+w/2+24,678],[x+w/2-24,716]],'#e02020',6)}g.restore()})}
 
-function endMulti(){drawMulti(M.rooms[Math.min(M.n,33)],performance.now()/1000);M.state='end';
+function endMulti(){$('confirmq').hidden=true;drawMulti(M.rooms[Math.min(M.n,33)],performance.now()/1000);M.state='end';
  const results=roster.map(p=>({p,s:score(p.n,p.k)}));
- const mine=debug?[]:results.map(({p,s})=>({name:p.w.name,score:s,w:p.w,by:`Player ${p.id+1}, `}));
- const made=debug?results.map(({p,s})=>({name:p.w.name,score:s,by:`Player ${p.id+1}, `})):[];rec.list.unshift(...mine);rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
+ const mine=results.map(({p,s})=>({name:p.w.name,score:s,w:p.w,by:`Player ${p.id+1}, `,keys:SCHEMES[p.id].labels}));rec.list.unshift(...mine);rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
  const d=$('dead'),alive=living().length;d.style.background=alive?'#3d3010':'';
  d.innerHTML=`<div class="runs">${rec.plays.toLocaleString()} ${rec.plays==1?'Run':'Runs'} Total</div><h1>${alive?'You escaped the labyrinth!':'The labyrinth claimed everyone.'}</h1>`+
   results.sort((a,b)=>b.s-a.s).map(({p,s})=>{const low=s<rec.plays;return`<div class="result"><b>P${p.id+1} ${p.w.name} ${p.alive?'survived!':'has fallen!'}</b><br>He made it ${p.n} ${p.n==1?'room':'rooms'} into the labyrinth${p.k?`, collecting ${p.k} ${p.k==1?'piece':'pieces'} of treasure.`:'. But he did not find any of the treasure!'}${low&&s<10?'':`<br>This is a 1 in ${s.toLocaleString()} performance${low?'.':'!'}`}</div>`}).join('')+
   `${alive?'<p>[Victory scene placeholder]</p>':''}<div class="row"><button id="again">Play again</button><button id="see">High Scores</button><button id="quit">Main menu</button></div>`;
  d.hidden=false;const same=roster.map(p=>p.id);$('again').onclick=()=>{M=null;if(debug){hideAll();startDebug()}else openPick(same)};$('see').onclick=showScores;$('quit').onclick=toTitle;
- if(debug)askInitials(made,undefined,[...made,...rec.list].sort((a,b)=>b.score-a.score).slice(0,10));else askInitials(mine)}
+ askInitials(mine)}
 
+const inPlay=()=>M?M.state!='end':!!W&&W.state!='end';
+const askQuit=on=>{$('confirmq').hidden=!on;document.activeElement.blur()};
+$('qyes').onclick=toTitle;$('qno').onclick=()=>askQuit(false);
 addEventListener('keydown',e=>{if(edit)return setupKey(e);
+ if(inPlay()){const asking=!$('confirmq').hidden;
+  if(e.code=='Escape'){e.preventDefault();if(!e.repeat)askQuit(!asking);return}
+  if(asking&&(e.code=='Enter'||e.code=='NumpadEnter')){e.preventDefault();if(!e.repeat)toTitle();return}}
  // single player: any of the four default control schemes picks a door
  if(W&&!M){const h=find(DEFAULTS,e.code);if(h&&W.state=='room'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(W.door<0&&!e.repeat){audio();W.door=hover=h[1];W.took=false}}
   if(e.code=='Escape'){e.preventDefault();toTitle()}return}
