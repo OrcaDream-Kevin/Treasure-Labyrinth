@@ -214,7 +214,7 @@ function head(c,w,front,cast){
  if(w.hat=='none'&&w.len===0)oval(c,8.5,-80.5,2,1.6,'#fff')}
 // ---- the robe. Left and right are as the viewer sees them; the light comes from the upper right
 // soft light: three nested strips fading outwards from a line; a and b are the half-widths at its ends
-function glow(c,[x1,y1],[x2,y2],a,b){for(const k of[1,.65,.3])poly(c,[[x1-a*k,y1],[x1+a*k,y1],[x2+b*k,y2],[x2-b*k,y2]],'#ffffff0b')}
+function glow(c,[x1,y1],[x2,y2],a,b){for(const k of[1,.65,.3])poly(c,[[x1-a*k,y1],[x1+a*k,y1],[x2+b*k,y2],[x2-b*k,y2]],'#ffffff06')}
 function robe(c,w,front,up,sit){
  const plain=w.name==TSUUL.name,half=sit?31:24,floor=sit?-14:0,rise=half*2/3*Math.tan(10*Math.PI/180);
  // the hem is three equal segments, the outer two slanting up 10 degrees
@@ -229,7 +229,7 @@ function robe(c,w,front,up,sit){
  poly(c,body,w.robe);
  if(!plain){c.save();path(c,body);c.clip();
   poly(c,[[-12.4,-46],[-half*.66,floor],[-half,floor],[-half,-46]],SHADE); // left side, from the armpit down
-  glow(c,[12.6,-43],[half*.76,floor],.4,half*.19);
+  glow(c,[12.6,-43],[half*.76,floor],.8,half*.38);
   if(!up){const{at,E}=arms[1];c.beginPath();for(const[j,q]of[at(.2,5),at(1.2,5),at(1.2,10),at(.5,9.5)].entries())j?c.lineTo(...q):c.moveTo(...q);c.closePath();
    if(sit){c.moveTo(E[0]+2.5,E[1]+3.5);c.arc(E[0]-2.5,E[1]+3.5,5,0,7)}c.fillStyle=SHADE;c.fill()} // the right arm's shadow
   if(front){poly(c,[[-4.6,-55],[4.6,-55],[half*.354,floor],[-half*.354,floor]],PALE);line(c,[[0,-55],[0,floor]],'#000',1.3)}
@@ -244,8 +244,8 @@ function robe(c,w,front,up,sit){
   if(dark){c.save();c.beginPath();for(let m of[body,...arms.map(a=>a.sleeve)]){ // all wound the same way, or overlaps would cancel out
     if(m.reduce((a,[x,y],i)=>{const[X,Y]=m[(i+1)%m.length];return a+x*Y-X*y},0)<0)m=m.slice().reverse();m.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()}c.clip();c.beginPath();c.rect(d<0?-60:0,-90,60,90);c.clip();poly(c,flap.map(([x,y])=>[x-1,y+1.5]),SHADE);c.restore()}
   else{poly(c,flap,w.robe);poly(c,flap,PALE)}}}
-function collarBack(c,w){if(w.name==TSUUL.name||w.hat=='hood')return;const p=[[-10.5,-58],[10.5,-58],[14,-49],[0,-50.6],[-14,-49]];
- c.save();path(c,[[-9,-56.2],[9,-56.2],[14.6,-54.8],[17,-45],[-17,-45],[-14.6,-54.8]]);c.clip();poly(c,p.map(([x,y])=>[x-.8,y+1.3]),SHADE);c.restore();poly(c,p,w.robe);poly(c,p,PALE)}
+function collarBack(c,w,up){if(w.name==TSUUL.name||w.hat=='hood')return;const p=[[-12.3,-57.6],[12.3,-57.6],[17.6,-49.4],[0,-50.6],[-17.6,-49.4]]; // out to the shoulders
+ c.save();path(c,[[-9,-56.2],[9,-56.2],[14.6,-54.8],[18.8,-49.4],[17,-45],...(up?[[-14.7,-45],[-16.6,-51.5]]:[[-17,-45],[-18.8,-49.4]]),[-14.6,-54.8]]);c.clip();poly(c,p.map(([x,y])=>[x-.8,y+1.3]),SHADE);c.restore();poly(c,p,w.robe);poly(c,p,PALE)}
 // x,y = feet
 function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
@@ -262,7 +262,7 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  if(w.hat=='hood'){oval(c,0,-68,21,22,w.robe)}
  if(w.hat=='crown'&&!front){c.save();fit(c,w);fancyCrown(c,GOLD_FAR,FAR_SHADE,'#ffffff70',false);c.restore()} // far side of the crown, hidden by the head
  c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}head(c,w,front,cast);c.restore();
- if(!front){c.save();c.scale(1/HEAD_W,1);collarBack(c,w);c.restore()}
+ if(!front){c.save();c.scale(1/HEAD_W,1);collarBack(c,w,up);c.restore()}
  cast(()=>{headPath(c);c.clip();headPath(c,3.5,-2.5)}); // the shaded side of the face stays as it is
  if(front){if(len==1)hp([[-17,-66],[-19,-77],[-14,-85],[-6,-90],[4,-91],[13,-86],[18,-78],[17,-66],[14,-75],[8,-78],[3,-73],[-2,-80],[-8,-75],[-13,-77]]);
   if(len>1)hp([[-17,-65],[-19,-77],[-12,-86],[0,-90],[12,-86],[19,-77],[17,-65],[13,-76],[4,-82],[1,-76],[-7,-80],[-13,-73]])}

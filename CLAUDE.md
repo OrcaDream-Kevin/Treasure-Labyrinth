@@ -205,7 +205,8 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 
 Raised by the owner, not yet built:
 
-- Design the hood.
+- Design the hood. **A hooded robe has no collar.**
+- Refine the feet (the owner knows they are huge).
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe's
