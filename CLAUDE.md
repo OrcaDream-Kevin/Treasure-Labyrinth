@@ -108,6 +108,8 @@ someone celebrates a treasure.
 - Fewer than 33 treasures: the meadow. The wizard sits under the oak, treasure scatters, sleep, fade.
 - All 33: the cutscene, then "Press any key to advance". Esc asks to skip and goes to high scores.
   Its bottom line says "go to the main menu" because the owner asked for that wording.
+  Each sentence appears whole, fading in over 0.2 seconds (`FADE_IN`). On the last screen the glints
+  stay on the coins: the heap in the chest and those on the floor.
 - Multiplayer has only a placeholder victory message.
 
 **High scores.** Top 10, with a podium of stone statues for the top three. A newer score goes above an
