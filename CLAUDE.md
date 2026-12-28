@@ -137,7 +137,8 @@ work on desktop and mobile.
   Backspace is the eraser.
 
 **Wizards.** "X the Y", with no first name or title repeated on screen or on the high score list.
-1 in 3 is white, otherwise a random shade, with black hair for darker shades. 1 in 1000 is Tsuul the
+1 in 3 is white, otherwise a random shade, with black hair for darker shades; and 1 in 20 is
+green, red, blue or purple instead (`ODD_SKINS`). 1 in 1000 is Tsuul the
 Observer. Robe colours come from `robeColour`: nine muted hues with equal shares, dark more often than
 bright, black and white 1 in 25 each, pastels 1 in 20. Tsuul is flat black with no bar. The pointed hat and the crown's middle gem match the robe. The
 front of the robe has a lighter bar with a black line in it and a pointed collar in the same colour. `robe`
@@ -221,7 +222,8 @@ Raised by the owner, not yet built:
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread wide on purpose. Hair, beards, the cap and mouths are still flat.
+  sketch) serves every pose; the sitting arms are spread wide on purpose. Hair, beards, and the cap are still flat. Mouths are placeholders and
+  will be redrawn.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
