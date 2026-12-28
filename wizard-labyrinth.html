@@ -72,7 +72,7 @@ function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))ret
  // skin: 1 in 3 white, otherwise a random shade (t runs light to dark); darker shades have black hair
  const white=Math.random()<1/3,t=Math.random(),skin=white?'#f6d3b8':rgb(mix([224,188,148],[74,44,26],t));let hair;
  if(!white&&t>.35)hair='#151210';else{const c=R(3);if(c==0)hair='#3b2314';else if(c==1)hair='#999999';else{const u=Math.random();hair=rgb(mix(mix([59,35,20],[226,195,106],u),mix([156,61,30],[238,234,228],u),Math.random()))}}
- return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:pick(HATS),eyes:Math.random()<.1?4:R(4),nose:R(4),face:R(5),len:R(4),skin,hair}}
+ return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:pick(HATS),eyes:R(5),red:Math.random()<.05,nose:R(4),face:R(5),len:R(4),skin,hair}}
 function path(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
 function poly(c,p,f){path(c,p);c.fillStyle=f;c.fill()}
 function oval(c,x,y,a,b,f){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill()}
@@ -292,24 +292,25 @@ function hoodBack(c,w,up){const lump=both([[up?12.5:14,-42],up?[14.8,-50]:[18.8,
  poly(c,[[-22,-74],[-10.1,-66.8],[-8.2,-75.9],[-6.4,-80.6],[-6.5,-72.6],[-5,-64],[.4,-64.7],[3.9,-66],[1.6,-59.4],[-.3,-58.7],[8.1,-57.4],[15,-58],[12,-54.2],[-.7,-52.3],[-6.9,-46.3],[-15.8,-51.7],[-22,-49.6]],SHADE);
  for(const k of[1.12,.86,.6])poly(c,[[4.9,-94],[-.1,-89.9],[-.1,-84.4],[1,-80.4],[-.4,-75.8],[-.5,-74],[.3,-71],[3.3,-72.6],[10.5,-74.4],[25,-82],[40,-110],[4.9,-110]]
   .map(([x,y])=>[14+(x-14)*k,-87+(y+87)*k]),'#ffffff08');c.restore()}
-// ---- the eyes: 0 neutral, 1 surprised, 2 sad, 3 angry, 4 neutral with large glowing red pupils
+// ---- the eyes: 0 neutral, 1 surprised, 2 sad, 3 angry, 4 sleepy. Any of them can have large glowing red
+// pupils instead of black ones (w.red)
 // each is a pointed shape given as inner corner, top lid's pull, outer corner, bottom lid's pull; drawn for the
 // right-hand eye and mirrored. k scales it and dx, dy move it, for the shade around it
-const NEUTRAL=[[-4.4,0],[0,-4.6],[4.4,0],[0,4.4]],EYES=[NEUTRAL,[[-4.7,0],[0,-7.6],[4.7,0],[0,7]],[[-4.3,-1.7],[.05,-.2],[4.4,1.3],[-1.4,5.8]],[[-4.4,1.3],[-.05,-.2],[4.3,-1.7],[1.4,5.8]],NEUTRAL];
+const NEUTRAL=[[-4.4,0],[0,-4.6],[4.4,0],[0,4.4]],EYES=[NEUTRAL,[[-4.7,0],[0,-7.6],[4.7,0],[0,7]],[[-4.3,-1.7],[.05,-.2],[4.4,1.3],[-1.4,5.8]],[[-4.4,1.3],[-.05,-.2],[4.3,-1.7],[1.4,5.8]],[[-4.4,.1],[0,-.7],[4.4,.6],[0,4.9]]];
 function eyePath(c,kind,d,k=1,dx=0,dy=0){const[a,b,e,f]=EYES[kind].map(([x,y])=>[d*6+dx+x*d*k,-71+dy+y*k]);
  c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...b,...e);c.quadraticCurveTo(...f,...a);c.closePath()}
 // shade in the socket: under the brow at the upper right, and a thin line below. It is painted in the solid colour of
 // shaded skin, so where it meets the shadow of a hat, or the shaded side of the face, the two are one tone
 function sockets(c,w){c.save();headPath(c);c.clip();
- for(const d of[-1,1])for(const m of[[1.16,.9,-1.3],[1.04,-.3,.6]]){eyePath(c,w.eyes,d,...m);c.fillStyle=w.skin;c.fill();c.fillStyle=SHADE;c.fill()}c.restore()}
+ for(const d of[-1,1])for(const m of[[1.16,.9,-1.3],[1.04,-.3,.6]]){eyePath(c,w.eyes==4&&m[0]>1.1?0:w.eyes,d,...m);c.fillStyle=w.skin;c.fill();c.fillStyle=SHADE;c.fill()}c.restore()}
 function eye(c,w,d,cast){eyePath(c,w.eyes,d);c.fillStyle='#fff';c.fill();let shaded=false;cast(()=>{shaded=true;eyePath(c,w.eyes,d)});
  if(shaded){eyePath(c,w.eyes,d);c.fillStyle='#ffffff80';c.fill()} // whites only half take the shadow, or they vanish into pale skin
- c.save();eyePath(c,w.eyes,d);c.clip();const x=d*6,y=-71+[0,0,1,1,0][w.eyes];
- if(w.eyes==4){const q=c.createRadialGradient(x,y,0,x,y,2.7);q.addColorStop(0,'#ff4a36');q.addColorStop(1,'#cc0f18');oval(c,x,y,2.7,2.4,q)}else oval(c,x,y,w.eyes==1?1.8:1.9,w.eyes==1?1.8:1.9,'#111');c.restore();
- if(w.eyes==4){const q=c.createRadialGradient(x,y,1,x,y,7);q.addColorStop(0,'#ff20285a');q.addColorStop(.5,'#ff202824');q.addColorStop(1,'#ff202800');oval(c,x,y,7,7,q)}}
+ c.save();eyePath(c,w.eyes,d);c.clip();const x=d*6,y=-71+[0,0,1,1,.8][w.eyes];
+ if(w.red){const q=c.createRadialGradient(x,y,0,x,y,2.7);q.addColorStop(0,'#ff4a36');q.addColorStop(1,'#cc0f18');oval(c,x,y,2.7,2.4,q)}else oval(c,x,y,w.eyes==1?1.8:1.9,w.eyes==1?1.8:1.9,'#111');c.restore();
+ if(w.red){const q=c.createRadialGradient(x,y,1,x,y,7);q.addColorStop(0,'#ff20285a');q.addColorStop(.5,'#ff202824');q.addColorStop(1,'#ff202800');oval(c,x,y,7,7,q)}}
 // eyebrows: one line each in the hair colour, given as inner end, pull and outer end, a little thinner at the outside.
 // Hair and headwear are drawn over them, so they mostly show on bald and bare heads
-const BROWS=[[[-3.3,-4.7],[.5,-7.1],[3.9,-4.5]],[[-3.3,-6.6],[.4,-9.5],[4,-6.4]],[[-3.6,-5.4],[.3,-4.7],[3.8,-2.5]],[[-3.6,-2],[-.2,-4],[3.9,-5.3]],[[-3.4,-4.3],[.4,-5.7],[4,-5.4]]];
+const BROWS=[[[-3.3,-4.7],[.5,-7.1],[3.9,-4.5]],[[-3.3,-6.6],[.4,-9.5],[4,-6.4]],[[-3.6,-5.4],[.3,-4.7],[3.8,-2.5]],[[-3.6,-2],[-.2,-4],[3.9,-5.3]],[[-3.4,-4.6],[.4,-6.3],[3.9,-3.9]]];
 function browPath(c,kind,d){const[a,b,e]=BROWS[kind].map(([x,y])=>[d*(6+x),y-71]);c.beginPath();
  c.moveTo(a[0],a[1]-.5);c.quadraticCurveTo(b[0],b[1]-.5,e[0],e[1]-.22);c.lineTo(e[0],e[1]+.22);c.quadraticCurveTo(b[0],b[1]+.5,a[0],a[1]+.5);c.closePath()}
 function brows(c,w,kind,cast){for(const d of[-1,1]){browPath(c,kind,d);c.fillStyle=w.hair;c.fill();cast(()=>browPath(c,kind,d))}}
@@ -434,7 +435,7 @@ $('mute').onclick=()=>{muted=!muted;const b=$('mute');b.classList.toggle('muted'
 // records
 const MERLIN={name:'Merlin the Top Dog',ini:'MER',score:3**15,w:{robe:'#336',hat:'pointy',eyes:1,nose:1,face:0,len:3,skin:'#f6d3b8',hair:'#eeeae4'}};
 let rec={plays:0,multi:0,list:[MERLIN]}; // plays: single-player runs; multi: multiplayer runs, one per player per match
-try{const s=JSON.parse(localStorage.getItem('wizlab'));if(s&&s.list)rec={multi:0,...s};
+try{const s=JSON.parse(localStorage.getItem('wizlab'));if(s&&s.list){rec={multi:0,...s};for(const{w}of rec.list)if(w&&w.eyes==4&&w.red===undefined){w.eyes=0;w.red=true}} // red eyes were once expression 4
  // rename the Merlin saved by earlier versions
  for(const e of rec.list)if(e.name=='Merlin'&&e.score==MERLIN.score){e.name=MERLIN.name;e.ini=MERLIN.ini}}catch(e){}
 const runs=(n,mode)=>`${n.toLocaleString()} ${mode} ${n==1?'Run':'Runs'}`;
