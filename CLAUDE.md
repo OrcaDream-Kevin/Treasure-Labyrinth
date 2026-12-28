@@ -28,6 +28,7 @@ source. A Steam version and online multiplayer are possible someday, but not cur
 
 ## Working with the owner
 
+- Don't remark that something is finished or ready to move on from; the owner feels it as pressure.
 - Long, detailed specs arrive in one go. Fill small gaps with sensible choices and say which ones
   you made, so they can be nitpicked.
 - If a request rests on a wrong number or cannot work as worded, say so and offer the fix.
@@ -140,7 +141,9 @@ work on desktop and mobile.
 Observer. Robe colours come from `robeColour`: nine muted hues with equal shares, dark more often than
 bright, black and white 1 in 25 each, pastels 1 in 20. Tsuul is flat black with no bar. The pointed hat and the crown's middle gem match the robe. The
 front of the robe has a lighter bar with a black line in it and a pointed collar in the same colour. `robe`
-draws it all; its shading rules (left side, undersides of sleeves, right-hand glow) follow the owner's spec. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
+draws it all; its shading rules (left side, undersides of sleeves, right-hand glow) follow the owner's spec.
+A hooded robe has no collar: the bar runs up around the face instead. From the front the hood is layered:
+head and short hair, `hoodSides`, long hair, face and beard, `hoodBrow`. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 
 **Esc during play** asks "Are you sure you want to quit?" while the game carries on underneath. The
 cutscene's skip prompt, by contrast, pauses.
@@ -205,12 +208,11 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 
 Raised by the owner, not yet built:
 
-- Design the hood. **A hooded robe has no collar.**
 - Refine the feet (the owner knows they are huge).
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
-  area already drawn as shaded, and none spills off what it lands on. The robe's
-  first shaped version is in; the hood, which extends it, is next. Hair, beards and hands are still flat.
+  area already drawn as shaded, and none spills off what it lands on. The robe and
+  hood are in, with the owner still refining. Hair, beards, hands, the cap and faces are still flat.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
