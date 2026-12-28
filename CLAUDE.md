@@ -108,7 +108,8 @@ someone celebrates a treasure.
 - Fewer than 33 treasures: the meadow. The wizard sits under the oak, treasure scatters, sleep, fade.
 - All 33: the cutscene, then "Press any key to advance". Esc asks to skip and goes to high scores.
   Its bottom line says "go to the main menu" because the owner asked for that wording.
-  Each sentence appears whole, fading in over 0.2 seconds (`FADE_IN`). On the last screen the glints
+  Each sentence appears whole, fading in over 0.2 seconds (`FADE_IN`), then stands for a second per
+  five words before the next one or the fade-out; `layout` works this out from the text. On the last screen the glints
   stay on the coins: the heap in the chest and those on the floor.
 - Multiplayer has only a placeholder victory message.
 
@@ -143,7 +144,7 @@ Check these before rewording any caption.
 - 3^33 is about 19 million times the Powerball jackpot odds (1 in 292,201,338).
 - 8 billion people x 700,000 tries is about 3^33.
 - 3^33 drops of 0.05 mL is about 278 million cubic metres: a square column about 1,360 ft wide and one
-  mile high. The Freedom Tower is 1,776 ft tall on a 200 ft base, so that is about 3 times its height
+  mile high, which the caption rounds to a quarter mile wide. The Freedom Tower is 1,776 ft tall on a 200 ft base, so that is about 3 times its height
   and 6 to 7 times its width.
 
 ## Debug buttons (title screen)
@@ -168,7 +169,9 @@ All three record real runs and scores, on the owner's wishes for the bots and th
 - **The workshop is behind the game** on names, titles and skin odds. Port its art into the game; do
   not copy its `newWiz` back. The owner deferred visual changes, and hood design is next when that
   resumes. Its chosen hat settings are the slider defaults.
-- **Headless Linux has no Georgia**; screenshots use the look-alike Gelasio.
+- **Fonts are embedded** as base64 at the very end of the game file, with the licence text they must
+  travel with: EB Garamond for the cutscene (`CUT_FONT`), Cinzel for everything else. Georgia is only
+  the fallback, also used for the arrow symbols. Long lines there are the font data; don't print them.
 - **Sound has never been checked by ear** by Claude. Ask the owner.
 - A `git push` notice saying the repository moved is only a capitalisation difference and harmless.
 - Leftovers safe to delete in the clean-up: `drawHall` (singular), the global `parts`, `W.took`, and
@@ -194,9 +197,7 @@ Raised by the owner, not yet built:
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
-- Rewording the cutscene's Freedom Tower sentence (the owner plans to supply it).
 - Devlogs or video of progress.
 - Commenting and organising the code for open-source readers; adding a licence.
-
-Suggested, not decided: embedding an open-licensed font (Cinzel, Uncial Antiqua, IM Fell English,
-MedievalSharp) instead of relying on the player's Georgia.
+- Cinzel is on trial as the game's font; the owner has not settled on it. Its weak spot is the name
+  plates with 14 players, where long names are squeezed narrow.
