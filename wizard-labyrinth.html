@@ -377,14 +377,15 @@ const LINES={
  congrats:"Congratulations!",
  psychic:"You're a freaking {psychic|p}"};
 
-// wrap a line into a box at the largest size that fits, and give each word the moment it pops up
+// wrap a line into a box at the largest size that fits, and give each sentence the moment it pops up;
+// `end` allows reading time: a sixteenth of a second per word, and a second between sentences
 function layout(text,box,start,max=64){const words=text.split(' ').map(w=>{const m=w.match(/^\{(.*)\|(\w)\}(.*)$/);return m?{t:m[1]+m[3],c:HUES[m[2]]}:{t:w,c:'#fff'}});
  let size=max,rows;for(;;size-=2){g.font=`bold ${size}px Georgia`;const space=g.measureText(' ').width;rows=[[]];let w=0;
   for(const q of words){q.w=g.measureText(q.t).width;if(w+q.w>box.w&&rows.at(-1).length){rows.push([]);w=0}rows.at(-1).push(q);w+=q.w+space}
-  if(rows.length*size*1.3<=box.h&&words.every(q=>q.w<=box.w)||size<=14){let at=start;
+  if(rows.length*size*1.3<=box.h&&words.every(q=>q.w<=box.w)||size<=14){let at=start,shown=start,end;
    rows.forEach((row,r)=>{let x=box.x+(box.w-row.reduce((a,q)=>a+q.w,0)-space*(row.length-1))/2;for(const q of row){q.x=x;q.y=box.y+(box.h-rows.length*size*1.3)/2+(r+.5)*size*1.3;x+=q.w+space}});
-   for(const q of words){q.at=at;at+=/[.!?]$/.test(q.t)?1:.0625}
-   return{words,size,end:words.at(-1).at}}}}
+   for(const q of words){q.at=shown;end=at;if(/[.!?]$/.test(q.t))shown=at+=1;else at+=.0625}
+   return{words,size,end}}}}
 function say(L,t,alpha=1){g.save();g.font=`bold ${L.size}px Georgia`;g.textAlign='left';g.textBaseline='middle';g.shadowColor='#000c';g.shadowBlur=6;
  for(const q of L.words){if(t<q.at)continue;g.globalAlpha=Math.max(0,Math.min(1,alpha))*(t-q.at<1/30?.5:1);g.fillStyle=q.c;g.fillText(q.t,q.x,q.y)}g.restore()}
 
