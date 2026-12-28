@@ -146,7 +146,7 @@ A hooded robe has no collar: the bar runs up around the face instead. From the f
 `hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
 `hoodBrow`. Its shapes are measured from sketches the owner drew over a render in Inkscape, which works well:
 offer a large render with room to draw, and measure the lines that come back. Eyes (`w.eyes`): 0 neutral,
-1 surprised, 2 sad, 3 angry, 4 red. White with black pupils; the glowing red set is the only eye colour in the
+1 surprised, 2 sad, 3 angry, 4 red (1 wizard in 10), each with matching `brows`. White with black pupils; the glowing red set is the only eye colour in the
 game. `sockets` shades around them in solid shaded skin, so it cannot stack with a hat's shadow.
 The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 
@@ -218,7 +218,8 @@ Raised by the owner, not yet built:
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread wide on purpose. Hair, beards, the cap, noses and mouths are still flat.
+  sketch) serves every pose; the sitting arms are spread wide on purpose. Hair, beards, the cap and mouths are still flat.
+- New noses: the owner is sketching five on noseless faces. The current four are placeholders.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
