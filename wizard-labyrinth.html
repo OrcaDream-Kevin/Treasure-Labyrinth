@@ -10,7 +10,12 @@ body{background:var(--bg);color:var(--ink);font:16px Georgia,serif;display:flex;
 #wrap{position:relative;width:min(100%,98vh);aspect-ratio:1/1}
 canvas{display:block}#game{width:100%;height:100%;touch-action:manipulation}
 .scr{position:absolute;inset:0;background:#0d0a09;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;overflow:auto}
-.scr[hidden]{display:none}h1,h2{margin:0;color:var(--gold)}
+.scr[hidden]{display:none}.scr{justify-content:safe center}.scr>*{flex-shrink:0}
+#schemes.many{grid-template-columns:repeat(3,1fr);width:min(100%,640px)}.scheme{position:relative}.keys{cursor:pointer}.trash{position:absolute;right:4px;top:4px;padding:2px 4px;line-height:0}
+.scheme.add{display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed}.add span{font-size:36px;line-height:1}
+.clash{grid-column:1/-1;color:#ff4a3a;font-weight:bold}.clash,kbd.bad,.sq.bad{animation:pulse 1s ease-in-out infinite}kbd.bad,.sq.bad{background:#b3201a;border-color:#ff6a5a;color:#fff}@keyframes pulse{50%{filter:brightness(.45)}}
+#setup{background:#0d0a09f5;z-index:2}#setup h3{margin:0;font-size:24px}.sq{width:84px;height:84px;display:flex;align-items:center;justify-content:center;padding:4px;border:2px solid #7a6343;border-radius:10px;font:bold 24px Georgia,serif}.sq.active{border-color:var(--gold);color:var(--gold);animation:fade .7s ease-in-out infinite}#serr{color:#ff4a3a;min-height:1.3em}button:disabled{opacity:.4;cursor:default}
+#panels.c3{grid-template-columns:repeat(3,1fr)}#panels.c4{grid-template-columns:repeat(4,1fr)}#panels.c3 .cand kbd,#panels.c4 .cand kbd{min-width:0;max-width:100%;padding:4px 3px;margin:4px 0 0;font-size:12px}h1,h2{margin:0;color:var(--gold)}
 button{font:inherit;color:var(--ink);background:#2a201b;border:1px solid #7a6343;border-radius:6px;padding:8px 14px;cursor:pointer}
 button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #e8b84a66}
 .row{display:flex;gap:8px;justify-content:center;width:100%}
@@ -35,6 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 <div class="scr" id="title"><h1>Treasure Labyrinth</h1><button id="choose">Single Player</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></div>
 <div class="scr" id="dead" hidden></div>
 <div class="scr" id="lobby" hidden><h2>Each player, choose your control buttons.</h2><div id="schemes"></div><p>Press Enter When Ready.</p><button id="lback">Back</button></div>
+<div class="scr" id="setup" hidden><h2 id="stitle"></h2><h3 id="sprompt"></h3><div id="ssub"></div><div class="row" id="squares"></div><div id="serr"></div><div class="row"><button id="sok">OK</button><button id="scancel">Cancel</button></div></div>
 <div class="scr" id="mpick" hidden><h2>Press twice to choose your wizard.</h2><div id="panels"></div><button id="pback">Back</button></div>
 <div class="scr" id="scores" hidden></div>
 <button id="mute">Sound on</button>
@@ -260,23 +266,66 @@ function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/10
 menu();requestAnimationFrame(loop);
 </script><script>
 // ---- local multiplayer -------------------------------------------------------
-const SCHEMES=[
+const DEFAULTS=[
  {keys:[['KeyA'],['KeyS'],['KeyD']],labels:['A','S','D']},
  {keys:[['KeyJ'],['KeyK'],['KeyL']],labels:['J','K','L']},
  {keys:[['ArrowLeft'],['ArrowDown'],['ArrowRight']],labels:['←','↓','→']},
  {keys:[['Digit1','Numpad1'],['Digit2','Numpad2'],['Digit3','Numpad3']],labels:['1','2','3']}];
-const keyOf=code=>{for(let s=0;s<SCHEMES.length;s++){const k=SCHEMES[s].keys.findIndex(a=>a.includes(code));if(k>=0)return[s,k]}return null};
+const SCHEMES=DEFAULTS.map(d=>({keys:d.keys,labels:d.labels}));
+const find=(list,code)=>{for(let s=0;s<list.length;s++){const k=list[s].keys.findIndex(a=>a.includes(code));if(k>=0)return[s,k]}return null};
+const keyOf=code=>find(SCHEMES,code);
+// is this key also used by a scheme other than number i?
+const usedBy=(codes,i)=>SCHEMES.findIndex((o,j)=>j!=i&&o.keys.some(c=>c.some(x=>codes.includes(x))));
+const conflicted=()=>SCHEMES.some((s,i)=>s.keys.some(c=>usedBy(c,i)>=0));
 const BACK_Y=600,FRONT_Y=460,HALL_X=[120,360,600];
 let lobby={},picking=null,roster=[];
-function hideAll(){for(const id of['title','start','dead','scores','lobby','mpick'])$(id).hidden=true}
-function toTitle(){M=null;picking=null;menu();$('title').hidden=false}
-function openLobby(){audio();document.activeElement.blur();M=null;W=null;picking=null;lobby={};hideAll();$('lobby').hidden=false;drawLobby()}
-function drawLobby(){$('schemes').innerHTML=SCHEMES.map((s,i)=>`<div class="scheme${i in lobby?' on':''}"><b>Player ${i+1}</b><div>${s.labels.map((l,k)=>`<kbd class="${lobby[i]===k?'hit':''}">${l}</kbd>`).join('')}</div></div>`).join('')}
+let edit=null; // the key setup popup
+function hideAll(){edit=null;for(const id of['title','start','dead','scores','lobby','mpick','setup'])$(id).hidden=true}
+function toTitle(){M=null;picking=null;hideAll();menu();$('title').hidden=false}
+function openLobby(){audio();document.activeElement.blur();M=null;W=null;picking=null;SCHEMES.forEach(s=>s.on=null);hideAll();$('lobby').hidden=false;drawLobby()}
+const esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const TRASH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+function drawLobby(){const box=$('schemes');box.className=SCHEMES.length>4?'many':'';
+ box.innerHTML=SCHEMES.map((s,i)=>`<div class="scheme${s.on!=null?' on':''}"><button class="trash" data-del="${i}" aria-label="Delete Player ${i+1}">${TRASH}</button><b>Player ${i+1}</b><div class="keys" data-edit="${i}" title="Click to change these keys">${s.labels.map((l,k)=>`<kbd class="${usedBy(s.keys[k],i)>=0?'bad':s.on===k?'hit':''}">${esc(l)}</kbd>`).join('')}</div></div>`).join('')+
+  `<button class="scheme add" id="add"><span>+</span>Add player</button>`+(conflicted()?'<div class="clash">Delete or reset a control scheme to avoid conflicts.</div>':'');
+ box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{SCHEMES.splice(+b.dataset.del,1);drawLobby()});
+ box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openSetup(+b.dataset.edit));
+ $('add').onclick=()=>openSetup(SCHEMES.length)}
+
+// key setup: three squares filled by pressing keys
+const DOORNAME=['leftmost','middle','rightmost'];
+const BANNED=[[/^F\d+$/,'Function keys'],[/^Control/,'Control key'],[/^Shift/,'Shift key'],[/^Alt/,'Alt key'],[/^(Meta|OS)/,'Windows/Command key'],[/Enter$/,'Enter key'],[/^Tab$/,'Tab key'],[/Lock$/,'Lock keys'],[/^PrintScreen$/,'Print Screen key'],[/^Pause$/,'Pause key'],[/^ContextMenu$/,'Menu key'],[/^(Fn|AudioVolume|Volume|Media|Browser|Launch|Power|Sleep|WakeUp|Brightness|Eject|Help)/,'System keys']];
+const NAMES={Space:'Space',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',ArrowUp:'↑',Delete:'Del',Insert:'Ins',Home:'Home',End:'End',PageUp:'PgUp',PageDown:'PgDn'};
+function labelOf(e){const c=e.code;if(NAMES[c])return NAMES[c];if(c.startsWith('Numpad'))return'Num '+({Add:'+',Subtract:'-',Multiply:'*',Divide:'/',Decimal:'.',Equal:'=',Comma:','}[c.slice(6)]||c.slice(6));
+ return e.key&&e.key.length==1?e.key.toUpperCase():c.replace(/^(Key|Digit|Intl)/,'')}
+function openSetup(i){document.activeElement.blur();edit={i,keys:[null,null,null],active:0,err:''};$('setup').hidden=false;drawSetup()}
+function closeSetup(){edit=null;$('setup').hidden=true}
+const nextBlank=()=>edit.keys.findIndex(k=>!k);
+function clearKey(j){edit.keys[j]=null;edit.active=j;edit.err='';drawSetup()}
+function drawSetup(){const a=edit.active,done=nextBlank()<0;let shared=-1;
+ $('stitle').textContent=`Player ${edit.i+1} Setup`;
+ $('sprompt').textContent=done?'All set.':`Press Key ${a+1}`;
+ $('ssub').textContent=done?'Press Enter or click OK to lock in.':`This will choose the ${DOORNAME[a]} door.`;
+ $('squares').innerHTML=edit.keys.map((k,j)=>{if(!k)return`<div class="sq${j==a?' active':''}">?</div>`;const o=usedBy(k.codes,edit.i);if(o>=0)shared=o;return`<button class="sq${o>=0?' bad':''}" data-k="${j}">${esc(k.label)}</button>`}).join('');
+ $('squares').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.blur();clearKey(+b.dataset.k)});
+ $('serr').textContent=edit.err||(shared>=0?`Red keys are already used by Player ${shared+1}.`:'');
+ $('sok').disabled=!done}
+function lockIn(){if(!edit||nextBlank()>=0)return;const{i,keys}=edit,old=SCHEMES[i];
+ SCHEMES[i]={keys:keys.map(k=>k.codes),labels:keys.map(k=>k.label),on:old?old.on:-1};closeSetup();tone(660,.25,'triangle',.12);drawLobby()}
+function setupKey(e){e.preventDefault();if(e.repeat)return;
+ if(e.code=='Escape')return closeSetup();
+ if((e.code=='Enter'||e.code=='NumpadEnter')&&nextBlank()<0)return lockIn();
+ if(e.code=='Backspace'){let j=(edit.active<0?3:edit.active)-1;while(j>=0&&!edit.keys[j])j--;if(j>=0)clearKey(j);return}
+ const ban=BANNED.find(([r])=>r.test(e.code));
+ if(!e.code||ban){edit.err=`${ban?ban[1]:'That key is'} not allowed.`;return drawSetup()}
+ if(edit.active<0)return;
+ if(edit.keys.some(k=>k&&k.codes.includes(e.code))){edit.err='You already chose that key.';return drawSetup()}
+ edit.keys[edit.active]={codes:[e.code],label:labelOf(e)};edit.err='';edit.active=nextBlank();tone(440,.12,'triangle',.1);drawSetup()}
 
 // wizard selection: each player presses once to look, again to commit
 function openPick(players){hideAll();$('mpick').hidden=false;const taken=rec.list.map(e=>e.name);
  picking=players.map(id=>({id,sel:-1,done:false,trio:[0,1,2].map(()=>{const w=newWiz(taken);taken.push(w.name);return w})}));
- const box=$('panels');box.innerHTML='';box.className=picking.length==1?'one':'';
+ const box=$('panels');box.innerHTML='';const n=picking.length;box.className=n==1?'one':n>6?'c4':n>4?'c3':'';
  for(const p of picking){const d=document.createElement('div');d.className='panel';d.innerHTML=`<b>Player ${p.id+1}</b><div class="row"></div><div class="say"></div>`;
   p.trio.forEach((w,k)=>{const f=document.createElement('div');f.className='cand';const c=document.createElement('canvas');c.width=120;c.height=170;wizard(c.getContext('2d'),w,60,160,1.3,true);
    f.append(c);f.insertAdjacentHTML('beforeend',`<small>${w.name}</small><kbd>${SCHEMES[p.id].labels[k]}</kbd>`);d.children[1].append(f)});p.el=d;box.append(d)}}
@@ -378,10 +427,10 @@ function drawHallScene(H,rm,t,step){drawHalls(rm,t);
    if(q.state=='burst'){if(up)q.who.forEach((p,i)=>loot(rm.loot,p.x,p.y-145-(i%2)*30));for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55,75,65,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
    if(q.state=='grab')spider(q.x,q.sp);
    else if(!q.halt&&q.y+q.gap<920){const st=q.state=='walk'?step:0;minotaur(q.x,q.y+q.gap,st,0);axe(q.x,q.y+q.gap,0,st,q.x,q.y)}}}
-function drawNames(){const w=720/roster.length;g.textBaseline='middle';g.textAlign='center';
- roster.forEach((p,i)=>{const x=i*w;g.fillStyle='#14100eee';g.fillRect(x+1,674,w-2,46);
+function drawNames(){const rows=Math.ceil(roster.length/6),per=Math.ceil(roster.length/rows),w=720/per;g.textBaseline='middle';g.textAlign='center';
+ roster.forEach((p,i)=>{const x=(i%per)*w,dy=(Math.floor(i/per)-rows+1)*46;g.save();g.translate(0,dy);g.fillStyle='#14100eee';g.fillRect(x+1,674,w-2,46);
   g.fillStyle='#eadfc8';g.font='15px Georgia';g.fillText(`P${p.id+1} ${p.w.name}`,x+w/2,688,w-10);g.fillStyle='#e8b84a';g.fillText(`Treasure: ${p.k}`,x+w/2,708,w-10);
-  if(!p.alive){line(g,[[x+w/2-24,678],[x+w/2+24,716]],'#e02020',6);line(g,[[x+w/2+24,678],[x+w/2-24,716]],'#e02020',6)}})}
+  if(!p.alive){line(g,[[x+w/2-24,678],[x+w/2+24,716]],'#e02020',6);line(g,[[x+w/2+24,678],[x+w/2-24,716]],'#e02020',6)}g.restore()})}
 
 function endMulti(){drawMulti(M.rooms[Math.min(M.n,33)],performance.now()/1000);M.state='end';
  const results=roster.map(p=>({p,s:score(p.n,p.k)}));
@@ -392,12 +441,17 @@ function endMulti(){drawMulti(M.rooms[Math.min(M.n,33)],performance.now()/1000);
   `${alive?'<p>[Victory scene placeholder]</p>':''}<div class="row"><button id="again">Play again</button><button id="see">High Scores</button><button id="quit">Main menu</button></div>`;
  d.hidden=false;const same=roster.map(p=>p.id);$('again').onclick=()=>{M=null;openPick(same)};$('see').onclick=showScores;$('quit').onclick=toTitle}
 
-addEventListener('keydown',e=>{const inMulti=!$('lobby').hidden||picking||M;if(!inMulti)return;
+addEventListener('keydown',e=>{if(edit)return setupKey(e);
+ // single player: any of the four default control schemes picks a door
+ if(W&&!M){const h=find(DEFAULTS,e.code);if(h&&W.state=='room'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(W.door<0&&!e.repeat){audio();W.door=hover=h[1];W.took=false}}
+  if(e.code=='Escape'){e.preventDefault();toTitle()}return}
+ const inMulti=!$('lobby').hidden||picking||M;if(!inMulti)return;
  if(e.code=='Escape'){e.preventDefault();return toTitle()}
  if(!$('scores').hidden||(M&&M.state=='end'))return;
  const hit=keyOf(e.code),enter=e.code=='Enter'||e.code=='NumpadEnter';if(!hit&&!enter)return;e.preventDefault();if(e.repeat)return;
- if(!$('lobby').hidden){if(enter){const ids=Object.keys(lobby).map(Number);if(ids.length)openPick(ids)}else{const[s,k]=hit;if(lobby[s]===k)delete lobby[s];else lobby[s]=k;tone(440,.12,'triangle',.1);drawLobby()}return}
+ if(!$('lobby').hidden){if(enter){const ids=SCHEMES.flatMap((s,i)=>s.on!=null?[i]:[]);if(ids.length&&!conflicted())openPick(ids)}else{const[s,k]=hit,c=SCHEMES[s];c.on=c.on===k?null:k;tone(440,.12,'triangle',.1);drawLobby()}return}
  if(hit){if(picking)pickKey(...hit);else if(M)chooseDoor(...hit)}});
 $('multi').onclick=openLobby;$('lback').onclick=toTitle;$('pback').onclick=openLobby;
+$('sok').onclick=lockIn;$('scancel').onclick=closeSetup;
 </script>
 </body></html>
