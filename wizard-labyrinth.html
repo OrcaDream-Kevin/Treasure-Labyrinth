@@ -58,8 +58,8 @@ const X=["Al", "Alex", "Alva", "Angel", "Arden", "Ari", "Ash", "Asher", "Ashton"
 const Y=["Powerful", "Friendly", "Wise", "Damp", "Unbothered", "Magnificent", "Sleepy", "Radiant", "Lesser", "Twice-Cursed", "Uninvited", "Great", "Mildly Haunted", "Punctual", "Dreamer", "Bold", "Moderately Feared", "Afraid", "Petulant", "Comely", "Unexpected", "Onerous", "Odious", "Fragrant", "Gorgeous", "Precise", "Loud", "Quiet", "Obnoxious", "Pleasant", "Florid", "Intense", "Demure", "Sweaty", "Prescient", "Heavy", "Protector", "Healer", "Constable", "Herbalist", "Fortune Teller", "Friend", "Adversary", "Unpredictable", "Hairy", "Confused", "Focused", "Talented", "Peaceful", "Warlike", "Dangerous", "Cosmic", "Wild", "Tame", "Lovely", "Insufferable", "Likeable", "Affable", "Odd", "Normal", "Tough", "Swift", "Suspicious", "Disgraced", "Pungent", "Chatty", "Large", "Delicate", "Gentle", "Competent", "Distracted", "Young", "Old", "Average", "Exceptional", "Creepy", "Comfy", "Conqueror", "Soup Enthusiast", "Seer", "Apprentice", "Master", "Animal Lover", "Impostor", "Original", "Virtuoso", "Universe", "Maestro", "Conductor", "Tax Collector", "Beekeeper", "Accountant", "Turnip Farmer", "Cartographer", "Intern", "Judge", "Poet", "Carpenter", "Warlock", "Wizard", "Magician", "Illusionist", "Mentalist", "Beggar", "Artist", "Painter", "Dolphin", "Grasshopper", "Kangaroo", "Newt", "Peacock", "Whale", "Skunk", "Badger", "Hornet", "Bear", "Dragon", "Griffon", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Genius", "Pretender", "Deceased", "Graceful", "Butcher", "Dog", "Pilot", "Lynx", "Hybrid", "Flustered", "Charismatic", "Tea Drinker", "Brewer", "Craftsman", "Person", "Jerk", "Angel", "Pork Pie", "Advisor", "King", "Queen"];
 // what a wizard can have: four of each, equally likely, and a fifth that 1 in 20 has instead. The numbers with gaps
 // belonged to retired styles; they are not reused, because saved wizards may still have them
-const HATS=['pointy','hood','crown','none'],EYE_KINDS=[0,1,3,4],NOSES=[0,1,2,4],MOUTHS=[0,1,2,3],RARE_HAT='horns',RARE_NOSE=5,RARE_MOUTH=4,RARE_HAIR=4,SILVER='#a7b0bc'; // hair lengths (w.len): 0 bald, 1 ears, 2 shoulders, 3 back, 4 back and metallic silver // rare eyes are the red ones, w.red
-const drawable=w=>!!w&&[...HATS,RARE_HAT].includes(w.hat)&&EYE_KINDS.includes(w.eyes)&&[...NOSES,RARE_NOSE].includes(w.nose)&&[...MOUTHS,RARE_MOUTH].includes(w.mouth);
+const HATS=['pointy','hood','crown','none'],EYE_KINDS=[0,1,3,4],NOSES=[0,1,2,4],MOUTHS=[0,1,2,3],NO_BEARD=3,STRAIGHT=5,CURLY=6,COWBOY=7,PENCIL=8,BEARDS=[STRAIGHT,CURLY,COWBOY,PENCIL],RARE_HAT='horns',RARE_NOSE=5,RARE_MOUTH=4,RARE_HAIR=4,SILVER='#a7b0bc'; // hair lengths (w.len): 0 bald, 1 ears, 2 shoulders, 3 back, 4 back and metallic silver // rare eyes are the red ones, w.red
+const drawable=w=>!!w&&[...HATS,RARE_HAT].includes(w.hat)&&EYE_KINDS.includes(w.eyes)&&[...NOSES,RARE_NOSE].includes(w.nose)&&[...MOUTHS,RARE_MOUTH].includes(w.mouth)&&[...BEARDS,NO_BEARD].includes(w.face);
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=a=>`rgb(${a.map(Math.round)})`;
 const fresh=(list,used)=>pick(list.filter(v=>!used.includes(v)));
 // a rare visitor, 1 in 1000
@@ -78,7 +78,7 @@ function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))ret
  const white=Math.random()<1/3,t=Math.random(),skin=Math.random()<.05?pick(ODD_SKINS):white?'#f6d3b8':rgb(mix([224,188,148],[74,44,26],t));let hair;
  if(!white&&t>.35)hair='#151210';else{const c=R(3);if(c==0)hair='#3b2314';else if(c==1)hair='#999999';else{const u=Math.random();hair=rgb(mix(mix([59,35,20],[226,195,106],u),mix([156,61,30],[238,234,228],u),Math.random()))}}
  const len=Math.random()<.05?RARE_HAIR:R(4);if(len==RARE_HAIR)hair=SILVER; // beard and eyebrows go grey to match
- return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:pick(EYE_KINDS),red:Math.random()<.05,nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:Math.random()<.5?R(3):3,len,skin,hair}}
+ return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:pick(EYE_KINDS),red:Math.random()<.05,nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:Math.random()<.5?NO_BEARD:len==RARE_HAIR?STRAIGHT:pick(BEARDS),len,skin,hair}}
 function path(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
 function poly(c,p,f){path(c,p);c.fillStyle=f;c.fill()}
 function oval(c,x,y,a,b,f){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill()}
@@ -425,15 +425,15 @@ function drawNose(c,w){const n=w.nose;
   nostrils(c,1.65,-62.3,.75,.38,0,NOSTRIL);oval(c,.75,-64.8,1.15,.75,SOFT)}
  if(n==5){noseSkin(c,w,ball(c,0,-63.7,2.3,2.2));nostrils(c,1.1,-64.35,.51,1.95,.16,'#111')}}
 // ---- the mouths, measured from the owner's sketch: 0 smile, 1 frown, 2 straight, 3 open, 4 a grin with fangs (rare)
-// The first three are thin lines: black on skin, the colour of the skin on a beard. Where that would hardly show,
-// on dark skin or when skin and beard are alike, it is a lighter skin colour instead (or black on a pale beard)
+// The first three are thin lines: black on skin and on a beard, or where black would hardly show, a colour that does:
+// a lighter skin tone on dark skin, and the skin's own (or a lighter one) on a dark beard
 const rgbOf=s=>s[0]=='#'?(s.length==4?[1,2,3].map(i=>parseInt(s[i]+s[i],16)):[1,3,5].map(i=>parseInt(s.slice(i,i+2),16))):s.match(/\d+/g).map(Number);
 const lightness=s=>{const[r,g,b]=rgbOf(s);return r*.3+g*.59+b*.11};
 function mouthLine(w){const skin=lightness(w.skin),pale=()=>rgb(mix(rgbOf(w.skin),[255,225,205],.45));
- if(w.face>1)return skin<95?pale():'#000'; // a mustache leaves the mouth on skin
- const beard=lightness(w.hair);return Math.abs(skin-beard)>50?w.skin:beard>110?'#000':pale()}
+ if(w.face!=STRAIGHT&&w.face!=CURLY)return skin<95?pale():'#000';
+ return lightness(w.hair)>55?'#000':skin>95?w.skin:pale()}
 const MOUTH_DARK='#000',TOOTH_SHADE='#b8b8b8';
-function drawMouth(c,w){const m=w.mouth,bearded=w.face<2;c.save();if(w.face==2)c.translate(0,1.5); // below the mustache
+function drawMouth(c,w){const m=w.mouth,bearded=w.face!=NO_BEARD;c.save();
  if(m<3){const t=c.getTransform();c.lineCap=c.lineJoin='round';c.strokeStyle=mouthLine(w);
   c.lineWidth=Math.max(.33,1.1/Math.hypot(t.a,t.b)); // thin, but never so thin that it fades away on a small wizard
   const curve=(end,mid)=>{c.beginPath();c.moveTo(-4.4,end);c.quadraticCurveTo(-3.4,mid,-2.2,mid);c.lineTo(2.2,mid);c.quadraticCurveTo(3.4,mid,4.4,end);c.stroke()};
@@ -450,6 +450,39 @@ function drawMouth(c,w){const m=w.mouth,bearded=w.face<2;c.save();if(w.face==2)c
    c.beginPath();c.moveTo(-5.8,-58.68);arc(-58.68,-58.95);c.lineTo(5.8,-58.45);c.quadraticCurveTo(0,-58.9,-5.8,-58.45);c.closePath();c.fillStyle=TOOTH_SHADE;c.fill();
    for(const x of[-3.75,1.9]){poly(c,[[x,-58.32],[x+1.85,-58.32],[x+.98,-56]],'#fff');poly(c,[[x,-58.27],[x+.72,-58.27],[x+.95,-56]],TOOTH_SHADE)}}}
  c.restore()}
+// ---- the facial hair, measured from the owner's sketch, at the robe's width. It has no rare kind of its own:
+// a wizard with silver hair has the long straight beard, in the same metal
+const flip=p=>p.map(([x,y])=>[-x,y]).reverse(),evenly=p=>[...p,...flip(p)]; // p runs down the right-hand side
+const LONG={shape:[[-13.2,-70.2],[-9.7,-62.2],[-5.1,-61],[-2.9,-62.2],[.1,-61.5],[2.9,-62.2],[5.8,-61.1],[8.7,-61.1],[11.5,-63],[13.8,-67.3],[13.9,-64.5],[12.1,-56.9],[11.1,-53.3],[9.5,-42.5],[9.2,-29.6],[8.4,-31.5],[6.4,-19.8],[5.9,-21.4],[4.5,-12.3],[3.3,-12.8],[1.5,-10],[.1,-12.3],[-1.9,-12.5],[-4.5,-28.2],[-4.95,-25.8],[-10.3,-48.1],[-11.9,-56.9],[-12.9,-62.2],[-13.6,-66.7]],
+ dark:[[-13.2,-70.2],[-9.7,-62.2],[-7.8,-61.6],[-4.9,-49.4],[-3.4,-37],[-2.7,-40.3],[.5,-22.6],[1.5,-13],[1.5,-10],[.1,-12.3],[-1.9,-12.5],[-4.5,-28.2],[-4.95,-25.8],[-10.3,-48.1],[-11.9,-56.9],[-12.9,-62.2],[-13.6,-66.7]],
+ light:[[13.9,-64.6],[9.8,-57.4],[4.7,-54.1],[4.1,-38.7],[4.6,-23],[6.9,-34.4],[8.7,-51.8]],
+ locks:[[[-13,-69.6,.5],[-11.4,-61,2.2],[-9.6,-51,2.7],[-7.2,-38,2],[-4.95,-25.8,.1]],[[13.6,-66.8,.5],[11.4,-60,2.2],[9.8,-51,2.4],[8.7,-40,1.7],[9.1,-29.8,.1]],[[-7,-62,2.6],[-6.4,-50,3],[-4.4,-32,2.5],[-1.6,-12.4,.3]],
+  [[7,-62,2.6],[6.6,-50,2.9],[6.5,-34,2.1],[6.3,-20,.1]],[[-2.8,-62.5,2.6],[-2.3,-48,3],[-1.2,-30,2.4],[.3,-12,.3]],[[3,-62.5,2.6],[3.2,-48,3],[3.4,-30,2.3],[4.1,-12.4,.2]],[[.1,-62,2.2],[.4,-48,2.8],[1,-28,2.1],[1.5,-10,.1]]].map(tube)};
+// the curly beard is made of round curls, as [x, y, radius], in three layers: shaded, plain and lit
+const CURLS={dark:[[-12.9,-72.4,2.1],[-12.4,-69.3,2.4],[-11.9,-66.2,2.6],[-11.2,-63,2.6],[-11.2,-60,2.6],[-7.6,-61.3,2.1],[-10.3,-57,2.6],[-10,-53.4,2.8],[-9.6,-49.7,2.6],[-8.6,-46.4,2.4],[-7.3,-43,3.4],[-3.5,-38.9,3.6],[1.3,-37.4,3.9]],
+ plain:[[14.5,-70.8,2.3],[13.7,-67.8,2.3],[13.1,-64.6,2.1],[12.9,-61.8,2],[-4.6,-61.1,1.5],[-2.6,-61,1.4],[-.6,-60.7,1.2],[1.4,-60.7,1.3],[3.8,-61,1.6],[6.4,-61.4,1.8],[9,-62,2],[-2.7,-57.3,3.8],[-2.3,-49.8,3.5],[-1.5,-45,4.4],[2.3,-41.6,4.4],[6.8,-38.9,3.9],[8.5,-43,3.9],[9.6,-47.7,3.7],[10.4,-52.4,3.3],[10,-56.8,2.9]],
+ light:[[14.1,-68.7,1],[13.5,-67.1,1.25],[13,-65.2,1.35],[12.3,-63.1,1.4],[10.7,-60.8,2.3],[9.6,-59.4,2.6],[8.4,-56.5,2.9],[8.5,-53.3,3.1],[8.6,-50,3],[7.8,-46.9,3],[7.1,-43.7,2.9],[6.3,-41.8,2.3]],
+ darkFill:[[-11,-62],[0,-60],[0,-40],[-6,-42],[-10,-50]],plainFill:[[-6,-61],[10,-61.5],[11,-55],[9,-41],[2,-42],[-2,-46],[-3,-55]]};
+const COWBOY_SHAPE=evenly([[0,-61.1],[2.6,-62.2],[6.8,-59.5],[6.8,-57.4],[4.8,-56.75],[3.4,-57.55],[0,-58.2]]),
+ COWBOY_DARK=[[-6.8,-59.5],[-6.3,-59.8],[-5.6,-57.8],[-1.8,-58.95],[-.6,-58.95],[.1,-60.5],[.85,-58.75],[5,-57.6],[6.8,-57.4],[4.8,-56.75],[3.4,-57.55],[0,-58.2],[-3.4,-57.55],[-4.8,-56.75],[-6.8,-57.4]],
+ COWBOY_LIGHT=[[[2.7,-61.4],[6.2,-59.3],[6.1,-58.55],[1.8,-60.5]],[[-4,-60.65],[-3.15,-61.4],[-1.4,-61.45],[-.6,-60.15],[-2.4,-60.6]]],
+ STUBBLE=evenly([[5.8,-60],[7.8,-63.6],[13.5,-67.3],[16,-60],[8,-48]]);
+const hairLight=w=>{const h=rgbOf(w.hair),lift=lightness(w.hair)<45?16:0;return rgb(h.map(v=>Math.min(255,v*(lightness(w.hair)>130?1.12:1.22)+lift)))};
+// under the hair, since it is part of the skin: called with the head's own shape as the clip
+function stubble(c){c.save();headPath(c);c.clip();c.scale(1/HEAD_W,1);poly(c,STUBBLE,'#0000004d');c.restore()}
+// cast lays a hat's shadow on what has just been drawn, given its outline
+function beard(c,w,cast){const shade=hairShade(w),light=hairLight(w);
+ const shadow=make=>{tone=shade;cast(()=>{c.beginPath();make()});tone=SHADE},wide=1/HEAD_W; // outlines for cast are in head units
+ if(w.face==STRAIGHT){if(w.len==RARE_HAIR){c.save();path(c,LONG.shape);c.clip();polishedLocks(c,LONG.shape,LONG.locks);c.restore()}
+  else{poly(c,LONG.shape,w.hair);poly(c,LONG.dark,shade);poly(c,LONG.light,light)}
+  shadow(()=>add(c,LONG.shape.map(([x,y])=>[x*wide,y])))}
+ if(w.face==CURLY){const curls=(list,f)=>{for(const[x,y,q]of list)oval(c,x,y,q,q,f)};
+  poly(c,CURLS.darkFill,shade);curls(CURLS.dark,shade);poly(c,CURLS.plainFill,w.hair);curls(CURLS.plain,w.hair);curls(CURLS.light,light);
+  shadow(()=>{for(const[x,y,q]of[...CURLS.dark,...CURLS.plain]){c.moveTo((x+q)*wide,y);c.ellipse(x*wide,y,q*wide,q,0,0,Math.PI*2)}})}
+ if(w.face==PENCIL)poly(c,[[-1.2,-55.1],[1.2,-55.1],[0,-52.6]],shade)}
+// mustaches go over the mouth
+function mustache(c,w){if(w.face==COWBOY){poly(c,COWBOY_SHAPE,w.hair);poly(c,COWBOY_DARK,hairShade(w));for(const p of COWBOY_LIGHT)poly(c,p,hairLight(w))}
+ if(w.face==PENCIL)for(const d of[-1,1])poly(c,[[.55,-59.55],[6.05,-59.1],[5.65,-57.92],[.55,-58.38]].map(([x,y])=>[x*d,y]),hairShade(w))}
 // x,y = feet
 function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
@@ -471,7 +504,7 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}head(c,w,front,cast);c.restore();
  if(!front){c.save();c.scale(1/HEAD_W,1);collarBack(c,w,up);c.restore()}
  cast(()=>{headPath(c);c.clip();headPath(c,3.5,-2.5)}); // the shaded side of the face stays as it is
- if(front){if(!pose.shut)sockets(c,w);brows(c,w,pose.shut?0:w.eyes,cast)}
+ if(front){if(w.face==COWBOY)stubble(c);if(!pose.shut)sockets(c,w);brows(c,w,pose.shut?0:w.eyes,cast)}
  if(front){if(len){ // the fringe, with its shadow on the forehead in solid shaded skin, like the eye sockets'
    c.save();headPath(c);c.clip();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}c.beginPath();for(const h of FRINGE)add(c,h.shape,-.9,1.3);c.fillStyle=w.skin;c.fill();c.fillStyle=SHADE;c.fill();c.restore();
    brows(c,w,pose.shut?0:w.eyes,cast);hair(CAP,FRINGE)}
@@ -479,11 +512,8 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  else if(len&&!hood)hair(BACK_CAP[long],BACK[long]);
  if(front){
   for(const d of[-6,6]){if(pose.shut){line(c,[[d-3.5,-72],[d,-69.5],[d+3.5,-72]],'#111',1.6);continue}eye(c,w,d/6,cast)}
-  // w.face is the facial hair: 0 pointed, 1 fluffy, 2 mustache, 3 none
-  if(w.face==0){poly(c,[[-13,-63],[13,-63],[14,-55],[10,-47],[5,-39],[0,-34],[-5,-39],[-10,-47],[-14,-55]],w.hair)}
-  if(w.face==1){for(const[x,y,r]of[[-12,-58,7],[12,-58,7],[-10,-49,8],[10,-49,8],[0,-53,11],[-4,-42,7],[5,-42,7]])oval(c,x,y,r,r,w.hair)}
-  if(w.face==2){line(c,[[-10,-57],[0,-61],[10,-57]],w.hair,4)}
-  flat(()=>drawMouth(c,w));
+  flat(()=>beard(c,w,(clip)=>{c.save();c.scale(HEAD_W,1);cast(clip);c.restore()}));
+  flat(()=>{drawMouth(c,w);mustache(c,w)});
   drawNose(c,w); // in front of beards and mustaches
  }
  if(w.hat=='pointy')pointyHat(c,w,front,backHair);
@@ -565,7 +595,7 @@ const fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36],[784,.6],[1047,.72]].f
 const dadum=()=>[[196,0,.2],[196,.25,.2],[92,.55,1.6]].forEach(([f,w,d])=>{tone(f,d,'sawtooth',.18,w);tone(f/2,d,'square',.1,w)});
 $('mute').onclick=()=>{muted=!muted;const b=$('mute');b.classList.toggle('muted',muted);b.title=muted?'Sound off':'Sound on';b.setAttribute('aria-label',b.title);b.blur();if(AC)muted?AC.suspend():AC.resume()};
 // records
-const MERLIN={name:'Merlin the Top Dog',ini:'MER',score:3**15,w:{robe:'#336',hat:'pointy',eyes:1,nose:1,mouth:0,face:0,len:3,skin:'#f6d3b8',hair:'#eeeae4'}};
+const MERLIN={name:'Merlin the Top Dog',ini:'MER',score:3**15,w:{robe:'#336',hat:'pointy',eyes:1,nose:1,mouth:0,face:STRAIGHT,len:3,skin:'#f6d3b8',hair:'#eeeae4'}};
 let rec={plays:0,multi:0,list:[MERLIN]}; // plays: single-player runs; multi: multiplayer runs, one per player per match
 try{const s=JSON.parse(localStorage.getItem('wizlab'));if(s&&s.list){rec={multi:0,...s};for(const{w}of rec.list)if(w&&w.eyes==4&&w.red===undefined){w.eyes=0;w.red=true}} // red eyes were once expression 4
  // rename the Merlin saved by earlier versions

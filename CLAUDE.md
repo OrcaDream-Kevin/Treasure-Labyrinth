@@ -159,10 +159,10 @@ Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 4 ordinary, and 5 slits, 1 wiza
 clown noses. They sit in front of beards.
 Mouths (`drawMouth`, `w.mouth`), measured from the owner's sketch: 0 smile, 1 frown (with a little shade under the
 lip), 2 straight line, 3 open oval with upper teeth, and 4 an open grin with fangs, 1 wizard in 20. The first three
-are thin black lines (the open mouths are black inside), never thinner than about a pixel. `mouthLine` swaps the black for the skin's own colour on a
-beard, and for a lighter one wherever it would not show (dark skin, or a beard close to the skin).
+are thin black lines (the open mouths are black inside), never thinner than about a pixel. `mouthLine` swaps the black for the
+skin's own colour on a dark beard, and for a lighter one on dark skin.
 Hair (`w.len`): 0 bald, 1 ear-length, 2 shoulder-length, 3 back-length, and 4 back-length metallic silver, 1 wizard in
-20, with a plain grey beard and brows to match. It is built from `tube` locks (`FRINGE`, `BEHIND`, `OVER_HOOD`, `BACK`),
+20, with grey brows to match. It is built from `tube` locks (`FRINGE`, `BEHIND`, `OVER_HOOD`, `BACK`),
 but the owner wants the locks subtle and only towards the ends: `paintLocks` keeps the hair one smooth mass near the
 roots (`group` sets where the locks begin: where the fringe splits in front, about the bottom third behind). Seen
 from the front, long hair on the viewer's left is wholly in shade, to match the shaded side of the fringe. The one
@@ -171,9 +171,11 @@ A bald skull (`bald`, in `headPath`) is taller and flatter on top, level with th
 falls down the chest and is hidden from behind; without one it goes down the back. The owner likes both: keep them.
 Hat shadows on hair use `tone`, a solid shaded hair colour, so they
 merge with the locks' own shading instead of stacking.
-Facial hair (`w.face`): a coin flip decides whether there is any, then one is picked. For now 0 pointed, 1 fluffy,
-2 mustache (all flat placeholders) and 3 none. The owner is sketching four new ones, plus a long straight beard that is
-only for wizards with silver hair, metallic to match: facial hair has no rare roll of its own.
+Facial hair (`w.face`), measured from the owner's sketch: a coin flip decides whether there is any (`NO_BEARD`, 3),
+then one of four is picked: `STRAIGHT` 5, `CURLY` 6, `COWBOY` 7 (a mustache with stubble) or `PENCIL` 8 (a thin
+mustache and a soul patch). There is no rare roll: a wizard with silver hair who gets facial hair always has the long
+straight beard, in the same metal (1 wizard in 40). Mustaches are drawn over the mouth; the owner wants to see how much
+of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
 The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
@@ -246,7 +248,7 @@ Raised by the owner, not yet built:
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread wide on purpose. Beards are still flat.
+  sketch) serves every pose; the sitting arms are spread wide on purpose. The one thing still to come is an object in the hand.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
