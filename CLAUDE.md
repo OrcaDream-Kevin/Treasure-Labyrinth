@@ -174,7 +174,8 @@ merge with the locks' own shading instead of stacking.
 Facial hair (`w.face`), measured from the owner's sketch: a coin flip decides whether there is any (`NO_BEARD`, 3),
 then one of four is picked: `STRAIGHT` 5, `CURLY` 6, `COWBOY` 7 (a mustache with stubble) or `PENCIL` 8 (a thin
 mustache and a soul patch). There is no rare roll: a wizard with silver hair who gets facial hair always has the long
-straight beard, in the same metal (1 wizard in 40). Mustaches are drawn over the mouth; the owner wants to see how much
+straight beard, in the same metal (1 wizard in 40). It is smooth around the face with fine lines, and breaks into metal chunks from
+the chin down. The pencil mustache moves up, and its soul patch down, to clear an open mouth. Mustaches are drawn over the mouth; the owner wants to see how much
 of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
