@@ -93,7 +93,12 @@ makes 34 entries; the extra is a spare.)
 
 **Score** is "1 in N": the odds of surviving `n` rooms with at least `k` treasures, `3^n` divided by
 the number of such paths. 33 treasures is 3^33 (5,559,060,566,555,523). If the score is below the
-number of runs played, the sentence ends with "." instead of "!", and it is omitted if also below 10.
+number of runs played in that mode, the sentence ends with "." instead of "!", and it is omitted if also
+below 10. Multiplayer results are one line each, always ending in ".": "River the Obnoxious: 5 rooms, 3
+treasure, 1 in XX odds." The odds are omitted by the same test.
+
+**Run counters** are separate: `rec.plays` for single player, `rec.multi` for multiplayer, where every
+player in a match adds one. Records from before the split keep their whole old total as single player.
 
 **Minotaur.** Kept as a distance ("gap") behind the players. Players move at 300 px/s and he at 240,
 he reaches 95 px, and he is never more than 7 seconds behind. Footsteps grow louder over the last 5

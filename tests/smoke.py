@@ -49,6 +49,7 @@ def multiplayer_round(b):
     result = g.evaluate("roster.map(p=>[p.alive,p.n,p.k])")
     check('treasure, spider, safe door and Minotaur each do their job',
           result == [[True, 1, 1], [False, 0, 0], [True, 1, 0], [False, 0, 0]])
+    check('a 4-player match adds 4 multiplayer runs and no single-player runs', g.evaluate("rec.multi==4 && rec.plays==0"))
 
 
 def key_setup(b):
