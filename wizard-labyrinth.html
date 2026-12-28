@@ -58,7 +58,7 @@ const X=["Al", "Alex", "Alva", "Angel", "Arden", "Ari", "Ash", "Asher", "Ashton"
 const Y=["Powerful", "Friendly", "Wise", "Damp", "Unbothered", "Magnificent", "Sleepy", "Radiant", "Lesser", "Twice-Cursed", "Uninvited", "Great", "Mildly Haunted", "Punctual", "Dreamer", "Bold", "Moderately Feared", "Afraid", "Petulant", "Comely", "Unexpected", "Onerous", "Odious", "Fragrant", "Gorgeous", "Precise", "Loud", "Quiet", "Obnoxious", "Pleasant", "Florid", "Intense", "Demure", "Sweaty", "Prescient", "Heavy", "Protector", "Healer", "Constable", "Herbalist", "Fortune Teller", "Friend", "Adversary", "Unpredictable", "Hairy", "Confused", "Focused", "Talented", "Peaceful", "Warlike", "Dangerous", "Cosmic", "Wild", "Tame", "Lovely", "Insufferable", "Likeable", "Affable", "Odd", "Normal", "Tough", "Swift", "Suspicious", "Disgraced", "Pungent", "Chatty", "Large", "Delicate", "Gentle", "Competent", "Distracted", "Young", "Old", "Average", "Exceptional", "Creepy", "Comfy", "Conqueror", "Soup Enthusiast", "Seer", "Apprentice", "Master", "Animal Lover", "Impostor", "Original", "Virtuoso", "Universe", "Maestro", "Conductor", "Tax Collector", "Beekeeper", "Accountant", "Turnip Farmer", "Cartographer", "Intern", "Judge", "Poet", "Carpenter", "Warlock", "Wizard", "Magician", "Illusionist", "Mentalist", "Beggar", "Artist", "Painter", "Dolphin", "Grasshopper", "Kangaroo", "Newt", "Peacock", "Whale", "Skunk", "Badger", "Hornet", "Bear", "Dragon", "Griffon", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Genius", "Pretender", "Deceased", "Graceful", "Butcher", "Dog", "Pilot", "Lynx", "Hybrid", "Flustered", "Charismatic", "Tea Drinker", "Brewer", "Craftsman", "Person", "Jerk", "Angel", "Pork Pie", "Advisor", "King", "Queen"];
 // what a wizard can have: four of each, equally likely, and a fifth that 1 in 20 has instead. The numbers with gaps
 // belonged to retired styles; they are not reused, because saved wizards may still have them
-const HATS=['pointy','hood','crown','none'],EYE_KINDS=[0,1,3,4],NOSES=[0,1,2,4],MOUTHS=[0,1,2,3],RARE_HAT='horns',RARE_NOSE=5,RARE_MOUTH=4; // rare eyes are the red ones, w.red
+const HATS=['pointy','hood','crown','none'],EYE_KINDS=[0,1,3,4],NOSES=[0,1,2,4],MOUTHS=[0,1,2,3],RARE_HAT='horns',RARE_NOSE=5,RARE_MOUTH=4,RARE_HAIR=4,SILVER='#a7b0bc'; // hair lengths (w.len): 0 bald, 1 ears, 2 shoulders, 3 back, 4 back and metallic silver // rare eyes are the red ones, w.red
 const drawable=w=>!!w&&[...HATS,RARE_HAT].includes(w.hat)&&EYE_KINDS.includes(w.eyes)&&[...NOSES,RARE_NOSE].includes(w.nose)&&[...MOUTHS,RARE_MOUTH].includes(w.mouth);
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=a=>`rgb(${a.map(Math.round)})`;
 const fresh=(list,used)=>pick(list.filter(v=>!used.includes(v)));
@@ -77,7 +77,8 @@ function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))ret
  // skin: 1 in 3 white, otherwise a random shade (t runs light to dark); darker shades have black hair
  const white=Math.random()<1/3,t=Math.random(),skin=Math.random()<.05?pick(ODD_SKINS):white?'#f6d3b8':rgb(mix([224,188,148],[74,44,26],t));let hair;
  if(!white&&t>.35)hair='#151210';else{const c=R(3);if(c==0)hair='#3b2314';else if(c==1)hair='#999999';else{const u=Math.random();hair=rgb(mix(mix([59,35,20],[226,195,106],u),mix([156,61,30],[238,234,228],u),Math.random()))}}
- return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:pick(EYE_KINDS),red:Math.random()<.05,nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:R(5),len:R(4),skin,hair}}
+ const len=Math.random()<.05?RARE_HAIR:R(4);if(len==RARE_HAIR)hair=SILVER; // beard and eyebrows go grey to match
+ return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:pick(EYE_KINDS),red:Math.random()<.05,nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:R(5),len,skin,hair}}
 function path(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
 function poly(c,p,f){path(c,p);c.fillStyle=f;c.fill()}
 function oval(c,x,y,a,b,f){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill()}
@@ -91,6 +92,7 @@ const PALE='#ffffff38'; // laid over the robe colour for the bar and other light
 const HEAD_W=.85;
 const HAT_DROP=3.5,BEND_AT=.375,TIP_LEAN=30,DROOP=1; // degrees of tip bend; brim droop multiplier
 const SHADE='#0000002e';
+let tone=SHADE; // what cast shadows are painted in. Hair sets its own solid shaded colour here, which cannot stack with its shading
 function brim(c,colour,front){
  const T=10/3,y=-79+(5-T)/2,lit=colour!==SHADE;c.save();c.scale(1.44,1);c.fillStyle=colour;c.fillRect(-13,y-T/2,26,T);
  // shadow on the bottom third; highlight on the top third, extending down on the right-hand third (never over the shadow)
@@ -172,13 +174,13 @@ const BALD_FIT=.76,fit=(c,w)=>{if(w.len===0){c.translate(0,CY-LIFT);c.scale(BALD
 // the crown's shadow on the forehead, laid on each layer (hair, head, hair in front) as it is drawn, so it
 // reaches right across, never leaves the head and never doubles up
 function crownShadow(c,w,clip){const e=CB.map(([x,y])=>[x*1.1,y-LIFT]);c.save();clip();c.clip();fit(c,w);
- poly(c,[...e,...e.slice().reverse().map(([x,y])=>[x,y+2.6])],SHADE);c.restore()}
+ poly(c,[...e,...e.slice().reverse().map(([x,y])=>[x,y+2.6])],tone);c.restore()}
 function crown(c,w,front,backHair){
  // seen from behind, the near side of the ring dips 5px at the centre and rises to the sides
  const drop=front?0:4,dip=x=>5*Math.max(0,1-(x/18)**2);
  const edge=front?CB:[...Array(13)].map((_,i)=>{const x=-18+i*3;return[x,2*CY-CE+dip(x)]}),wide=edge.map(([x,y])=>[x*1.1,y]);
  if(!front){c.save();clipSkin(c,front,backHair);fit(c,w);c.translate(0,drop-LIFT);
- poly(c,[...wide,...wide.slice().reverse().map(([x,y])=>[x,y+2.6])],SHADE);c.restore()}
+ poly(c,[...wide,...wide.slice().reverse().map(([x,y])=>[x,y+2.6])],backHair.length?hairShade(w):SHADE);c.restore()}
  c.save();fit(c,w);if(front){fancyCrown(c,GOLD);gems(c,w);c.restore();return}
  const tips=[-19,-9.5,0,9.5,19].map(x=>[x,-84+dip(x)]),troughs=[-13.8,-4.6,4.6,13.8].map(x=>[x,-80+dip(x)]);
  const outline=[edge[0],...tips.flatMap((t,i)=>i<4?[t,troughs[i]]:[t]),...edge.slice(1).reverse()];
@@ -188,14 +190,14 @@ function crown(c,w,front,backHair){
  balls(c,tips.slice(2),2.2,GOLD);glints(c,tips);c.restore();c.restore()}
 // the brim's shadow: unbroken from the brim down, right across the head, ears and hair
 function hatShadow(c,clip,clipAll){c.save();if(clipAll)clipAll();else{clip();c.clip()}
- const T=10/3,mid=-79+(5-T)/2+HAT_DROP;c.fillStyle=SHADE;c.fillRect(-30,mid,60,T/2+6.4);c.restore()}
+ const T=10/3,mid=-79+(5-T)/2+HAT_DROP;c.fillStyle=tone;c.fillRect(-30,mid,60,T/2+6.4);c.restore()}
 function pointyHat(c,w,front,backHair=[]){
  const base=-79,W=16,H=16/.7*Math.sqrt(3),top=base-H*BEND_AT,tw=W*(1-BEND_AT),V=(.9375-BEND_AT)/(1-BEND_AT); // squished equilateral, bent at BEND_AT
  const a=(front?1:-1)*TIP_LEAN*Math.PI/180,len=H*(1-BEND_AT),apex=[Math.sin(a)*len,top-Math.cos(a)*len];
  const at=(x,t)=>[x+(apex[0]-x)*t,top+(apex[1]-top)*t];
  const L=at(-tw,V),R_=at(tw,V),end=at(0,V);
  const shape=[[-W,base],[-tw,top],L,R_,[tw,top],[W,base]];
- if(!front)hatShadow(c,null,()=>clipSkin(c,front,backHair)); // from the front it goes on layer by layer, see cast
+ if(!front){if(backHair.length)tone=hairShade(w);hatShadow(c,null,()=>clipSkin(c,front,backHair));tone=SHADE} // from the front it goes on layer by layer, see cast
  c.save();c.translate(0,HAT_DROP);
  poly(c,shape,w.robe);oval(c,end[0],end[1],1.15,1.15,w.robe);
  c.save();path(c,shape);c.clip();
@@ -291,31 +293,65 @@ function hoodBrow(c,w){const shape=[...both([CORNER,[23,-65.8],[24.2,-68.4],[24.
  poly(c,[[-30,-60],[-11,-60],[-11.4,-78],[-9.2,-87],[-3,-97],[-30,-97]],SHADE);
  for(const k of[1,.65,.3])poly(c,[[5-3.5*k,-97],[5+3.5*k,-97],[14+7*k,-66],[14-7*k,-66]],'#ffffff08');c.restore()}
 // the brow's shadow on whatever has just been drawn, tapering away towards the corners
-function hoodShadow(c,clip){c.save();clip();c.clip();c.scale(1/HEAD_W,1);poly(c,[...both([CORNER,[7.1,-72.8]]),[15.5,-64.3],[7.1,-69],[-7.1,-69],[-15.5,-64.3]],SHADE);c.restore()}
+function hoodShadow(c,clip){c.save();clip();c.clip();c.scale(1/HEAD_W,1);poly(c,[...both([CORNER,[7.1,-72.8]]),[15.5,-64.3],[7.1,-69],[-7.1,-69],[-15.5,-64.3]],tone);c.restore()}
 function hoodBack(c,w,up){const lump=both([[up?12.5:14,-42],up?[14.8,-50]:[18.8,-48.8],[17,-52],[14.3,-57.5],[18.8,-66],[19.4,-76.7],[14.3,-86.9],[5.4,-93.2]]);
  poly(c,lump,w.robe);c.save();path(c,lump);c.clip();
  // a mound sticking out behind, its shade running on into the neck's; and a broad light where it flattens out on top
  poly(c,[[-22,-74],[-10.1,-66.8],[-8.2,-75.9],[-6.4,-80.6],[-6.5,-72.6],[-5,-64],[.4,-64.7],[3.9,-66],[1.6,-59.4],[-.3,-58.7],[8.1,-57.4],[15,-58],[12,-54.2],[-.7,-52.3],[-6.9,-46.3],[-15.8,-51.7],[-22,-49.6]],SHADE);
  for(const k of[1.12,.86,.6])poly(c,[[4.9,-94],[-.1,-89.9],[-.1,-84.4],[1,-80.4],[-.4,-75.8],[-.5,-74],[.3,-71],[3.3,-72.6],[10.5,-74.4],[25,-82],[40,-110],[4.9,-110]]
   .map(([x,y])=>[14+(x-14)*k,-87+(y+87)*k]),'#ffffff08');c.restore()}
-// ---- the horns (rare): straight out of the sides of the head, narrowing quickly to a bend upwards, then a long
-// taper that flicks outwards at the tip.
-// HORN_LINE is the middle of the right-hand one, as [x, y, half its thickness], smoothed into a curve
-const HORN_COLOUR='#3a3034',HORN_LINE=[[8,-78.6,5.3],[13.5,-79.9,4.4],[17.3,-82.7,3.2],[18.9,-87,2.3],[19.1,-91.7,1.7],[20.2,-96.7,1],[23.6,-101.6,.12]];
-const HORNS=[-1,1].map(d=>{const P=HORN_LINE.map(([x,y,r])=>[x*d,y,r]),mid=[],n=P.length-1;
+// a tapering tube along a smooth curve, for horns and locks of hair. P is its middle, as [x, y, half its thickness]
+function tube(P){const mid=[],n=P.length-1;
  for(let i=0;i<n;i++)for(let j=0;j<(i==n-1?9:8);j++){const t=j/8,q=[P[Math.max(0,i-1)],P[i],P[i+1],P[Math.min(n,i+2)]];
   mid.push([0,1,2].map(k=>.5*(2*q[1][k]+(q[2][k]-q[0][k])*t+(2*q[0][k]-5*q[1][k]+4*q[2][k]-q[3][k])*t*t+(3*q[1][k]-q[0][k]-3*q[2][k]+q[3][k])*t**3)))}
  const across=mid.map((_,i)=>{const a=mid[Math.max(0,i-1)],b=mid[Math.min(mid.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[1]-a[1])/l,(a[0]-b[0])/l]});
  const at=(i,k)=>[mid[i][0]+across[i][0]*mid[i][2]*k,mid[i][1]+across[i][1]*mid[i][2]*k]; // k: -1 to 1 across it
  const strip=(from,to,f)=>{const a=[],b=[];for(let i=from;i<=to;i++){const[l,r]=f(i);a.push(at(i,l));b.push(at(i,r))}return a.concat(b.reverse())};
- return{d,mid,across,at,strip,shape:strip(0,mid.length-1,()=>[-1,1])}});
+ return{mid,across,strip,last:mid.length-1,shape:clockwise(strip(0,mid.length-1,()=>[-1,1]))}}
+// shapes drawn as one path must all wind the same way, or their overlaps cancel out
+const clockwise=m=>m.reduce((a,[x,y],i)=>{const[X,Y]=m[(i+1)%m.length];return a+x*Y-X*y},0)<0?m.slice().reverse():m;
+// ---- the hair: a base shape with pointed locks laid over it, each lit from the upper right. All in head units
+const hairShade=w=>rgb(mix(rgbOf(w.hair),[0,0,0],.2));
+const CAP=clockwise([[-17,-70],[-18.9,-77],[-14.5,-83],[-7,-87.5],[3.5,-88.5],[11,-86.5],[16.5,-81],[18.7,-76],[17,-70],[13,-80],[4,-84],[-13,-79]]);
+// falling from a parting right of the middle; the outermost come down in front of the ears
+const FRINGE=[[[6,-88.4,2.9],[-7.4,-87,4.2],[-15,-80,4.1],[-17.4,-72,2.7],[-16.6,-64.3,.15]],[[.5,-88.6,2.9],[11.5,-86.3,4],[16,-79.5,3.6],[17.6,-72,2.5],[16.8,-64.3,.15]],
+ [[3.2,-90.6,.3],[-6,-86,3.9],[-11,-80,3.2],[-13.2,-73.6,.15]],[[3.2,-90.6,.3],[9.5,-86,3.5],[12.3,-80.5,2.8],[12.6,-74.6,.15]],
+ [[3.2,-90.8,.3],[-2.4,-86,3.7],[-6,-80.6,2.9],[-8.6,-75,.15]],[[3.4,-90.8,.3],[6.6,-86,3],[7.4,-81,2.3],[6,-76,.15]],[[3.3,-90.8,.3],[2,-85.6,3.2],[-.6,-80.2,2.5],[-2.6,-75.4,.15]]].map(tube);
+// what shows behind the head from the front, both sides
+const sides=list=>[-1,1].flatMap(d=>list.map(p=>tube(p.map(([x,y,r],i)=>[x*d+(d>0&&i>1?.6:0),y+(d>0&&i==p.length-1?1.5:0),r]))));
+const BEHIND={2:sides([[[8,-80,7],[13,-66,7],[15,-55,5],[18.5,-45,.15]],[[10,-84,5],[17,-75,4.6],[19.6,-64,4.4],[22,-54,3.6],[26.5,-47.5,.15]]]),
+ 3:sides([[[8,-78,7],[14,-62,8],[16,-44,8],[16,-26,6],[17,-11,.15]],[[10,-84,5],[17,-75,4.8],[19.6,-60,5],[22,-44,5],[21,-29,4.2],[25.5,-14.5,.15]]])};
+// hanging out over the sides of a hood
+const OVER_HOOD={2:sides([[[17,-80,3],[17.4,-66,3.3],[18.4,-55,3.5],[23,-46,.15]],[[14.2,-78,3],[14.6,-64,3],[14.4,-54,3.4],[11.8,-42.5,.15]]]),
+ 3:sides([[[17,-80,3],[17.8,-64,3.4],[18.4,-48,3.7],[18,-34,3.3],[22.4,-20.5,.15]],[[14.2,-78,3],[14.8,-62,3],[13.6,-46,3.7],[14,-30,3.1],[11.6,-14.5,.15]]])};
+// from behind: locks fanning out from the crown of the head, the outer ones first
+const BACK={};for(const[len,n,ends]of[[1,7,[-63,-56.5,-59.5,-54.5]],[2,7,[-48,-43,-46.5,-41]],[3,9,[-15,-19,-11.5,-17,-9.5]]]){
+ const half=y=>{const T=[[-89.5,1.5],[-87,8],[-82,14],[-76,16.6],[-62,len==1?13:17],[-48,19.5],[-30,20],[-9,20]];for(let i=1;i<T.length;i++)if(y<=T[i][0]){const[a,p]=T[i-1],[b,q]=T[i];return p+(q-p)*(y-a)/(b-a)}return 20};
+ BACK[len]=[...Array(n)].map((_,i)=>(i-(n-1)/2)/((n-1)/2)).sort((a,b)=>Math.abs(b)-Math.abs(a)||a-b).map(u=>{const rank=Math.round((1-Math.abs(u))*(n-1)/2),end=ends[rank]+(u>0?1.4:0),p=[];
+  for(const y of[-89.5,-86,-78,...(len==1?[-68]:len==2?[-66,-55]:[-64,-48,-32]).filter(y=>y<end-6)])p.push([(y<-88?u:u*half(y))+(y>-70?Math.sin(y*.16+u*5)*.8:0),y+u*u*(y<-80?1.5:0),y<-88?1.5:Math.max(2.2,half(y)/n*1.75)]);
+  p.push([u*half(end)*1.08+(u<0?-1:1)*.8,end,.15]);return tube(p)})}
+const BACK_CAP={1:[[-14,-68],[-16.5,-78],[-11,-85],[0,-89],[11,-85],[16.5,-78],[14,-68],[10,-63.5],[-10,-63.5]],2:[[-16.5,-77],[-11,-85],[0,-89],[11,-85],[16.5,-77],[18,-62],[17,-53],[-17,-53],[-18,-62]],
+ 3:[[-16.5,-77],[-11,-85],[0,-89],[11,-85],[16.5,-77],[18.5,-58],[19,-38],[17.5,-25],[-17.5,-25],[-19,-38],[-18.5,-58]]};for(const k in BACK_CAP)BACK_CAP[k]=clockwise(BACK_CAP[k]);
+const facing=([x,y])=>(x-y*.75)/1.25; // how squarely that side of a lock faces the light, -1 to 1
+function paintLocks(c,w,base,locks){const shade=hairShade(w),silver=w.len==RARE_HAIR;if(base)poly(c,base,silver?'#626d7b':shade);
+ for(const h of locks){const kept=(key,make)=>(h.kept??={})[key]??=make(); // outlines never change, so each is worked out once
+  const body=(cut,f)=>poly(c,kept('b'+cut,()=>h.strip(0,h.last,i=>{const d=facing(h.across[i]);return[-1+cut*Math.max(0,d),1-cut*Math.max(0,-d)]})),f);
+  const streak=(from,to,off,wide,f)=>{const a=Math.round(from*h.last),b=Math.round(to*h.last);poly(c,kept([from,to,off,wide],()=>h.strip(a,b,i=>{const m=facing(h.across[i])*off,q=wide*Math.sin(Math.PI*(i-a)/(b-a));return[m-q,m+q]})),f)};
+  if(!silver){body(0,shade);body(.6,w.hair);for(const k of[1,.65,.3])streak(.12,.72,.42,.42*k,'#ffffff12');continue}
+  // polished metal: hard bands, a dark one next to the brightest, and the bright ones broken up along the lock
+  body(0,'#4f5a68');body(.34,'#8793a2');body(.8,'#c3ccd6');streak(.05,1,-.12,.13,'#5c6775');streak(.08,.56,.4,.36,'#f4f8fc');streak(.6,.97,.4,.3,'#f4f8fc');streak(.1,.5,.45,.15,'#fff')}}
+// ---- the horns (rare): straight out of the sides of the head, narrowing quickly to a bend upwards, then a long
+// taper that flicks outwards at the tip.
+// HORN_LINE is the middle of the right-hand one, as [x, y, half its thickness], smoothed into a curve
+const HORN_COLOUR='#3a3034',HORN_LINE=[[8,-78.6,5.3],[13.5,-79.9,4.4],[17.3,-82.7,3.2],[18.9,-87,2.3],[19.1,-91.7,1.7],[20.2,-96.7,1],[23.6,-101.6,.12]];
+const HORNS=[-1,1].map(d=>({d,...tube(HORN_LINE.map(([x,y,r])=>[x*d,y,r]))}));
 const hornPath=(c,h,dx=0,dy=0)=>path(c,h.shape.map(([x,y])=>[x+dx,y+dy]));
 // from the front each ends in a slightly rounded root on the edge of the skull: a hair's breadth over a bald head,
 // but well in front of hair, which stands out further. The whole horn is drawn behind the head as well, which
 // leaves no gap at the skull and is all that shows from behind
 function hornRoot(c,h,dx=0,dy=0){const at=(x,y)=>[x*h.d+dx,y+dy];c.beginPath();c.moveTo(...at(7.6,-130));for(const q of[[60,-130],[60,-60],[13,-60],[13,-74.9]])c.lineTo(...at(...q));c.quadraticCurveTo(...at(9.5,-78.7),...at(7.6,-84));c.closePath();c.clip()}
-function hornShadow(c,clip){c.save();clip();c.clip();c.scale(1/HEAD_W,1);for(const h of HORNS){c.save();hornRoot(c,h,-.9,1.4);hornPath(c,h,-.9,1.4);c.fillStyle=SHADE;c.fill();c.restore()}c.restore()}
-function horns(c,front){for(const h of HORNS){const last=h.mid.length-1;
+function hornShadow(c,clip){c.save();clip();c.clip();c.scale(1/HEAD_W,1);for(const h of HORNS){c.save();hornRoot(c,h,-.9,1.4);hornPath(c,h,-.9,1.4);c.fillStyle=tone;c.fill();c.restore()}c.restore()}
+function horns(c,front){for(const h of HORNS){const last=h.last;
  c.save();if(front)hornRoot(c,h);hornPath(c,h);c.fillStyle=HORN_COLOUR;c.fill();c.fillStyle=SHADE;c.fill();c.clip();hornPath(c,h,1,-.8);c.fillStyle=HORN_COLOUR;c.fill();
  // soft light along whichever side faces the upper right
  for(const k of[1,.65,.3])poly(c,h.strip(0,last,i=>{const m=(h.across[i][0]-h.across[i][1])*.38;return[m-.5*k,m+.5*k]}),'#ffffff16');
@@ -374,7 +410,7 @@ const lightness=s=>{const[r,g,b]=rgbOf(s);return r*.3+g*.59+b*.11};
 function mouthLine(w){const skin=lightness(w.skin),pale=()=>rgb(mix(rgbOf(w.skin),[255,225,205],.45));
  if(w.face>1)return skin<95?pale():'#000'; // a mustache leaves the mouth on skin
  const beard=lightness(w.hair);return Math.abs(skin-beard)>50?w.skin:beard>110?'#000':pale()}
-const MOUTH_DARK='#4b0000',TOOTH_SHADE='#b8b8b8';
+const MOUTH_DARK='#000',TOOTH_SHADE='#b8b8b8';
 function drawMouth(c,w){const m=w.mouth,bearded=w.face<2;c.save();if(w.face==2)c.translate(0,1.5); // below the mustache
  if(m<3){const t=c.getTransform();c.lineCap=c.lineJoin='round';c.strokeStyle=mouthLine(w);
   c.lineWidth=Math.max(.33,1.1/Math.hypot(t.a,t.b)); // thin, but never so thin that it fades away on a small wizard
@@ -399,10 +435,11 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  const len=w.len??2,hood=w.hat=='hood',flat=draw=>{c.save();c.scale(1/HEAD_W,1);draw();c.restore()}; // flat: at the robe's width, not the head's
  // lays the hat's or crown's shadow on whatever has just been drawn
  const cast=(clip,behind)=>{if(front&&w.hat=='crown')crownShadow(c,w,clip);if(w.hat=='pointy'&&(front||behind))hatShadow(c,clip);if(front&&w.hat=='hood')hoodShadow(c,clip);if(front&&w.hat=='horns')hornShadow(c,clip)};
- const backHair=[],hp=p=>{if(!front)backHair.push(p);c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}poly(c,p,w.hair);c.restore();cast(()=>path(c,p))},side=m=>m.concat(m.slice().reverse().map(([x,y])=>[-x,y]));
+ const backHair=[],long=len>2?3:len,hair=(base,locks)=>{const all=[...(base?[base]:[]),...locks.map(h=>h.shape)];if(!front)backHair.push(...all);
+  c.save();if(w.hat=='pointy'||hood){c.beginPath();c.rect(-40,hood?-82:-79+HAT_DROP,80,120);c.clip()}paintLocks(c,w,base,locks);c.restore();
+  tone=hairShade(w);cast(()=>{c.beginPath();for(const p of all)add(c,p)});tone=SHADE};
  c.save();c.scale(HEAD_W,1);
- if(front&&!hood&&len==2)hp(side([[0,-89],[12,-86],[19,-76],[21,-63],[26,-52],[19,-47],[13,-53],[5,-50]]));
- if(front&&!hood&&len==3)hp(side([[0,-89],[12,-86],[19,-76],[21,-60],[26,-44],[22,-31],[27,-17],[18,-23],[14,-14],[9,-36]]));
+ if(front&&!hood&&len>1)hair(null,BEHIND[long]);
  c.restore();
  robe(c,w,front,up,pose.sit);
  c.save();c.scale(HEAD_W,1); // head, hair, face and hat
@@ -413,15 +450,11 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  if(!front){c.save();c.scale(1/HEAD_W,1);collarBack(c,w,up);c.restore()}
  cast(()=>{headPath(c);c.clip();headPath(c,3.5,-2.5)}); // the shaded side of the face stays as it is
  if(front){if(!pose.shut)sockets(c,w);brows(c,w,pose.shut?0:w.eyes,cast)}
- if(front){if(len==1)hp([[-17,-66],[-19,-77],[-14,-85],[-6,-90],[4,-91],[13,-86],[18,-78],[17,-66],[14,-75],[8,-78],[3,-73],[-2,-80],[-8,-75],[-13,-77]]);
-  if(len>1)hp([[-17,-65],[-19,-77],[-12,-86],[0,-90],[12,-86],[19,-77],[17,-65],[13,-76],[4,-82],[1,-76],[-7,-80],[-13,-73]]);
-  if(hood){
-   for(const d of[-1,1]){if(len==2)hp(mirror([[11.5,-82],[19,-82],[20.3,-68],[20.8,-58],[23.5,-49],[18.5,-44],[14.5,-49],[11,-43.5],[12.2,-56],[12.6,-68]],d)); // long hair hangs over the sides
-    if(len==3)hp(mirror([[11.5,-82],[19,-82],[20.3,-66],[21.5,-50],[20,-37],[23,-22],[17.5,-27],[14,-16],[11,-28],[9.8,-42],[12,-56],[12.6,-68]],d))}}}
- else if(len&&w.hat!='hood'){
-  if(len==1)hp([[-17,-66],[-19,-78],[-12,-86],[0,-90],[12,-86],[19,-78],[17,-66],[13,-56],[8,-61],[3,-54],[-3,-60],[-9,-55],[-13,-61]]);
-  if(len==2)hp([[-19,-77],[-12,-86],[0,-90],[12,-86],[19,-77],[22,-63],[26,-50],[18,-45],[11,-51],[4,-43],[-4,-50],[-12,-43],[-18,-50],[-26,-49],[-22,-63]]);
-  if(len==3)hp([[-19,-77],[-12,-86],[0,-90],[12,-86],[19,-77],[21,-58],[26,-38],[22,-26],[25,-14],[15,-22],[9,-10],[3,-23],[-5,-12],[-11,-24],[-21,-15],[-22,-29],[-26,-39],[-21,-58]])}
+ if(front){if(len){ // the fringe, with its shadow on the forehead in solid shaded skin, like the eye sockets'
+   c.save();headPath(c);c.clip();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}c.beginPath();for(const h of FRINGE)add(c,h.shape,-.9,1.3);c.fillStyle=w.skin;c.fill();c.fillStyle=SHADE;c.fill();c.restore();
+   brows(c,w,pose.shut?0:w.eyes,cast);hair(CAP,FRINGE)}
+  if(hood&&len>1)hair(null,OVER_HOOD[long])}
+ else if(len&&!hood)hair(BACK_CAP[long],BACK[long]);
  if(front){
   for(const d of[-6,6]){if(pose.shut){line(c,[[d-3.5,-72],[d,-69.5],[d+3.5,-72]],'#111',1.6);continue}eye(c,w,d/6,cast)}
   // w.face is the beard: 0 pointed, 1 fluffy, 2 mustache, 3 and 4 none

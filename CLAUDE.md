@@ -147,7 +147,7 @@ draws it all; its shading rules (left side, undersides of sleeves, right-hand gl
 A hooded robe has no collar: the bar runs up around the face instead. From the front the hood is layered:
 `hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
 `hoodBrow`. Its shapes are measured from sketches the owner drew over a render in Inkscape, which works well:
-offer a large render with room to draw, and measure the lines that come back. **Hats, eyes, noses and mouths each have four equal options and one rare one (1 in 20).** Hats: pointy, hood, crown,
+offer a large render with room to draw, and measure the lines that come back. **Hats, eyes, noses, mouths and hair each have four equal options and one rare one (1 in 20).** Hats: pointy, hood, crown,
 none; rare: `horns`, straight out of the sides of the head, clear of the ears, flared at the base, bending up and flicking
 outwards; from the front the roots barely overlap a bald head but sit well over hair, and from behind the head covers them. Retired: the cap, sad eyes (2), upturned
 nose (3). Their numbers are left as gaps and never reused; a saved wizard with one (`drawable`) gets the word
@@ -158,8 +158,12 @@ Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 4 ordinary, and 5 slits, 1 wiza
 clown noses. They sit in front of beards.
 Mouths (`drawMouth`, `w.mouth`), measured from the owner's sketch: 0 smile, 1 frown (with a little shade under the
 lip), 2 straight line, 3 open oval with upper teeth, and 4 an open grin with fangs, 1 wizard in 20. The first three
-are thin black lines, never thinner than about a pixel. `mouthLine` swaps the black for the skin's own colour on a
+are thin black lines (the open mouths are black inside), never thinner than about a pixel. `mouthLine` swaps the black for the skin's own colour on a
 beard, and for a lighter one wherever it would not show (dark skin, or a beard close to the skin).
+Hair (`w.len`): 0 bald, 1 ear-length, 2 shoulder-length, 3 back-length, and 4 back-length metallic silver, 1 wizard in
+20, with a plain grey beard and brows to match. It is built from `tube` locks (`FRINGE`, `BEHIND`, `OVER_HOOD`, `BACK`),
+each shaded and lit on its own by `paintLocks`. Hat shadows on hair use `tone`, a solid shaded hair colour, so they
+merge with the locks' own shading instead of stacking.
 `w.face` is only the beard now: 0 pointed, 1 fluffy, 2 mustache, 3 and 4 none.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
@@ -233,7 +237,7 @@ Raised by the owner, not yet built:
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread wide on purpose. Hair and beards are still flat.
+  sketch) serves every pose; the sitting arms are spread wide on purpose. Beards are still flat.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
