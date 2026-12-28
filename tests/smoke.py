@@ -73,6 +73,24 @@ def meadow_and_initials(b):
     check('meadow ends the run and 3 initials are saved', g.evaluate("rec.list.some(e=>e.ini=='ABC')"))
 
 
+def high_scores(b):
+    g = fresh(b)
+    g.evaluate("""()=>{const t=[];for(let i=0;i<10;i++){const w=newWiz(t);t.push(w.name);rec.list.unshift({name:w.name,ini:'ABC',score:3**(26-i),w})}
+        rec.list=rec.list.slice(0,10);rec.plays=5;rec.multi=5;save()}""")
+    g.set_viewport_size({'width': 1000, 'height': 500})
+    g.click('#hsb')
+    g.keyboard.press('Escape')
+    check('Esc closes the high scores', g.evaluate("$('scores').hidden && !$('title').hidden"))
+    g.click('#hsb')
+    top = "$('reset').getBoundingClientRect().top>=0 && $('reset').getBoundingClientRect().bottom<200"
+    check('the buttons are in view in a short window', g.evaluate(top))
+    g.click('#reset')
+    g.click('#reset')
+    check('records can be reset', g.evaluate("rec.plays==0 && rec.multi==0 && rec.list.length==1"))
+    g.click('#back')
+    check('Back closes the high scores', g.evaluate("$('scores').hidden"))
+
+
 def cutscene(b):
     g = fresh(b)
     g.click('#dbgcut')
@@ -93,7 +111,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, multiplayer_round, key_setup, meadow_and_initials, cutscene, bots]:
+    for test in [single_player, multiplayer_round, key_setup, meadow_and_initials, high_scores, cutscene, bots]:
         test(browser)
     browser.close()
 

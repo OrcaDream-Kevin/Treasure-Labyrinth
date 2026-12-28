@@ -35,6 +35,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 .pod{display:flex;align-items:flex-end;gap:6px;width:100%}.pod>div{flex:1;min-width:0}.pod canvas{width:80%;margin:auto}
 .plaque{background:#4a3a28;border:1px solid var(--gold);padding:4px;font-size:12px;overflow-wrap:anywhere}
 .step{background:#57514c}
+#scores .bar{position:sticky;top:-16px;margin-top:-16px;padding:10px 0;background:#0d0a09;z-index:1}
 #mute{position:absolute;right:6px;top:6px;padding:4px 6px;z-index:3;line-height:0}#mute .off,#mute.muted .on{display:none}#mute.muted .off{display:inline}
 </style></head><body>
 <div id="wrap">
@@ -365,17 +366,31 @@ function drawNose(c,w){const n=w.nose;
   noseShade(c,w,[[-.9,-69],[-.3,-69],[-.9,-65.6],[-2.1,-64.5],[-2.3,-62.9],[0,-62.2],[2.2,-62.9],[3.3,-62.6],[3.2,-62.2],[1.5,-61.9],[0,-61],[-1.5,-61.9],[-3.2,-62.2],[-3.6,-63.6],[-2.6,-65],[-1.5,-66]]);
   nostrils(c,1.65,-62.3,.75,.38,0,NOSTRIL);oval(c,.75,-64.8,1.15,.75,SOFT)}
  if(n==5){noseSkin(c,w,ball(c,0,-63.7,2.3,2.2));nostrils(c,1.1,-64.35,.51,1.95,.16,'#111')}}
-// ---- the mouths: 0 smile, 1 frown, 2 straight, 3 open with the upper teeth showing, 4 a smile with fangs (rare)
-// Lips are the colour of the skin on a beard; on bare skin a few shades darker, or lighter if the skin is dark
+// ---- the mouths, measured from the owner's sketch: 0 smile, 1 frown, 2 straight, 3 open, 4 a grin with fangs (rare)
+// The first three are thin lines: black on skin, the colour of the skin on a beard. Where that would hardly show,
+// on dark skin or when skin and beard are alike, it is a lighter skin colour instead (or black on a pale beard)
 const rgbOf=s=>s[0]=='#'?(s.length==4?[1,2,3].map(i=>parseInt(s[i]+s[i],16)):[1,3,5].map(i=>parseInt(s.slice(i,i+2),16))):s.match(/\d+/g).map(Number);
-function lips(w){if(w.face<2)return w.skin;const s=rgbOf(w.skin),light=s[0]*.3+s[1]*.59+s[2]*.11;return light<95?rgb(mix(s,[255,225,205],.38)):rgb([s[0]*.64,s[1]*.5,s[2]*.48])}
-function drawMouth(c,w){const y=-55.4+(w.face==2?.7:0),m=w.mouth;c.save();c.lineCap='round';c.lineWidth=1.5;c.strokeStyle=lips(w);
- const curve=(ends,middle)=>{c.beginPath();c.moveTo(-4.6,y+ends);c.quadraticCurveTo(0,y+2*middle-ends,4.6,y+ends);c.stroke()};
- if(m==4)for(const d of[-1,1])poly(c,[[d*1.75,y+.8],[d*3.75,y+.1],[d*2.85,y+3.3]],'#fff');
- if(m==0||m==4)curve(-1,1);if(m==1)curve(1,-1);if(m==2)curve(0,0);
- if(m==3){const lip=.75,a=4.9-lip/2,b=2.45-lip/2;oval(c,0,y,a,b,'#3a1014');
-  c.save();c.beginPath();c.ellipse(0,y,a,b,0,0,Math.PI*2);c.clip();c.beginPath();c.rect(-9,y-9,18,18);c.ellipse(0,y+1.75,a*1.25,b*1.1,0,0,Math.PI*2);c.fillStyle='#fff';c.fill('evenodd');c.restore();
-  c.beginPath();c.ellipse(0,y,a,b,0,0,Math.PI*2);c.lineWidth=lip;c.stroke()}
+const lightness=s=>{const[r,g,b]=rgbOf(s);return r*.3+g*.59+b*.11};
+function mouthLine(w){const skin=lightness(w.skin),pale=()=>rgb(mix(rgbOf(w.skin),[255,225,205],.45));
+ if(w.face>1)return skin<95?pale():'#000'; // a mustache leaves the mouth on skin
+ const beard=lightness(w.hair);return Math.abs(skin-beard)>50?w.skin:beard>110?'#000':pale()}
+const MOUTH_DARK='#4b0000',TOOTH_SHADE='#b8b8b8';
+function drawMouth(c,w){const m=w.mouth,bearded=w.face<2;c.save();if(w.face==2)c.translate(0,1.5); // below the mustache
+ if(m<3){const t=c.getTransform();c.lineCap=c.lineJoin='round';c.strokeStyle=mouthLine(w);
+  c.lineWidth=Math.max(.33,1.1/Math.hypot(t.a,t.b)); // thin, but never so thin that it fades away on a small wizard
+  const curve=(end,mid)=>{c.beginPath();c.moveTo(-4.4,end);c.quadraticCurveTo(-3.4,mid,-2.2,mid);c.lineTo(2.2,mid);c.quadraticCurveTo(3.4,mid,4.4,end);c.stroke()};
+  if(m==0)curve(-57.7,-56.7);
+  if(m==1){curve(-56.8,-57.77);if(!bearded)poly(c,[[-1.8,-56.1],[-1.2,-56.22],[1.55,-56.3],[.75,-55.55],[-1.17,-55.55]],SHADE)} // shade under the lip
+  if(m==2){c.beginPath();c.moveTo(-3.65,-57.08);c.lineTo(3.65,-57.08);c.stroke()}}
+ else{const y=m==3?-56.96:-58.4,shape=()=>{c.beginPath();m==3?c.ellipse(0,y,5.19,2.46,0,0,Math.PI*2):c.ellipse(0,y,5.8,2.94,0,0,Math.PI);c.closePath()};
+  shape();c.fillStyle=MOUTH_DARK;c.fill();
+  // teeth: a white band, with the shade of the lip along the top
+  if(m==3){const band=(f,low)=>{c.beginPath();c.moveTo(-4,y-1.55);c.lineTo(-2.55,y-2.36);c.quadraticCurveTo(0,y-2.66,2.35,y-2.42);c.lineTo(4,y-1.55);if(low)c.quadraticCurveTo(0,y-1.68,-4,y-1.55);c.closePath();c.fillStyle=f;c.fill()};
+   band('#fff',true);c.save();c.beginPath();c.rect(-9,y-9,18,6.92);c.clip();band(TOOTH_SHADE,true);c.restore()}
+  else{const arc=(e,m1)=>{c.quadraticCurveTo(0,2*m1-e,5.8,e)};
+   c.beginPath();c.moveTo(-5.8,-58.68);arc(-58.68,-58.95);c.lineTo(5.75,-58.27);c.quadraticCurveTo(0,-58.33,-5.75,-58.27);c.closePath();c.fillStyle='#fff';c.fill();
+   c.beginPath();c.moveTo(-5.8,-58.68);arc(-58.68,-58.95);c.lineTo(5.8,-58.45);c.quadraticCurveTo(0,-58.9,-5.8,-58.45);c.closePath();c.fillStyle=TOOTH_SHADE;c.fill();
+   for(const x of[-3.75,1.9]){poly(c,[[x,-58.32],[x+1.85,-58.32],[x+.98,-56]],'#fff');poly(c,[[x,-58.27],[x+.72,-58.27],[x+.95,-56]],TOOTH_SHADE)}}}
  c.restore()}
 // x,y = feet
 function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
@@ -536,7 +551,7 @@ function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain
 function statue(c,w){c.style.filter='grayscale(1)';const x=c.getContext('2d');if(drawable(w))wizard(x,w,60,160,1.3,true);else{x.font='30px Cinzel,Georgia,serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('error',60,150)}x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,120,170);q.addColorStop(0,'#cbc8c0e8');q.addColorStop(.5,'#8b8882e8');q.addColorStop(1,'#4b4945f0');x.fillStyle=q;x.fillRect(0,0,120,170)}
 const iniOf=e=>e.ini?esc(e.ini):'—';
 function showScores(){const s=$('scores'),L=rec.list;s.hidden=false;
- s.innerHTML=`<div style="align-self:flex-start;font-size:13px">${runs(rec.plays,'Single Player')} · ${runs(rec.multi,'Multiplayer')}</div><h2>Hall of seers</h2><div class="pod">${[1,0,2].map(i=>`<div>${L[i]?`<canvas width="120" height="170" data-i="${i}"></canvas><div class="plaque"><b>${iniOf(L[i])}</b><br>${L[i].name}<br>${L[i].score.toLocaleString()}</div>`:''}<div class="step" style="height:${[60,36,20][i]}px">${i+1}</div></div>`).join('')}</div><table><tr><th></th><th>Wizard</th><th>Initials</th><th>Score</th></tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${e.name}</td><td>${iniOf(e)}</td><td>${e.score.toLocaleString()}</td></tr>`).join('')}</table><div class="row"><button id="back">Back</button><button id="reset">Reset all records</button></div>`;
+ s.innerHTML=`<div class="row bar"><button id="back">Back</button><button id="reset">Reset all records</button></div><div style="align-self:flex-start;font-size:13px">${runs(rec.plays,'Single Player')} · ${runs(rec.multi,'Multiplayer')}</div><h2>Hall of seers</h2><div class="pod">${[1,0,2].map(i=>`<div>${L[i]?`<canvas width="120" height="170" data-i="${i}"></canvas><div class="plaque"><b>${iniOf(L[i])}</b><br>${L[i].name}<br>${L[i].score.toLocaleString()}</div>`:''}<div class="step" style="height:${[60,36,20][i]}px">${i+1}</div></div>`).join('')}</div><table><tr><th></th><th>Wizard</th><th>Initials</th><th>Score</th></tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${e.name}</td><td>${iniOf(e)}</td><td>${e.score.toLocaleString()}</td></tr>`).join('')}</table>`;
  s.querySelectorAll('canvas').forEach(c=>statue(c,L[c.dataset.i].w));
  $('back').onclick=()=>s.hidden=true;
  $('reset').onclick=e=>{const b=e.target;if(b.dataset.sure){rec={plays:0,multi:0,list:[MERLIN]};save();showScores()}else{b.dataset.sure=1;b.textContent='Are you sure? Reset'}}}
@@ -1089,6 +1104,7 @@ const askQuit=on=>{const box=$('confirmq');box.querySelector('p').textContent='A
 // touch screens have no Esc: tapping the message at the bottom asks instead
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();if(!W||W.state!='cut')return;if(canAdvance())endCut(false);else if((e.clientY-r.top)/r.height>.95)askSkip(true)});
 addEventListener('keydown',e=>{if(edit)return setupKey(e);
+ if(!$('scores').hidden&&e.code=='Escape'){e.preventDefault();if(!e.repeat)$('scores').hidden=true;return} // the same as Back
  if(!M&&W&&W.state=='cut'){if(canAdvance()){e.preventDefault();if(!e.repeat)endCut(false);return}
   const asking=!$('confirmq').hidden,ok=e.code=='Enter'||e.code=='NumpadEnter';
   if(e.code=='Escape'||asking&&ok){e.preventDefault();if(!e.repeat)ok?endCut(true):askSkip(!asking)}return}

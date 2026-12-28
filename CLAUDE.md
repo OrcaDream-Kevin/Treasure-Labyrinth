@@ -124,7 +124,8 @@ someone celebrates a treasure.
 
 **High scores.** Top 10, with a podium of stone statues for the top three. A newer score goes above an
 equal older one. Initials are up to 3 characters; multiplayer asks everyone on one screen, showing
-each player's keys. Merlin the Top Dog (MER, 3^15) is there from the start.
+each player's keys. Back and "Reset all records" stay pinned to the top (for now), since the list is taller than most
+windows; Esc also closes the screen. Merlin the Top Dog (MER, 3^15) is there from the start.
 
 **Multiplayer.** Up to 14 players on one machine, each with three keys. Choosing a wizard takes two
 presses. Desktop only: the owner said to disregard local multiplayer on mobile. Single player must
@@ -155,9 +156,10 @@ owner may drop them). White with black pupils, except that 1 wizard in 20 has la
 ones (`w.red`), whatever their expression. There are no other eye colours in the game. `sockets` shades around them in solid shaded skin, so it cannot stack with a hat's shadow.
 Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 4 ordinary, and 5 slits, 1 wizard in 20. No
 clown noses. They sit in front of beards.
-Mouths (`drawMouth`, `w.mouth`): 0 smile, 1 frown, 2 straight line, 3 open oval with upper teeth, and 4 a smile with
-fangs, 1 wizard in 20. Deliberately plain: a round-ended line or an oval, no lip details. `lips` picks the colour: the
-skin's own on a beard; on bare skin (mustaches included) a few shades darker, or lighter if the skin is dark.
+Mouths (`drawMouth`, `w.mouth`), measured from the owner's sketch: 0 smile, 1 frown (with a little shade under the
+lip), 2 straight line, 3 open oval with upper teeth, and 4 an open grin with fangs, 1 wizard in 20. The first three
+are thin black lines, never thinner than about a pixel. `mouthLine` swaps the black for the skin's own colour on a
+beard, and for a lighter one wherever it would not show (dark skin, or a beard close to the skin).
 `w.face` is only the beard now: 0 pointed, 1 fluffy, 2 mustache, 3 and 4 none.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
