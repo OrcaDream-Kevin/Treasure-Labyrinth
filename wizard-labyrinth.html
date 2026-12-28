@@ -343,16 +343,17 @@ group(BEHIND[2],-64,10);group(BEHIND[3],-46,16);group(OVER_HOOD[2],-62,10);group
 group(BACK[1],-69,7,[[3.5,-89,.05],[9.5,-83,2.9],[12,-74,2.7],[12.4,-62,.05]],[[-30,-95],[-7,-95],[-11,-84],[-13,-74],[-12.6,-50],[-30,-50]]);
 group(BACK[2],-60,10,[[3.5,-89,.05],[9.8,-82.5,3],[13,-70,3],[14,-51,.05]],[[-30,-95],[-7,-95],[-11.5,-84],[-14,-72],[-16,-56],[-16,-40],[-30,-40]]);
 group(BACK[3],-43,13,[[3.5,-89,.05],[9.8,-82,3],[13,-64,3.3],[14.5,-32,.05]],[[-30,-95],[-7,-95],[-11.5,-84],[-14,-72],[-16,-50],[-16.4,-10],[-30,-10]]);
+for(const l of[BEHIND,OVER_HOOD])l[2].halved=l[3].halved=true;
 const facing=([x,y])=>(x-y*.75)/1.25; // how squarely that side of a lock faces the light, -1 to 1
 const kept=(o,key,make)=>(o.kept??={})[key]??=make(); // outlines never change, so each is worked out once
 function paintLocks(c,w,base,locks,front){if(w.len==RARE_HAIR&&front)return polishedLocks(c,base,locks);
  const silver=w.len==RARE_HAIR,shade=silver?'#8995a4':hairShade(w);let fill=w.hair;
  if(silver){fill=c.createLinearGradient(-20,0,20,0);[[0,'#77838f'],[.14,'#97a3b0'],[.34,'#cbd3dc'],[.48,'#a9b4c0'],[.6,'#e3e9ef'],[.71,'#ffffff'],[.82,'#d5dce4'],[1,'#8f9baa']].forEach(q=>fill.addColorStop(...q))}
  if(base)poly(c,base,fill);
- for(const h of locks){poly(c,h.shape,fill);
+ for(const h of locks){const dark=locks.halved&&h.mid[0][0]<0;poly(c,h.shape,dark?shade:fill); // long hair on the viewer's left is all in shade
   const first=kept(h,'first',()=>Math.max(0,h.mid.findIndex(p=>p[1]>locks.from))),grow=i=>{const t=Math.min(1,Math.max(0,(h.mid[i][1]-locks.from)/locks.ramp));return t*t*(3-2*t)};
   poly(c,kept(h,'shade',()=>h.strip(first,h.last,i=>{const d=facing(h.across[i])*grow(i)*.62;return d>0?[-1,-1+d]:[1+d,1]})),shade);
-  for(const k of silver?[1]:[1,.65,.3])poly(c,kept(h,'light'+k,()=>h.strip(first,h.last,i=>{const m=facing(h.across[i])*.45,q=.36*k*grow(i)*Math.sin(Math.PI*Math.min(1,(i-first)/(h.last-first)));return[m-q,m+q]})),silver?'#ffffffc0':'#ffffff0d')}
+  for(const k of silver?[1]:[1,.65,.3])poly(c,kept(h,'light'+k,()=>h.strip(first,h.last,i=>{const m=facing(h.across[i])*.45,q=.36*k*grow(i)*Math.sin(Math.PI*Math.min(1,(i-first)/(h.last-first)));return[m-q,m+q]})),silver?'#ffffffc0':dark?'#ffffff07':'#ffffff0d')}
  if(silver||!locks.side)return;
  c.save();c.beginPath();if(base)add(c,base);for(const h of locks)add(c,h.shape);c.clip();poly(c,locks.side,shade);
  const h=locks.sheen;for(const k of[1,.65,.3])poly(c,kept(h,k,()=>h.strip(0,h.last,i=>[-k,k])),'#ffffff0f');c.restore()}
