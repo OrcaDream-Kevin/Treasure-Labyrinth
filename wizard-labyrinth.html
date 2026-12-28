@@ -70,6 +70,8 @@ function path(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo
 function poly(c,p,f){path(c,p);c.fillStyle=f;c.fill()}
 function oval(c,x,y,a,b,f){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill()}
 function line(c,p,s,w){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.strokeStyle=s;c.lineWidth=w;c.stroke()}
+// a four-point sparkle: r is its current size, t the clock (it always turns at the same speed)
+function glint(c,x,y,r,t,phase=0,width=1.6){const a=t*1.8+phase;for(const d of[a,a+Math.PI/2]){const dx=Math.cos(d)*r,dy=Math.sin(d)*r;line(c,[[x-dx,y-dy],[x+dx,y+dy]],'#fff',width)}}
 // x,y = feet
 function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
@@ -381,10 +383,10 @@ function layout(text,box,start,max=64){const words=text.split(' ').map(w=>{const
   for(const q of words){q.w=g.measureText(q.t).width;if(w+q.w>box.w&&rows.at(-1).length){rows.push([]);w=0}rows.at(-1).push(q);w+=q.w+space}
   if(rows.length*size*1.3<=box.h&&words.every(q=>q.w<=box.w)||size<=14){let at=start;
    rows.forEach((row,r)=>{let x=box.x+(box.w-row.reduce((a,q)=>a+q.w,0)-space*(row.length-1))/2;for(const q of row){q.x=x;q.y=box.y+(box.h-rows.length*size*1.3)/2+(r+.5)*size*1.3;x+=q.w+space}});
-   for(const q of words){q.at=at;at+=/[.!?]$/.test(q.t)?1:.125}
+   for(const q of words){q.at=at;at+=/[.!?]$/.test(q.t)?1:.0625}
    return{words,size,end:words.at(-1).at}}}}
 function say(L,t,alpha=1){g.save();g.font=`bold ${L.size}px Georgia`;g.textAlign='left';g.textBaseline='middle';g.shadowColor='#000c';g.shadowBlur=6;
- for(const q of L.words){if(t<q.at)continue;g.globalAlpha=Math.max(0,Math.min(1,alpha));g.fillStyle=q.c;g.fillText(q.t,q.x,q.y)}g.restore()}
+ for(const q of L.words){if(t<q.at)continue;g.globalAlpha=Math.max(0,Math.min(1,alpha))*(t-q.at<1/30?.5:1);g.fillStyle=q.c;g.fillText(q.t,q.x,q.y)}g.restore()}
 
 // the skyline is laid out on a 1100-wide stage with its shoreline at 356
 const CITY_S=.52,CITY_X=(720-1100*CITY_S)/2,CITY_SHORE=696;
@@ -472,7 +474,7 @@ function waterColumn(C,t,alpha){const x=CITY_X+462*CITY_S,w=252*CITY_S,h=948*CIT
  g.fillStyle=q;g.fillRect(x,y,w,h);g.beginPath();g.rect(x,y,w,h);g.clip();
  g.globalAlpha=alpha*.16;g.fillStyle=C.pattern;for(const[dx,dy,s]of[[t*5,t*3,1],[-t*4,t*2,1.7]]){g.save();g.translate(x+dx,y+dy);g.scale(s,s);g.fillRect(-dx/s-20,-dy/s-20,w+60,h+60);g.restore()}
  g.globalAlpha=alpha*.35;g.fillStyle='#fff';g.fillRect(x+w*.1,y,4,h);g.fillRect(x+w*.16,y,1.5,h);
- for(const k of C.glints){const f=Math.max(0,Math.sin(t*k.s+k.p))**6;if(f<.05)continue;const gx=x+k.x*w,gy=y+k.y*h,r=2+5*f;g.globalAlpha=alpha*f;line(g,[[gx-r,gy],[gx+r,gy]],'#fff',1.4);line(g,[[gx,gy-r],[gx,gy+r]],'#fff',1.4)}
+ for(const k of C.glints){const f=Math.max(0,Math.sin(t*k.s+k.p))**6;if(f<.05)continue;const gx=x+k.x*w,gy=y+k.y*h,r=2+5*f;g.globalAlpha=alpha*f;glint(g,gx,gy,r,t,k.p,1.4)}
  g.restore();g.save();g.globalAlpha=alpha*.8;line(g,[[x,y],[x+w,y]],'#d8f0ff',2.5);g.restore()}
 
 function paintEarth(x,y,r){g.save();const halo=g.createRadialGradient(x,y,r*.95,x,y,r*1.3);halo.addColorStop(0,'#6ab8ff99');halo.addColorStop(1,'#6ab8ff00');oval(g,x,y,r*1.3,r*1.3,halo);
@@ -493,7 +495,7 @@ function startCut(){go('cut');if(amb)amb.gain.linearRampToValueAtTime(0,AC.curre
  scene('powerball',s=>{const a=layout(LINES.powerball,full,s,72);return{a,fade:a.end+2.5,to:a.end+2.5+2}});
  scene('earth',s=>{const a=layout(LINES.people,{x:30,y:30,w:660,h:180},s+1,44),b=layout(LINES.chance,{x:30,y:510,w:660,h:165},a.end+1,44);return{a,b,fade:b.end+3,to:b.end+5}});
  scene('city',s=>{const a=layout(LINES.drop,{x:90,y:8,w:540,h:70},s+1,27),b=layout(LINES.tower,{x:90,y:84,w:540,h:114},a.end+1.6,27),col=b.end+.5,hush=col+2.5+4;return{a,b,col,hush,fade:hush+1,to:hush+3}});
- scene('end',s=>{const a=layout(LINES.congrats,{x:50,y:45,w:620,h:100},s+.5,70),b=layout(LINES.psychic,{x:40,y:150,w:640,h:170},a.end+.5,58);return{a,b,ready:b.end+1,to:Infinity}});
+ scene('end',s=>{const at=s+.5,a=layout(LINES.congrats,{x:50,y:45,w:620,h:100},at,70),b=layout(LINES.psychic,{x:40,y:150,w:640,h:170},at,58);for(const q of[...a.words,...b.words])q.at=at;return{a,b,at,ready:at+1,to:Infinity}});
  C.stars=[...Array(150)].map(()=>[Math.random()*720,Math.random()*720,Math.random()*1.6+.4,Math.random()*7]);
  C.glints=[...Array(46)].map(()=>({x:Math.random(),y:Math.random(),p:Math.random()*7,s:.8+Math.random()*1.8}));
  C.skyline=paintCity();C.pattern=g.createPattern(paintCaustic(),'repeat');C.tune=0;W.cut=C}
@@ -516,7 +518,7 @@ function cutscene(t){const C=W.cut,clamp=v=>Math.max(0,Math.min(1,v));
   g.drawImage(C.skyline,CITY_X,CITY_SHORE-356*CITY_S,w,360*CITY_S);g.restore();
   const words=1-clamp(s-S.hush);say(S.a,s,words);say(S.b,s,words);
   if(show<1){g.fillStyle=`rgba(0,0,0,${1-show})`;g.fillRect(0,0,720,720)}}
- else{const S=C.end;say(S.a,s);say(S.b,s);if(s>=S.b.end)treasureChest(360,545,t,clamp((s-S.b.end)/.6))}
+ else{const S=C.end;say(S.a,s);say(S.b,s);if(s>=S.at)treasureChest(360,505,t,s-S.at<1/30?.5:1)}
  g.save();g.font='14px Georgia';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000';g.shadowBlur=4;g.fillStyle='#ddd';g.fillText(s>=C.end.ready?'Press any key to advance':'Press Esc to go to the main menu.',360,700);g.restore()}
 const canAdvance=()=>W.t>=W.cut.end.ready;
 
@@ -525,15 +527,16 @@ function treasureChest(x,y,t,alpha){let seed=5;const rnd=(a,b)=>a+(seed=seed*168
  g.save();g.globalAlpha=alpha;g.translate(x,y);
  const glow=g.createRadialGradient(0,-30,20,0,-30,230);glow.addColorStop(0,'#ffd24a66');glow.addColorStop(1,'#ffd24a00');oval(g,0,-30,230,180,glow);
  const coin=(cx,cy)=>{oval(g,cx,cy+2,13,7,'#8a5a0c');oval(g,cx,cy,13,7,['#f7c73b','#ffdc62','#e5ad24'][Math.floor(rnd(0,3))]);oval(g,cx,cy,7,3.5,'#fff0a066')};
- const gem=(cx,cy,r,c)=>{poly(g,[[cx-r,cy],[cx-r*.5,cy-r*.7],[cx+r*.5,cy-r*.7],[cx+r,cy],[cx,cy+r]],c);poly(g,[[cx-r*.5,cy-r*.7],[cx+r*.5,cy-r*.7],[cx,cy]],'#ffffff77')};
+ const gem=(cx,cy,r,c,a=0)=>{g.save();g.translate(cx,cy);g.rotate(a);poly(g,[[-r,0],[-r*.5,-r*.7],[r*.5,-r*.7],[r,0],[0,r]],c);poly(g,[[-r*.5,-r*.7],[r*.5,-r*.7],[0,0]],'#ffffff77');g.restore()};
  // the lid, thrown back
  poly(g,[[-140,-20],[-156,-92],[-132,-128],[-70,-146],[70,-146],[132,-128],[156,-92],[140,-20]],'#6b3d1a');
  poly(g,[[-126,-24],[-138,-86],[-118,-112],[-66,-128],[66,-128],[118,-112],[138,-86],[126,-24]],'#3a1f0c');
  for(const d of[-92,92])line(g,[[d,-24],[d*1.08,-134]],'#d9a93a',10);
  // the heap
  for(let i=0;i<260;i++){const u=rnd(-1,1),top=-88*(1-u*u)-8;coin(u*138,rnd(top,6))}
- for(const[cx,cy,r,c]of[[-76,-44,17,'#e8354a'],[-22,-76,20,'#3fd7e8'],[44,-60,16,'#46d66a'],[88,-26,15,'#b86cf0'],[8,-30,13,'#e8354a'],[-108,-12,12,'#4a7dff']])gem(cx,cy,r,c);
- for(let i=0;i<22;i++){const u=-.9+i/11.7;oval(g,u*80+20,-52+u*u*36,4.5,4.5,'#f4efe6')} // a string of pearls
+ for(const[cx,cy,r,c,a]of[[-76,-44,17,'#e8354a',-.55],[-22,-76,20,'#3fd7e8',.3],[44,-60,16,'#46d66a',.85],[88,-26,15,'#b86cf0',-1.2],[8,-30,13,'#e8354a',2.5],[-108,-12,12,'#4a7dff',.6],[-44,-20,18,'#46d66a',-2],[62,-10,19,'#4a7dff',.4]])gem(cx,cy,r,c,a);
+ // coins lying across some of the gems
+ for(const[cx,cy]of[[-52,-12],[-36,-10],[54,-2],[72,-4],[-70,-36],[96,-20],[2,-22],[-16,-66]])coin(cx,cy);
  // the box
  poly(g,[[-140,0],[140,0],[128,98],[-128,98]],'#7a461e');for(const d of[30,63])line(g,[[-135,d],[135,d]],'#4e2a10',3);
  line(g,[[-142,2],[142,2]],'#e2b445',12);line(g,[[-129,97],[129,97]],'#e2b445',10);
@@ -542,8 +545,13 @@ function treasureChest(x,y,t,alpha){let seed=5;const rnd=(a,b)=>a+(seed=seed*168
  // overflow: coins and jewels down the front and across the floor
  for(const[cx,cy]of[[-118,8],[-106,22],[-112,38],[61,9],[55,24],[126,12],[131,30],[138,52]])coin(cx,cy);
  for(let i=0;i<80;i++){const u=rnd(-1,1);coin(u*205,rnd(96,118)-(Math.abs(u)>.6?0:rnd(0,8)))}
- gem(-168,106,13,'#46d66a');gem(150,108,15,'#e8354a');gem(58,114,10,'#3fd7e8');
- for(let i=0;i<14;i++){const sx=rnd(-150,150),sy=rnd(-100,60),f=Math.max(0,Math.sin(t*rnd(1.5,3)+rnd(0,7)))**8,r=3+9*f;if(f>.05){line(g,[[sx-r,sy],[sx+r,sy]],'#fff',1.6);line(g,[[sx,sy-r],[sx,sy+r]],'#fff',1.6)}}
+ gem(-168,106,13,'#46d66a',-.7);gem(150,108,15,'#e8354a',.5);gem(58,114,10,'#3fd7e8',2.2);gem(-60,112,14,'#b86cf0',1.3);
+ for(const[cx,cy]of[[-158,112],[-50,119],[-68,121],[160,115]])coin(cx,cy);
+ // a pearl necklace dropped on the floor in a loose, lopsided loop
+ const loop=[[-112,128],[-70,116],[-18,126],[30,120],[84,132],[70,150],[24,146],[-8,158],[-62,150],[-100,152],[-124,140]],mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+ loop.forEach((c,i)=>{const from=mid(loop.at(i-1),c),to=mid(c,loop[(i+1)%loop.length]),n=Math.round(Math.hypot(to[0]-from[0],to[1]-from[1])/8);
+  for(let k=0;k<n;k++){const u=k/n,[px,py]=[0,1].map(j=>(1-u)**2*from[j]+2*u*(1-u)*c[j]+u*u*to[j]);oval(g,px,py+2,4.6,3,'#0006');oval(g,px,py,4.6,4.6,'#f4efe6');oval(g,px-1.4,py-1.5,1.4,1.4,'#fff')}});
+ for(let i=0;i<14;i++){const sx=rnd(-150,150),sy=rnd(-100,60),f=Math.max(0,Math.sin(t*rnd(1.5,3)+rnd(0,7)))**8,r=3+9*f;if(f>.05){glint(g,sx,sy,r,t,i)}}
  g.restore()}
 
 // skipping goes straight to the high score list (after initials)
@@ -729,7 +737,7 @@ function drawHallScene(H,rm,t,step){drawHalls(rm,t);
    if(q.halt<920){minotaur(q.x,q.halt,0,0);axe(q.x,q.halt,0,0,q.x,q.y)}
    if(q.state=='done')continue;
    const up=q.state=='burst'&&q.t>.5;for(const p of q.who)wizard(g,p.w,p.x,p.y,1,up,up,bob(p,t));
-   if(q.state=='burst'){if(up)q.who.forEach((p,i)=>loot(rm.loot,p.x,p.y-145-(i%2)*30));for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55,75,65,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
+   if(q.state=='burst'){if(up)q.who.forEach((p,i)=>{const lx=p.x,ly=p.y-145-(i%2)*30;loot(rm.loot,lx,ly);[[-28,-24],[30,-6],[-20,22],[18,-34]].forEach(([dx,dy],j)=>{const f=Math.max(0,Math.sin(t*5+j*1.7+i))**2;if(f>.05)glint(g,lx+dx,ly+dy,3+10*f,t,j)})});for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55,75,65,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
    if(q.state=='grab')spider(q.x,q.sp);
    else if(!q.halt&&q.y+q.gap<920){const st=q.state=='walk'?step:0;minotaur(q.x,q.y+q.gap,st,0);axe(q.x,q.y+q.gap,0,st,q.x,q.y)}}}
 function drawNames(){const rows=Math.ceil(roster.length/7),per=Math.ceil(roster.length/rows),w=720/per;g.textBaseline='middle';g.textAlign='center';
