@@ -1,44 +1,92 @@
 <!doctype html>
-<meta charset="utf-8"><title>NYC skyline study</title>
+<meta charset="utf-8"><title>Lower Manhattan, seen across the Hudson</title>
 <body style="margin:0;background:#000;display:flex;justify-content:center">
-<canvas id="c" width="1440" height="1440" style="width:min(100vw,100vh);height:min(100vw,100vh)"></canvas>
+<canvas id="c" width="2200" height="1212" style="width:100vw;height:auto;align-self:center"></canvas>
 <script>
-// Drawn on a 720x720 stage. Heights are to scale: one mile = 600 px, so the sky has room for it.
+// 1100x606 stage. About 0.175 px per foot, so One World Trade Center (1,776 ft) stands about 310 px.
 const g=document.getElementById('c').getContext('2d');g.scale(2,2);
-const FT=600/5280,GROUND=640;let seed=7;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
+const SHORE=356;let seed=11;const rnd=(a,b)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
 const rect=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
-const poly=(p,f)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fillStyle=f;g.fill()};
-const grad=(y0,y1,stops)=>{const q=g.createLinearGradient(0,y0,0,y1);stops.forEach((s,i)=>q.addColorStop(i/(stops.length-1),s));return q};
-rect(0,0,720,720,grad(0,GROUND,['#141a3d','#2c3566','#6b5b8e','#d9807a','#ffc58a']));
-for(let i=0;i<90;i++){const y=rnd(0,300);rect(rnd(0,720),y,1.2,1.2,`rgba(255,255,255,${.8*(1-y/300)})`)}
-g.fillStyle='#ffe2b0';g.beginPath();g.arc(590,590,34,0,7);g.fill();
-function windows(x,y,w,h,p){for(let v=y+4;v<y+h-3;v+=5)for(let u=x+2.5;u<x+w-3;u+=4.5)if(rnd(0,1)<p)rect(u,v,1.6,2.2,'#ffdf8a')}
-function block(x,w,ft,col,p=.3){const h=ft*FT;rect(x,GROUND-h,w,h,col);windows(x,GROUND-h,w,h,p)}
-for(let x=-5;x<720;x+=rnd(13,24))block(x,rnd(16,28),rnd(250,620),'#57487a',.08);
-for(let x=170;x<700;x+=rnd(20,34))block(x,rnd(16,28),rnd(180,520),'#352d58',.2);
-function spire(x,y0,ft,w=1.6){rect(x-w/2,GROUND-ft*FT,w,ft*FT-(GROUND-y0),'#1b1734')}
-const tall='#211c40',Y=ft=>GROUND-ft*FT;
-// One World Trade Center (1,776 ft with spire)
-poly([[222,GROUND],[245,GROUND],[241,Y(1368)],[226,Y(1368)]],'#2b3a66');
-poly([[222,GROUND],[233.5,Y(1368)],[245,GROUND]],'#46619a');spire(233.5,Y(1368),1776,2);windows(226,Y(1300),15,1250*FT,.2);
-// Empire State Building (1,454 ft)
-block(362,34,330,tall);block(367,24,1000,tall,.4);block(371,16,1140,tall,.4);block(374,10,1250,tall);spire(379,Y(1250),1454);
-// Chrysler Building (1,046 ft)
-block(436,19,770,tall,.35);for(let i=0;i<5;i++){const w=17-i*3.2,y=Y(770+i*42);g.fillStyle='#b9b6c9';g.beginPath();g.ellipse(445.5,y,w/2,9,0,Math.PI,0);g.fill()}spire(445.5,Y(940),1046,1.2);
-block(492,9,1396,'#2a2449',.45);                                   // 432 Park Avenue
-block(523,17,1450,tall,.3);spire(528,Y(1450),1550);                 // Central Park Tower
-poly([[300,GROUND],[322,GROUND],[322,Y(1270)],[300,Y(1180)]],tall);windows(301,Y(1150),20,1100*FT,.3); // 30 Hudson Yards
-for(let x=185;x<720;x+=rnd(24,44))block(x,rnd(20,34),rnd(90,330),'#181430',.35);
-// harbour and reflections
-rect(0,GROUND,720,80,grad(GROUND,720,['#4b4272','#141233']));
-for(let i=0;i<260;i++){const y=rnd(GROUND+3,718);rect(rnd(0,720),y,rnd(4,18),1,rnd(0,1)<.6?'rgba(255,214,140,.35)':'rgba(160,170,230,.3)')}
-// Statue of Liberty on her island (305 ft to the torch)
-const sx=78,b=652,y=ft=>b-ft*FT*1.9; // drawn larger than scale so she reads
-g.fillStyle='#161a2c';g.beginPath();g.ellipse(sx,b+3,48,8,0,0,7);g.fill();
-poly([[sx-19,b],[sx+19,b],[sx+13,y(65)],[sx-13,y(65)]],'#8d8494');poly([[sx-10,y(65)],[sx+10,y(65)],[sx+7,y(154)],[sx-7,y(154)]],'#a79cab');
-const teal='#6fbfa8';poly([[sx-9,y(154)],[sx+9,y(154)],[sx+4,y(250)],[sx-4,y(250)]],teal);
-g.fillStyle=teal;g.beginPath();g.arc(sx,y(260),4.2,0,7);g.fill();
-g.strokeStyle=teal;g.lineWidth=1.4;for(let a=-4;a<=4;a+=2){g.beginPath();g.moveTo(sx,y(262));g.lineTo(sx+Math.sin(a*.3)*10,y(262)-Math.cos(a*.3)*10);g.stroke()}
-g.lineWidth=3;g.beginPath();g.moveTo(sx+3,y(232));g.lineTo(sx+12,y(296));g.stroke();
-poly([[sx+9,y(296)],[sx+15,y(296)],[sx+13,y(318)],[sx+10,y(312)]],'#ffd35a');
+const path=p=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath()};
+const poly=(p,f)=>{path(p);g.fillStyle=f;g.fill()};
+const oval=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=f;g.fill()};
+const grad=(y0,y1,a,b)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+rect(0,0,1100,SHORE,grad(0,SHORE,'#4ea8ec','#cdeeff'));
+function cloud(x,y,s){g.save();g.translate(x,y);g.scale(s,s);const puffs=[[-48,0,22],[-20,-16,30],[18,-22,34],[50,-4,26],[8,2,30],[-24,6,22],[70,8,16]];
+ const all=(d,dy,f)=>{g.beginPath();for(const[a,b,r]of puffs){g.moveTo(a+r+d,b+dy);g.arc(a,b+dy,r+d,0,7)}g.fillStyle=f;g.fill()};
+ g.beginPath();g.rect(-90,-90,190,108);g.clip();all(0,0,'#d5e9fb');all(-2,-5,'#fff');g.restore()}
+cloud(130,110,1.1);cloud(300,62,.65);cloud(640,92,1.25);cloud(880,150,.8);cloud(1010,70,.55);cloud(520,160,.45);
+
+// a building: walls, a shaded right side, and windows ('grid', 'bands' or 'stripes')
+function tower(x0,x1,top,col,kind='grid',shape){const w=x1-x0,h=SHORE-top,p=shape||[[x0,SHORE],[x0,top],[x1,top],[x1,SHORE]];
+ poly(p,col);g.save();path(p);g.clip();rect(x0+w*.64,top-30,w*.36,h+30,'#00103022');
+ const glass=kind!='grid';
+ if(kind=='grid')for(let y=top+5;y<SHORE-4;y+=6)for(let x=x0+3;x<x1-2;x+=5)rect(x,y,2.2,3,'#22304a88');
+ if(kind=='bands')for(let y=top+4;y<SHORE;y+=5)rect(x0,y,w,1.6,'#ffffff66');
+ if(kind=='stripes')for(let x=x0+3;x<x1;x+=5)rect(x,top-30,1.5,h+30,'#ffffff55');
+ if(glass)poly([[x0,top+h*.55],[x1,top+h*.15],[x1,top+h*.32],[x0,top+h*.72]],'#ffffff2e');
+ g.restore();path(p);g.strokeStyle='#1d2a4455';g.lineWidth=1;g.stroke()}
+const dome=(cx,y,r,h,col)=>{g.beginPath();g.ellipse(cx,y,r,h,0,Math.PI,0);g.fillStyle=col;g.fill()};
+const mast=(x,y0,y1,w=1.5)=>rect(x-w/2,y1,w,y0-y1,'#3a4358');
+const BRICK='#c4694a',RED='#b25544',TAN='#d9b98c',CREAM='#ecdfc4',STONE='#b9ada0',GLASS='#6fa6cf',DEEP='#3f6690',DARK='#44506b',GREEN='#57a58a';
+
+// ---- back row, left to right
+tower(178,197,241,'#8fc0dc','bands');for(let y=248;y<300;y+=9)rect(y%2?176:179,y,20,3,'#cfe8f6');
+tower(250,262,218,DEEP,'bands');
+tower(260,319,209,'#8ebfd8','bands',[[260,SHORE],[260,214],[272,209],[305,209],[319,214],[319,SHORE]]);
+tower(355,408,222,'#8c99a0','stripes');poly([[360,222],[381,209],[403,222]],GREEN);
+// One World Trade Center
+const wtc=[[404,SHORE],[401,215],[410,104],[438,104],[443,215],[437,SHORE]];
+tower(401,443,104,'#5d93c6','bands',wtc);poly([[410,104],[438,104],[423,320]],'#a9d4f2aa');poly([[401,215],[410,104],[423,320],[404,SHORE]],'#2f5c8c66');
+rect(413,99,22,6,'#56627a');mast(423,99,40,2.2);for(const y of[88,72,58])rect(420,y,6,1.5,'#3a4358');
+tower(497,515,260,DARK,'stripes');tower(514,530,242,'#7896b4','bands');
+tower(530,563,177,'#4f8fb8','stripes',[[530,SHORE],[530,181],[536,177],[563,177],[563,SHORE]]);
+tower(571,609,190,'#35517d','bands');
+tower(565,594,234,'#f1f3f4','bands');
+tower(609,631,234,'#323c56','bands');
+tower(660,677,203,'#e8d8bc','grid',[[660,SHORE],[660,206],[664,203],[674,203],[677,212],[677,SHORE]]);
+tower(664,682,245,CREAM,'stripes');tower(679,711,232,'#9a8c84');
+tower(776,793,211,'#d3e8f4','bands',[[776,SHORE],[777,214],[784,210],[791,214],[793,SHORE]]);
+tower(920,962,262,'#c9a276');rect(924,254,34,9,'#b88f66');rect(929,252,24,3,'#8d6e52');
+tower(1025,1074,260,'#5a6378','bands');rect(1032,254,34,7,'#444c60');
+
+// ---- middle row
+tower(202,242,277,'#8f7568','bands');tower(240,252,281,RED);
+tower(312,370,262,STONE);rect(320,255,42,8,'#a79b90');dome(341,256,14,9,'#8b8f98');
+tower(433,486,237,'#d8ccb8');dome(459,237,15,12,GREEN);
+tower(585,619,246,CREAM);rect(590,240,24,7,GREEN);
+tower(632,652,269,DARK,'stripes');
+tower(740,762,248,TAN);poly([[741,248],[748,229],[755,248]],GREEN);mast(748,232,226);
+tower(761,776,252,'#6d5a58');tower(818,833,262,'#e3cf9f');poly([[819,262],[825,243],[832,262]],'#e3cf9f');
+tower(897,914,256,BRICK);tower(996,1020,264,'#dfe7d6','bands');tower(1019,1051,275,'#3b4257','bands');tower(1051,1076,267,'#9cc9e4','stripes');
+
+// ---- front row
+tower(14,42,270,BRICK);rect(20,264,16,7,'#9d4f38');
+tower(36,60,292,RED,'grid',[[36,SHORE],[36,299],[47,290],[60,299],[60,SHORE]]);
+tower(60,70,310,TAN);tower(70,104,298,'#bd6a52');mast(75,298,283);tower(102,123,297,'#c98a6a');
+tower(122,162,298,BRICK);rect(122,299,40,20,CREAM);for(let x=126;x<160;x+=6)rect(x,304,2.5,9,'#56627a');
+tower(168,194,298,'#aab4bc');tower(166,218,317,CREAM);tower(216,240,322,STONE,'bands');
+tower(260,334,296,TAN,'bands',[[260,SHORE],[260,300],[270,296],[322,296],[334,302],[334,SHORE]]);
+tower(486,498,300,STONE);tower(498,512,288,'#7d6e6a');
+tower(529,555,289,CREAM);tower(554,579,284,'#f0ece2','stripes');tower(580,607,288,'#b98f78');tower(605,631,289,TAN);tower(631,648,300,STONE);
+tower(648,674,285,'#cf7042');tower(676,702,297,RED);tower(682,708,268,STONE);tower(700,734,312,'#8d7b72');tower(705,720,281,'#dfe3e6','bands');
+tower(733,761,297,'#c0503f');tower(757,784,268,'#aa5c48');tower(785,801,276,'#c9c3bc','stripes');tower(799,816,283,TAN);
+tower(815,850,298,'#d29a68');tower(848,867,290,'#8f969e');tower(867,906,275,'#d9b4b0','bands');tower(908,924,305,STONE);
+tower(927,967,278,'#f0e4cc');rect(933,273,28,6,'#c9a276');tower(964,975,282,BRICK);tower(974,996,305,'#b98f78');
+tower(986,997,276,'#8b7a72');tower(990,1026,329,CREAM);tower(1074,1083,318,'#cbbfae');
+
+// ---- shoreline: trees, a white tent, the dark arch, the pier
+rect(0,351,1100,7,'#77808a');
+for(let x=0;x<1100;x+=rnd(3,8)){if(x>265&&x<440)continue;const r=rnd(2.5,x>440?7:5);oval(x,352-r*.5,r,r,rnd(0,1)<.5?'#3f8a46':'#57a552')}
+for(let x=268;x<440;x+=rnd(18,34))oval(x,350,4,5,'#4c9a4c');
+poly([[222,352],[228,345],[234,349],[242,345],[250,349],[258,346],[258,352]],'#fff');
+dome(404,354,10,22,'#33415c');dome(404,354,6,16,'#9fc4dc');
+// ---- water, with soft reflections of the skyline
+const snap=document.createElement('canvas');snap.width=2200;snap.height=2*SHORE;snap.getContext('2d').drawImage(g.canvas,0,0);
+rect(0,SHORE+1,1100,606-SHORE,grad(SHORE,606,'#8fc6e6','#2f6f9e'));
+for(let y=0;y<225;y+=3){const src=(SHORE-6-y*1.15)*2;if(src<0)break;g.globalAlpha=.42*(1-y/250);g.drawImage(snap,0,src,2200,6,Math.sin(y*.55)*(1+y/45),SHORE+2+y,1100,3)}
+g.globalAlpha=1;
+for(let i=0;i<230;i++){const y=rnd(SHORE+6,602),w=rnd(8,26)*(.5+(y-SHORE)/300);rect(rnd(-10,1100),y,w,1.4,rnd(0,1)<.5?'#ffffff55':'#1f557f44')}
+rect(0,SHORE,1100,2,'#40586e');
+rect(0,363,88,6,'#56606c');rect(0,361,86,2,'#d8dde2');for(const x of[2,24,46])rect(x,369,5,18,'#3d4650');
 </script>
