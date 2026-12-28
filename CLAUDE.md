@@ -149,6 +149,8 @@ offer a large render with room to draw, and measure the lines that come back. Ey
 1 surprised, 2 sad, 3 angry, 4 sleepy, each with matching `brows` (on trial; the
 owner may drop them). White with black pupils, except that 1 wizard in 20 has large glowing red
 ones (`w.red`), whatever their expression. There are no other eye colours in the game. `sockets` shades around them in solid shaded skin, so it cannot stack with a hat's shadow.
+Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 3 upturned, 4 ordinary, and 5 slits, 1 wizard in 20. No
+clown noses. They sit in front of beards.
 The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 
 **Esc during play** asks "Are you sure you want to quit?" while the game carries on underneath. The
@@ -220,7 +222,6 @@ Raised by the owner, not yet built:
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
   sketch) serves every pose; the sitting arms are spread wide on purpose. Hair, beards, the cap and mouths are still flat.
-- New noses: the owner is sketching five on noseless faces. The current four are placeholders.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
