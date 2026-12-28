@@ -137,7 +137,9 @@ work on desktop and mobile.
 
 **Wizards.** "X the Y", with no first name or title repeated on screen or on the high score list.
 1 in 3 is white, otherwise a random shade, with black hair for darker shades. 1 in 1000 is Tsuul the
-Observer. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
+Observer. Robe colours come from `robeColour`: nine muted hues with equal shares, dark more often than
+pale, black and white 1 in 25 each. The pointed hat and the crown's middle gem match the robe. The
+front of the robe has a lighter bar with a black line in it. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 
 **Esc during play** asks "Are you sure you want to quit?" while the game carries on underneath. The
 cutscene's skip prompt, by contrast, pauses.
@@ -205,7 +207,8 @@ Raised by the owner, not yet built:
 - Design the hood.
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
-  area already drawn as shaded, and none spills off what it lands on. Remove the secondary colour (`trim`); the crown no longer uses it.
+  area already drawn as shaded, and none spills off what it lands on. The robe's
+  colours are done; its shape is next, then the hood, which extends it.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
