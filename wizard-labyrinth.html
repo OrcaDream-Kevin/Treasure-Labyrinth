@@ -10,7 +10,7 @@ body{background:var(--bg);color:var(--ink);font:16px Georgia,serif;display:flex;
 #wrap{position:relative;width:min(100%,98vh);aspect-ratio:1/1}
 canvas{display:block}#game{width:100%;height:100%;touch-action:manipulation}
 .scr{position:absolute;inset:0;background:#0d0a09;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;overflow:auto}
-#initials{background:#0d0a09f2;z-index:2}#ini{font:bold 40px Georgia,serif;width:6em;text-align:center;text-transform:uppercase;color:var(--gold);background:#2a201b;border:2px solid var(--gold);border-radius:8px;padding:6px}th{text-align:left;color:var(--gold);font-weight:normal;padding:3px 4px}th:last-child{text-align:right}
+#initials{background:#0d0a09f2;z-index:2}#inirows{display:grid;gap:8px;width:min(100%,380px)}#inirows.two{grid-template-columns:1fr 1fr;width:min(100%,620px)}#inirows label{display:flex;align-items:center;gap:8px;text-align:left;font-size:13px}#inirows span{flex:1;min-width:0}#inirows b{color:var(--gold);font-weight:normal}#inirows input{font:bold 24px Georgia,serif;width:4.6em;text-align:center;text-transform:uppercase;color:var(--gold);background:#2a201b;border:2px solid #7a6343;border-radius:8px;padding:4px}#inirows input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 10px #e8b84a66}th{text-align:left;color:var(--gold);font-weight:normal;padding:3px 4px}th:last-child{text-align:right}
 .scr[hidden]{display:none}.scr{justify-content:safe center}.scr>*{flex-shrink:0}
 #schemes.many{grid-template-columns:repeat(3,1fr);width:min(100%,640px)}.scheme{position:relative}.keys{cursor:pointer}.trash{position:absolute;right:4px;top:4px;padding:2px 4px;line-height:0}
 .scheme.add{display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed}.add span{font-size:36px;line-height:1}
@@ -45,7 +45,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 <div class="scr" id="setup" hidden><h2 id="stitle"></h2><h3 id="sprompt"></h3><div id="ssub"></div><small>Adjacent Keys Recommended</small><div class="row" id="squares"></div><div id="serr"></div><div class="row"><button id="sok">OK</button><button id="scancel">Cancel</button></div></div>
 <div class="scr" id="mpick" hidden><h2>Press twice to choose your wizard.</h2><div id="panels"></div><button id="pback">Back</button></div>
 <div class="scr" id="scores" hidden></div>
-<div class="scr" id="initials" hidden><h2>You made the high score list!</h2><div id="iniwho"></div><label for="ini">Enter your initials</label><input id="ini" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="iniok">OK</button></div>
+<div class="scr" id="initials" hidden><h2>You made the high score list!</h2><div>Enter your initials</div><div id="inirows"></div><button id="iniok">OK</button></div>
 <button id="mute">Sound on</button>
 </div>
 <script>
@@ -168,19 +168,23 @@ const fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36],[784,.6],[1047,.72]].f
 const dadum=()=>[[196,0,.2],[196,.25,.2],[92,.55,1.6]].forEach(([f,w,d])=>{tone(f,d,'sawtooth',.18,w);tone(f/2,d,'square',.1,w)});
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';if(AC)muted?AC.suspend():AC.resume()};
 // records
-const MERLIN={name:'Merlin',score:3**15,w:{robe:'#336',trim:'#ec4',hat:'pointy',eyes:1,nose:1,face:0,len:3,skin:'#f6d3b8',hair:'#eeeae4'}};
+const MERLIN={name:'Merlin the Top Dog',ini:'MER',score:3**15,w:{robe:'#336',trim:'#ec4',hat:'pointy',eyes:1,nose:1,face:0,len:3,skin:'#f6d3b8',hair:'#eeeae4'}};
 let rec={plays:0,list:[MERLIN]};
-try{const s=JSON.parse(localStorage.getItem('wizlab'));if(s&&s.list)rec=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('wizlab'));if(s&&s.list)rec=s;
+ // rename the Merlin saved by earlier versions
+ for(const e of rec.list)if(e.name=='Merlin'&&e.score==MERLIN.score){e.name=MERLIN.name;e.ini=MERLIN.ini}}catch(e){}
 const save=()=>{try{localStorage.setItem('wizlab',JSON.stringify(rec))}catch(e){}};
 function score(n,k){let c=1,sum=0;for(let j=0;j<=n;j++){if(j>=k)sum+=c;c=c*(n-j)/(j+1)}return Math.round(3**n/sum)}
-// initials: ask each new entry that made the list, best first, one at a time
-function askInitials(entries,after=()=>{}){const queue=rec.list.filter(e=>entries.includes(e)),box=$('initials'),input=$('ini');
- const next=()=>{const e=queue.shift();if(!e){box.hidden=true;return after()}
-  $('iniwho').textContent=`${e.by||''}${e.name}`;input.value='';box.hidden=false;document.activeElement.blur();setTimeout(()=>input.focus(),50);
-  $('iniok').onclick=()=>{e.ini=input.value.trim().toUpperCase();delete e.by;save();next()}};
- next()}
-// typing here must not reach the game's keyboard controls
-$('ini').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter'){e.preventDefault();if(!e.repeat)$('iniok').onclick()}};
+// initials: one screen with a box for every new entry that made the list, best first
+function askInitials(entries,after=()=>{},list=rec.list){const made=list.filter(e=>entries.includes(e)),box=$('initials'),rows=$('inirows');
+ if(!made.length)return after();
+ rows.className=made.length>6?'two':'';
+ rows.innerHTML=made.map(e=>`<label><span><b>${e.by||''}</b>${e.name} · ${e.score.toLocaleString()}</span><input maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`).join('');
+ const inputs=[...rows.querySelectorAll('input')];
+ const done=()=>{made.forEach((e,i)=>{e.ini=inputs[i].value.trim().toUpperCase();delete e.by});save();box.hidden=true;after()};
+ // typing here must not reach the game's keyboard controls; Enter moves down the list, then finishes
+ inputs.forEach((input,i)=>input.onkeydown=e=>{e.stopPropagation();if(e.key!='Enter')return;e.preventDefault();if(e.repeat)return;inputs[i+1]?inputs[i+1].focus():done()});
+ $('iniok').onclick=done;box.hidden=false;document.activeElement.blur();setTimeout(()=>inputs[0].focus(),50)}
 // game
 let M=null,W=null,hover=-1,last=0,parts=[];
 const go=(s)=>{W.state=s;W.t=0};
@@ -537,13 +541,14 @@ function drawNames(){const rows=Math.ceil(roster.length/7),per=Math.ceil(roster.
 
 function endMulti(){drawMulti(M.rooms[Math.min(M.n,33)],performance.now()/1000);M.state='end';
  const results=roster.map(p=>({p,s:score(p.n,p.k)}));
- const mine=debug?[]:results.map(({p,s})=>({name:p.w.name,score:s,w:p.w,by:`Player ${p.id+1}, `}));rec.list.unshift(...mine);rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
+ const mine=debug?[]:results.map(({p,s})=>({name:p.w.name,score:s,w:p.w,by:`Player ${p.id+1}, `}));
+ const made=debug?results.map(({p,s})=>({name:p.w.name,score:s,by:`Player ${p.id+1}, `})):[];rec.list.unshift(...mine);rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
  const d=$('dead'),alive=living().length;d.style.background=alive?'#3d3010':'';
  d.innerHTML=`<div class="runs">${rec.plays.toLocaleString()} ${rec.plays==1?'Run':'Runs'} Total</div><h1>${alive?'You escaped the labyrinth!':'The labyrinth claimed everyone.'}</h1>`+
   results.sort((a,b)=>b.s-a.s).map(({p,s})=>{const low=s<rec.plays;return`<div class="result"><b>P${p.id+1} ${p.w.name} ${p.alive?'survived!':'has fallen!'}</b><br>He made it ${p.n} ${p.n==1?'room':'rooms'} into the labyrinth${p.k?`, collecting ${p.k} ${p.k==1?'piece':'pieces'} of treasure.`:'. But he did not find any of the treasure!'}${low&&s<10?'':`<br>This is a 1 in ${s.toLocaleString()} performance${low?'.':'!'}`}</div>`}).join('')+
   `${alive?'<p>[Victory scene placeholder]</p>':''}<div class="row"><button id="again">Play again</button><button id="see">High Scores</button><button id="quit">Main menu</button></div>`;
  d.hidden=false;const same=roster.map(p=>p.id);$('again').onclick=()=>{M=null;if(debug){hideAll();startDebug()}else openPick(same)};$('see').onclick=showScores;$('quit').onclick=toTitle;
- askInitials(mine)}
+ if(debug)askInitials(made,undefined,[...made,...rec.list].sort((a,b)=>b.score-a.score).slice(0,10));else askInitials(mine)}
 
 addEventListener('keydown',e=>{if(edit)return setupKey(e);
  // single player: any of the four default control schemes picks a door
