@@ -76,6 +76,7 @@ loaded.
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
 | Single player | `menu`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
+| Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
 | Records | `rec` (localStorage key `wizlab`), `score`, `askInitials`, `showScores`, `statue` |
 | Meadow ending | `startMeadow`, `meadow`, `paintMeadow`, `happyTune` |
 | 33-treasure cutscene | `LINES`, `layout`, `say`, `startCut`, `cutscene`, `paintCity`, `paintEarth`, `waterColumn`, `treasureChest` |
@@ -170,7 +171,9 @@ A bald skull (`bald`, in `headPath`) is taller and flatter on top, level with th
 falls down the chest and is hidden from behind; without one it goes down the back. The owner likes both: keep them.
 Hat shadows on hair use `tone`, a solid shaded hair colour, so they
 merge with the locks' own shading instead of stacking.
-`w.face` is only the beard now: 0 pointed, 1 fluffy, 2 mustache, 3 and 4 none.
+Facial hair (`w.face`): a coin flip decides whether there is any, then one is picked. For now 0 pointed, 1 fluffy,
+2 mustache (all flat placeholders) and 3 none. The owner is sketching four new ones, plus a long straight beard that is
+only for wizards with silver hair, metallic to match: facial hair has no rare roll of its own.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
 The owner curates the name and title lists; don't prune them. Text calls a wizard "they".

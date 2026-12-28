@@ -78,7 +78,7 @@ function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))ret
  const white=Math.random()<1/3,t=Math.random(),skin=Math.random()<.05?pick(ODD_SKINS):white?'#f6d3b8':rgb(mix([224,188,148],[74,44,26],t));let hair;
  if(!white&&t>.35)hair='#151210';else{const c=R(3);if(c==0)hair='#3b2314';else if(c==1)hair='#999999';else{const u=Math.random();hair=rgb(mix(mix([59,35,20],[226,195,106],u),mix([156,61,30],[238,234,228],u),Math.random()))}}
  const len=Math.random()<.05?RARE_HAIR:R(4);if(len==RARE_HAIR)hair=SILVER; // beard and eyebrows go grey to match
- return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:pick(EYE_KINDS),red:Math.random()<.05,nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:R(5),len,skin,hair}}
+ return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:pick(EYE_KINDS),red:Math.random()<.05,nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:Math.random()<.5?R(3):3,len,skin,hair}}
 function path(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
 function poly(c,p,f){path(c,p);c.fillStyle=f;c.fill()}
 function oval(c,x,y,a,b,f){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill()}
@@ -479,7 +479,7 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  else if(len&&!hood)hair(BACK_CAP[long],BACK[long]);
  if(front){
   for(const d of[-6,6]){if(pose.shut){line(c,[[d-3.5,-72],[d,-69.5],[d+3.5,-72]],'#111',1.6);continue}eye(c,w,d/6,cast)}
-  // w.face is the beard: 0 pointed, 1 fluffy, 2 mustache, 3 and 4 none
+  // w.face is the facial hair: 0 pointed, 1 fluffy, 2 mustache, 3 none
   if(w.face==0){poly(c,[[-13,-63],[13,-63],[14,-55],[10,-47],[5,-39],[0,-34],[-5,-39],[-10,-47],[-14,-55]],w.hair)}
   if(w.face==1){for(const[x,y,r]of[[-12,-58,7],[12,-58,7],[-10,-49,8],[10,-49,8],[0,-53,11],[-4,-42,7],[5,-42,7]])oval(c,x,y,r,r,w.hair)}
   if(w.face==2){line(c,[[-10,-57],[0,-61],[10,-57]],w.hair,4)}
@@ -601,9 +601,12 @@ function finish(res,skipped){$('confirmq').hidden=true;W.state='end';const s=sco
  const run=W;askInitials([mine],()=>{if(skipped)showScores();else if(res!='dead'&&rec.list.includes(mine))setTimeout(()=>{if(W===run&&!d.hidden)showScores()},6000)})}
 let pending;
 function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=false;pending=newRooms();$('picks').innerHTML='';const taken=rec.list.map(e=>e.name);
- for(let i=0;i<3;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button'),c=document.createElement('canvas');b.className='pick';c.width=120;c.height=170;wizard(c.getContext('2d'),w,60,160,1.3,true);b.append(c,w.name);b.onclick=()=>start(w);$('picks').append(b)}}
+ for(let i=0;i<3;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button'),c=document.createElement('canvas');b.className='pick';portrait(c,x=>wizard(x,w,60,160,1.3,true));b.append(c,w.name);b.onclick=()=>start(w);$('picks').append(b)}}
+// a small picture, drawn in a space of 120 by 170 but at the full sharpness of the screen, and again if its size changes
+function portrait(c,draw){let made=0;c.style.aspectRatio='120/170';new ResizeObserver(()=>{const k=Math.min(6,c.clientWidth*(window.devicePixelRatio||1)/120),wide=Math.round(120*k);
+ if(!wide||wide==made)return;made=c.width=wide;c.height=Math.round(170*k);const x=c.getContext('2d');x.scale(k,k);draw(x)}).observe(c)}
 // a saved wizard with a feature that no longer exists is replaced by the word "error"
-function statue(c,w){c.style.filter='grayscale(1)';const x=c.getContext('2d');if(drawable(w))wizard(x,w,60,160,1.3,true);else{x.font='30px Cinzel,Georgia,serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('error',60,150)}x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,120,170);q.addColorStop(0,'#cbc8c0e8');q.addColorStop(.5,'#8b8882e8');q.addColorStop(1,'#4b4945f0');x.fillStyle=q;x.fillRect(0,0,120,170)}
+function statue(c,w){c.style.filter='grayscale(1)';portrait(c,x=>{if(drawable(w))wizard(x,w,60,160,1.3,true);else{x.font='30px Cinzel,Georgia,serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('error',60,150)}x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,120,170);q.addColorStop(0,'#cbc8c0e8');q.addColorStop(.5,'#8b8882e8');q.addColorStop(1,'#4b4945f0');x.fillStyle=q;x.fillRect(0,0,120,170)})}
 const iniOf=e=>e.ini?esc(e.ini):'—';
 function showScores(){const s=$('scores'),L=rec.list;s.hidden=false;
  s.innerHTML=`<div class="row bar"><button id="back">Back</button><button id="reset">Reset all records</button></div><div style="align-self:flex-start;font-size:13px">${runs(rec.plays,'Single Player')} · ${runs(rec.multi,'Multiplayer')}</div><h2>Hall of seers</h2><div class="pod">${[1,0,2].map(i=>`<div>${L[i]?`<canvas width="120" height="170" data-i="${i}"></canvas><div class="plaque"><b>${iniOf(L[i])}</b><br>${L[i].name}<br>${L[i].score.toLocaleString()}</div>`:''}<div class="step" style="height:${[60,36,20][i]}px">${i+1}</div></div>`).join('')}</div><table><tr><th></th><th>Wizard</th><th>Initials</th><th>Score</th></tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${e.name}</td><td>${iniOf(e)}</td><td>${e.score.toLocaleString()}</td></tr>`).join('')}</table>`;
@@ -1036,7 +1039,7 @@ function openPick(players){hideAll();$('mpick').hidden=false;const taken=rec.lis
  picking=players.map(id=>({id,sel:-1,done:false,trio:[0,1,2].map(()=>{const w=newWiz(taken);taken.push(w.name);return w})}));
  const box=$('panels');box.innerHTML='';const n=picking.length;box.className=n==1?'one':n>6?'c4':n>4?'c3':'';
  for(const p of picking){const d=document.createElement('div');d.className='panel';d.innerHTML=`<b>Player ${p.id+1}</b><div class="row"></div><div class="say"></div>`;
-  p.trio.forEach((w,k)=>{const f=document.createElement('div');f.className='cand';const c=document.createElement('canvas');c.width=120;c.height=170;wizard(c.getContext('2d'),w,60,160,1.3,true);
+  p.trio.forEach((w,k)=>{const f=document.createElement('div');f.className='cand';const c=document.createElement('canvas');portrait(c,x=>wizard(x,w,60,160,1.3,true));
    f.append(c);f.insertAdjacentHTML('beforeend',`<small>${w.name}</small><kbd>${SCHEMES[p.id].labels[k]}</kbd>`);d.children[1].append(f)});p.el=d;box.append(d)}}
 function pickKey(id,k){const p=picking.find(q=>q.id==id);if(!p||p.done)return;
  if(p.sel===k){p.done=true;tone(660,.25,'triangle',.12)}else{p.sel=k;tone(440,.15,'triangle',.1)}
