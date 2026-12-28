@@ -162,7 +162,10 @@ are thin black lines (the open mouths are black inside), never thinner than abou
 beard, and for a lighter one wherever it would not show (dark skin, or a beard close to the skin).
 Hair (`w.len`): 0 bald, 1 ear-length, 2 shoulder-length, 3 back-length, and 4 back-length metallic silver, 1 wizard in
 20, with a plain grey beard and brows to match. It is built from `tube` locks (`FRINGE`, `BEHIND`, `OVER_HOOD`, `BACK`),
-each shaded and lit on its own by `paintLocks`. With a hood, long hair
+but the owner wants the locks subtle and only towards the ends: `paintLocks` keeps the hair one smooth mass near the
+roots (`group` sets where the locks begin: where the fringe splits in front, about the bottom third behind). The one
+exception is the silver hair from the front, `polishedLocks`, which the owner called perfect: leave it alone.
+A bald skull (`bald`, in `headPath`) is taller and flatter on top, level with the top of a head of hair. With a hood, long hair
 falls down the chest and is hidden from behind; without one it goes down the back. The owner likes both: keep them.
 Hat shadows on hair use `tone`, a solid shaded hair colour, so they
 merge with the locks' own shading instead of stacking.
