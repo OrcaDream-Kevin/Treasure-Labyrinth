@@ -246,39 +246,42 @@ function robe(c,w,front,up,sit){
   else{poly(c,flap,w.robe);poly(c,flap,PALE)}}}
 function collarBack(c,w,up){if(w.name==TSUUL.name||w.hat=='hood')return;const p=[[-12.3,-57.6],[12.3,-57.6],[17.6,-49.4],[0,-50.6],[-17.6,-49.4]]; // out to the shoulders
  c.save();path(c,[[-9,-56.2],[9,-56.2],[14.6,-54.8],[18.8,-49.4],[17,-45],...(up?[[-14.7,-45],[-16.6,-51.5]]:[[-17,-45],[-18.8,-49.4]]),[-14.6,-54.8]]);c.clip();poly(c,p.map(([x,y])=>[x-.8,y+1.3]),SHADE);c.restore();poly(c,p,w.robe);poly(c,p,PALE)}
-// ---- the hood: part of the robe, worn up, in place of the collar. Layers from the front, back to front:
-// head and short hair, rising sides, long hair, face and beard, and last the part that droops over the brow
-const mirror=(p,d)=>p.map(([x,y])=>[x*d,y]),BROW=[[-19,-76.7],[-7,-75.2],[7,-75.2],[19,-76.7]];
-const DOME=[[19,-78.5],[17.3,-83],[13.4,-87.6],[7,-91],[0,-92]]; // just clear of the hair, with or without any
-const hoodEdge=up=>[[19,-78],[18.4,-67],[16.2,-61.5],[14.6,-57.6],up?[14.8,-53]:[17.6,-51]]; // down the outside: in at the neck, out to the shoulder
-const HOOD_BAR=[[15.5,-79],[15,-68],[13.2,-61.5],[11.6,-56.6],[8.8,-51],[5.4,-44]],FACE_EDGE=[[12.4,-79],[11.8,-69],[11,-61.5],[9.9,-57.2],[5,-52.2],[0,-51.1]];
+// ---- the hood: part of the robe, worn up, in place of the collar. The shapes are measured from the owner's sketch.
+// Layers from the front, back to front: rising sides with a dark opening between them, head and short hair,
+// long hair, face and beard, and last the brow, which overlaps the lot and curves down at the sides
+const mirror=(p,d)=>p.map(([x,y])=>[x*d,y]),both=p=>[...mirror(p,-1),...p.slice().reverse()];
+const BROW=both([[20,-66.4],[7.2,-74]]),BAND_TOP=both([[21,-72.5],[7.9,-80.1]]); // the wide light band across the brow
+const hoodEdge=up=>[[20.4,-72],[19.8,-66.5],[15.7,-56.6],[16.2,-52.8],up?[14.8,-50]:[18.8,-48.8]]; // down the outside: in at the neck, out to the shoulder
+const HOOD_BAR=[[18.6,-72],[17.9,-67.6],[15.8,-60.6],[13.5,-56.6],[12.8,-53.7],[5.4,-45]];
+const OPENING=[[16.6,-72],[16.2,-64.5],[14.7,-61],[11.7,-56.5],[6.4,-51.6],[.65,-44]];
 function hoodSides(c,w,up,sit,cast){const half=sit?31:24,floor=sit?-14:0,edge=hoodEdge(up);
- for(const d of[-1,1]){const side=mirror([...edge,[up?12.5:14,-46],[0,-46],...FACE_EDGE.slice().reverse()],d),bar=mirror([...FACE_EDGE,[0,floor],[half*.354,floor],...HOOD_BAR.slice().reverse()],d);
-  const strip=mirror([...edge.slice(0,4),...HOOD_BAR.slice(0,4).reverse()],d); // between the bar and the outside
-  poly(c,side,w.robe);poly(c,strip,d<0?SHADE:'#ffffff0c');poly(c,bar,PALE);
-  cast(()=>path(c,d<0?mirror([...FACE_EDGE.slice(0,4),...HOOD_BAR.slice(0,4).reverse()],d):side))}
- line(c,[[0,-51.1],[0,floor]],'#000',1.3)}
-function hoodBrow(c,w){const top=[...BROW,...DOME,...mirror(DOME,-1).reverse().slice(1)];
- poly(c,top,w.robe);c.save();path(c,top);c.clip();
- poly(c,[...BROW,...BROW.slice().reverse().map(([x,y])=>[x,y-2.3])],PALE); // the bar, thinner across the brow
- poly(c,[[-30,-70],[-10.5,-70],[-10.8,-80],[-8.6,-86],[-3.5,-95],[-30,-95]],SHADE);
- for(const k of[1,.65,.3])poly(c,[[6-3*k,-93],[6+3*k,-93],[12+6.5*k,-74],[12-6.5*k,-74]],'#ffffff08');c.restore()}
-// the brow's shadow on whatever has just been drawn, with a sliver from the right-hand side of the hood on the cheek
-function hoodShadow(c,clip,cheek){c.save();clip();c.clip();c.scale(1/HEAD_W,1);
- poly(c,[...BROW,[19,-72.6],...(cheek?[[10.3,-71.6],[9.6,-62],[8.3,-57.5],[4,-53],[20,-45],[20,-72]]:[]),[7,-71.2],[-7,-71.2],[-19,-72.6]],SHADE);c.restore()}
-function hoodBack(c,w,up){const edge=hoodEdge(up),lump=[...mirror(edge,-1).reverse(),...mirror(DOME,-1),...DOME.slice().reverse().slice(1),...edge,[up?12.5:14,-46],[up?-12.5:-14,-46]];
- poly(c,lump,w.robe);c.save();path(c,lump);c.clip();
- // the back of the head rounds out and tucks in at the neck: shade down the left and under the curve
- c.beginPath();c.moveTo(-30,-100);c.lineTo(-30,-57.5);c.lineTo(-14.6,-57.5);c.quadraticCurveTo(0,-53.5,15.5,-59.5);c.lineTo(30,-75);c.lineTo(30,-100);c.closePath();
- c.ellipse(2.6,-76.6,17.4,17.6,0,0,Math.PI*2);c.fillStyle=SHADE;c.fill('evenodd');
- for(const k of[1,.65,.3])oval(c,6.5+2*(1-k),-79.5-2.5*(1-k),14*k,13*k,'#ffffff06');c.restore()}
+ poly(c,both([...edge,[up?12.5:14,-42]]),w.robe);
+ poly(c,both([...OPENING,[.65,floor]]),'#000'); // the dark inside, narrowing to the line down the front
+ for(const d of[-1,1]){const bar=mirror([...OPENING,[.65,floor],[half*.354,floor],...HOOD_BAR.slice().reverse()],d),strip=mirror([...edge.slice(0,3),...HOOD_BAR.slice(0,4).reverse()],d);
+  poly(c,bar,PALE);poly(c,strip,d<0?SHADE:'#ffffff0c');
+  cast(()=>path(c,mirror([...OPENING.slice(0,4),...(d<0?HOOD_BAR.slice(0,4):edge.slice(0,3)).slice().reverse()],d)))}}
+function hoodBrow(c,w){const crown=both([[20,-66.4],[21,-69.4],[21,-72.5],[14.6,-87],[4,-95.4]]),shape=[...crown,[7.2,-74],[-7.2,-74]];
+ poly(c,shape,w.robe);c.save();path(c,shape);c.clip();
+ poly(c,[...BAND_TOP,[21,-60],[-21,-60]],PALE);
+ poly(c,[[-30,-60],[-11,-60],[-11.4,-78],[-9.2,-87],[-3,-97],[-30,-97]],SHADE);
+ for(const k of[1,.65,.3])poly(c,[[5-3.5*k,-97],[5+3.5*k,-97],[14+7*k,-66],[14-7*k,-66]],'#ffffff08');c.restore()}
+// the brow's shadow on whatever has just been drawn
+const underBrow=[...BROW,[20,-62.6],[7.2,-70],[-7.2,-70],[-20,-62.6]];
+function hoodShadow(c,clip){c.save();clip();c.clip();c.scale(1/HEAD_W,1);poly(c,underBrow,SHADE);c.restore()}
+function hoodBack(c,w,up){const lump=both([[up?12.5:14,-42],up?[14.8,-50]:[18.8,-48.8],[17,-52],[14.3,-57.5],[18.8,-66],[19.4,-76.7],[14.3,-86.9],[5.4,-93.2]]);
+ poly(c,lump,w.robe);
+ // a mound sticking out behind: shaded on its left and underneath, lit from the upper right
+ poly(c,[[-6.4,-80.6],[-6.5,-72.6],[-5,-64],[.4,-64.7],[3.9,-66],[1.6,-59.4],[-3.6,-57.6],[-9,-61.6],[-10.2,-67.8],[-8.2,-75.9]],SHADE);
+ // a crescent of light opposite the shade: points along its middle, with its width at each
+ const arc=[[-5.5,-81,0],[.5,-82,1.7],[5.6,-78.8,2.6],[7.6,-73,2.4],[5.8,-67,0]],side=(k,q)=>arc.map(([x,y,b])=>{const L=Math.hypot(x,y+73.5);return[x+x/L*b*k*q,y+(y+73.5)/L*b*k*q]});
+ for(const k of[1.5,1,.5])poly(c,[...side(k,1),...side(k,-1).reverse()],'#ffffff08')}
 // x,y = feet
 function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
  if(pose.sit)c.translate(0,14); // the body sinks; the hem stays on the ground
  const len=w.len??2,hood=w.hat=='hood',flat=draw=>{c.save();c.scale(1/HEAD_W,1);draw();c.restore()}; // flat: at the robe's width, not the head's
  // lays the hat's or crown's shadow on whatever has just been drawn
- const cast=(clip,behind)=>{if(front&&w.hat=='crown')crownShadow(c,w,clip);if(w.hat=='pointy'&&(front||behind))hatShadow(c,clip);if(front&&w.hat=='hood')hoodShadow(c,clip,len<2)};
+ const cast=(clip,behind)=>{if(front&&w.hat=='crown')crownShadow(c,w,clip);if(w.hat=='pointy'&&(front||behind))hatShadow(c,clip);if(front&&w.hat=='hood')hoodShadow(c,clip)};
  const backHair=[],hp=p=>{if(!front)backHair.push(p);c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}poly(c,p,w.hair);c.restore();cast(()=>path(c,p))},side=m=>m.concat(m.slice().reverse().map(([x,y])=>[-x,y]));
  c.save();c.scale(HEAD_W,1);
  if(front&&!hood&&len==2)hp(side([[0,-89],[12,-86],[19,-76],[21,-63],[26,-52],[19,-47],[13,-53],[5,-50]]));
@@ -287,14 +290,15 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  robe(c,w,front,up,pose.sit);
  c.save();c.scale(HEAD_W,1); // head, hair, face and hat
  if(w.hat=='crown'&&!front){c.save();fit(c,w);fancyCrown(c,GOLD_FAR,FAR_SHADE,'#ffffff70',false);c.restore()} // far side of the crown, hidden by the head
+ if(hood&&front)flat(()=>hoodSides(c,w,up,pose.sit,clip=>{c.save();clip();c.clip();poly(c,underBrow,SHADE);c.restore()}));
  c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}head(c,w,front,cast);c.restore();
  if(!front){c.save();c.scale(1/HEAD_W,1);collarBack(c,w,up);c.restore()}
  cast(()=>{headPath(c);c.clip();headPath(c,3.5,-2.5)}); // the shaded side of the face stays as it is
  if(front){if(len==1)hp([[-17,-66],[-19,-77],[-14,-85],[-6,-90],[4,-91],[13,-86],[18,-78],[17,-66],[14,-75],[8,-78],[3,-73],[-2,-80],[-8,-75],[-13,-77]]);
   if(len>1)hp([[-17,-65],[-19,-77],[-12,-86],[0,-90],[12,-86],[19,-77],[17,-65],[13,-76],[4,-82],[1,-76],[-7,-80],[-13,-73]]);
-  if(hood){flat(()=>hoodSides(c,w,up,pose.sit,clip=>{c.save();clip();c.clip();poly(c,[...BROW,[19,-72.6],[7,-71.2],[-7,-71.2],[-19,-72.6]],SHADE);c.restore()}));
-   for(const d of[-1,1]){if(len==2)hp(mirror([[11.5,-82],[17.5,-82],[19,-68],[20.5,-58],[23.5,-49],[18.5,-44],[14.5,-49],[11,-43.5],[12.2,-56],[12.6,-68]],d)); // long hair hangs over the sides
-    if(len==3)hp(mirror([[11.5,-82],[17.5,-82],[19.2,-66],[21.5,-50],[20,-37],[23,-22],[17.5,-27],[14,-16],[11,-28],[9.8,-42],[12,-56],[12.6,-68]],d))}}}
+  if(hood){
+   for(const d of[-1,1]){if(len==2)hp(mirror([[11.5,-82],[19,-82],[20.3,-68],[20.8,-58],[23.5,-49],[18.5,-44],[14.5,-49],[11,-43.5],[12.2,-56],[12.6,-68]],d)); // long hair hangs over the sides
+    if(len==3)hp(mirror([[11.5,-82],[19,-82],[20.3,-66],[21.5,-50],[20,-37],[23,-22],[17.5,-27],[14,-16],[11,-28],[9.8,-42],[12,-56],[12.6,-68]],d))}}}
  else if(len&&w.hat!='hood'){
   if(len==1)hp([[-17,-66],[-19,-78],[-12,-86],[0,-90],[12,-86],[19,-78],[17,-66],[13,-56],[8,-61],[3,-54],[-3,-60],[-9,-55],[-13,-61]]);
   if(len==2)hp([[-19,-77],[-12,-86],[0,-90],[12,-86],[19,-77],[22,-63],[26,-50],[18,-45],[11,-51],[4,-43],[-4,-50],[-12,-43],[-18,-50],[-26,-49],[-22,-63]]);

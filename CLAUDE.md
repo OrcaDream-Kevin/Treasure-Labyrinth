@@ -143,7 +143,9 @@ bright, black and white 1 in 25 each, pastels 1 in 20. Tsuul is flat black with 
 front of the robe has a lighter bar with a black line in it and a pointed collar in the same colour. `robe`
 draws it all; its shading rules (left side, undersides of sleeves, right-hand glow) follow the owner's spec.
 A hooded robe has no collar: the bar runs up around the face instead. From the front the hood is layered:
-head and short hair, `hoodSides`, long hair, face and beard, `hoodBrow`. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
+`hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
+`hoodBrow`. Its shapes are measured from a sketch the owner drew over a render, which works well: offer one
+large, with room to draw. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 
 **Esc during play** asks "Are you sure you want to quit?" while the game carries on underneath. The
 cutscene's skip prompt, by contrast, pauses.
