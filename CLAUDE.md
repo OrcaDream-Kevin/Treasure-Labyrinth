@@ -205,7 +205,8 @@ Check these before rewording any caption.
 | Debug: 33 treasure scene | Jumps into the cutscene |
 
 All three record real runs and scores, on the owner's wishes for the bots and the floor-33 button.
-"Reset all records" clears them. Remove or hide these before a public release.
+"Reset all records" clears them. Remove or hide these before a public release. The same goes for the "Reload" button on the
+single-player choosing screen, which re-rolls the three wizards but not the labyrinth (`rollPicks`): it is temporary.
 
 ## Traps
 

@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 </style></head><body>
 <div id="wrap">
 <canvas id="game" width="720" height="720"></canvas>
-<div class="scr" id="start"><h1>The Wizard’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><button id="home">Back</button></div>
+<div class="scr" id="start"><h1>The Wizard’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
 <div class="scr" id="title"><h1>Treasure Labyrinth</h1><button id="choose">Single Player</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgcut">Debug: 33 treasure scene</button></div>
 <div class="scr" id="dead" hidden></div>
 <div class="scr" id="lobby" hidden><h2>Each player, choose your control buttons.</h2><div id="schemes"></div><p>Press Enter When Ready.</p><button id="lback">Back</button><small>Tip: For a large number of players, a single computer can accommodate multiple keyboards.</small></div>
@@ -630,7 +630,9 @@ function finish(res,skipped){$('confirmq').hidden=true;W.state='end';const s=sco
  // after any initials, a winner who made the table gets to see it, once the news has sunk in
  const run=W;askInitials([mine],()=>{if(skipped)showScores();else if(res!='dead'&&rec.list.includes(mine))setTimeout(()=>{if(W===run&&!d.hidden)showScores()},6000)})}
 let pending;
-function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=false;pending=newRooms();$('picks').innerHTML='';const taken=rec.list.map(e=>e.name);
+function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=false;pending=newRooms();rollPicks()}
+// three wizards to choose from. The temporary Reload button calls this again; the labyrinth itself stays the same
+function rollPicks(){$('picks').innerHTML='';const taken=rec.list.map(e=>e.name);
  for(let i=0;i<3;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button'),c=document.createElement('canvas');b.className='pick';portrait(c,x=>wizard(x,w,60,160,1.3,true));b.append(c,w.name);b.onclick=()=>start(w);$('picks').append(b)}}
 // a small picture, drawn in a space of 120 by 170 but at the full sharpness of the screen, and again if its size changes
 function portrait(c,draw){let made=0;c.style.aspectRatio='120/170';new ResizeObserver(()=>{const k=Math.min(6,c.clientWidth*(window.devicePixelRatio||1)/120),wide=Math.round(120*k);
@@ -643,6 +645,7 @@ function showScores(){const s=$('scores'),L=rec.list;s.hidden=false;
  s.querySelectorAll('canvas').forEach(c=>statue(c,L[c.dataset.i].w));
  $('back').onclick=()=>s.hidden=true;
  $('reset').onclick=e=>{const b=e.target;if(b.dataset.sure){rec={plays:0,multi:0,list:[MERLIN]};save();showScores()}else{b.dataset.sure=1;b.textContent='Are you sure? Reset'}}}
+$('reload').onclick=rollPicks;
 $('hsb').onclick=()=>{audio();showScores()};
 // debug: a random wizard on the last floor with 15 treasures (counts as a real run)
 $('dbg33').onclick=()=>{$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)));W.n=32;W.k=15;W.hoard=[...Array(15)].map(()=>R(4))};

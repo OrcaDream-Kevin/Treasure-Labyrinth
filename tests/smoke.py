@@ -91,6 +91,18 @@ def high_scores(b):
     check('Back closes the high scores', g.evaluate("$('scores').hidden"))
 
 
+def reload_wizards(b):
+    g = fresh(b)
+    g.click('#choose')
+    names = "[...document.querySelectorAll('.pick')].map(b=>b.textContent).join()"
+    before, rooms = g.evaluate(names), g.evaluate("JSON.stringify(pending)")
+    g.click('#reload')
+    check('Reload brings three new wizards and keeps the labyrinth', g.evaluate(names) != before and
+          g.evaluate("document.querySelectorAll('.pick').length") == 3 and g.evaluate("JSON.stringify(pending)") == rooms)
+    g.click('.pick')
+    check('a reloaded wizard can be chosen', g.evaluate("W.state=='room'"))
+
+
 def cutscene(b):
     g = fresh(b)
     g.click('#dbgcut')
@@ -111,7 +123,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, multiplayer_round, key_setup, meadow_and_initials, high_scores, cutscene, bots]:
+    for test in [single_player, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, bots]:
         test(browser)
     browser.close()
 
