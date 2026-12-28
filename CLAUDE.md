@@ -46,7 +46,7 @@ source. A Steam version and online multiplayer are possible someday, but not cur
 | File | What it is |
 |---|---|
 | `wizard-labyrinth.html` | The whole game: HTML, CSS and JavaScript in one file, no build step, no dependencies |
-| `wizard-workshop.html` | Art workshop with newer head, hat and crown drawings that are **not yet in the game** |
+| `wizard-workshop.html` | Art workshop where wizard parts were designed. **Now behind the game** (see Traps) |
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
 | `tests/smoke.py` | Headless browser check (see Testing) |
 | `CLAUDE.md` | These notes |
@@ -70,7 +70,7 @@ loaded.
 |---|---|
 | Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
 | Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the 720x720 canvas context `g` |
-| Characters | `wizard` (x,y = feet; `pose.sit`, `pose.shut`), `minotaur`, `axe`, `spider`, `foot` |
+| Characters | `wizard` (x,y = feet; `pose.sit`, `pose.shut`; its parts `head`, `crown`, `pointyHat`, `cast` and so on are private to it), `minotaur`, `axe`, `spider`, `foot` |
 | Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
 | Single player | `menu`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
@@ -174,9 +174,10 @@ All three record real runs and scores, on the owner's wishes for the bots and th
   Change both, or merge them in the clean-up pass.
 - **The skyline was drawn from another photographer's watermarked photo** (by Andrew Prokos). It is
   original code, but compare the two for closeness before any commercial release.
-- **The workshop is behind the game** on names, titles and skin odds. Port its art into the game; do
-  not copy its `newWiz` back. The owner deferred visual changes, and hood design is next when that
-  resumes. Its chosen hat settings are the slider defaults.
+- **The workshop is on hold.** Its head, pointed hat and crown are in the game, and new wizard art now
+  goes straight into the game, shown to the owner as enlarged PNGs. When the wizards are nearly done, the
+  owner wants the workshop updated from the game to play with. It also lacks the game's names, titles,
+  skin odds and poses.
 - **Fonts are embedded** as base64 at the very end of the game file, with the licence text they must
   travel with: EB Garamond for the cutscene (`CUT_FONT`), Cinzel for everything else. Georgia is only
   the fallback, also used for the arrow symbols. Long lines there are the font data; don't print them.
@@ -201,8 +202,8 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 
 Raised by the owner, not yet built:
 
-- Port the workshop wizard art (head, pointed hat, crown) into the game; design the hood.
-- Bring the rest of the wizard up to the detail of the workshop's pointed hat and crown (lit from the
+- Design the hood.
+- Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. Remove the secondary colour (`trim`); the crown no longer uses it.
 - More kinds of trap, such as a falling floor.
