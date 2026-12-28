@@ -147,7 +147,7 @@ A hooded robe has no collar: the bar runs up around the face instead. From the f
 `hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
 `hoodBrow`. Its shapes are measured from sketches the owner drew over a render in Inkscape, which works well:
 offer a large render with room to draw, and measure the lines that come back. **Hats, eyes and noses each have four equal options and one rare one (1 in 20).** Hats: pointy, hood, crown,
-none; rare: `horns`, out from the temples, up, and flicking outwards. Retired: the cap, sad eyes (2), upturned
+none; rare: `horns`, straight out of the sides of the head and always drawn behind it, flared at the base, bending up and flicking outwards. Retired: the cap, sad eyes (2), upturned
 nose (3). Their numbers are left as gaps and never reused; a saved wizard with one (`drawable`) gets the word
 "error" in place of its statue. Eyes (`w.eyes`): 0 neutral, 1 surprised, 3 angry, 4 sleepy, each with matching `brows` (on trial; the
 owner may drop them). White with black pupils, except that 1 wizard in 20 has large glowing red
