@@ -251,6 +251,7 @@ Raised by the owner, not yet built:
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
   sketch) serves every pose; the sitting arms are spread wide on purpose. The one thing still to come is an object in the hand.
+- More work on the silver beard: the owner is not yet happy with the metallic effect. (The pencil mustache is approved.)
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
