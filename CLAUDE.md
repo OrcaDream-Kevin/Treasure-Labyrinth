@@ -203,7 +203,8 @@ Raised by the owner, not yet built:
 
 - Port the workshop wizard art (head, pointed hat, crown) into the game; design the hood.
 - Bring the rest of the wizard up to the detail of the workshop's pointed hat and crown (lit from the
-  upper right, with cast shadows). Remove the secondary colour (`trim`); the crown no longer uses it.
+  upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
+  area already drawn as shaded, and none spills off what it lands on. Remove the secondary colour (`trim`); the crown no longer uses it.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.

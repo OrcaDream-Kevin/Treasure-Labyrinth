@@ -94,29 +94,35 @@ function fancyCrown(c,colour,shade=GOLD_SHADE,streak='#ffffffb0',front=true){
  glints(c,balled.map(i=>tips[i]));ornamentGlints(c)}
 // lit from the upper right, like everything else
 function gem(c,x,y,rx,ry,colour){
- oval(c,x-1,y+1,rx,ry,SHADE); // cast onto the crown
  oval(c,x,y,rx,ry,'#00000055');c.save();c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=colour;c.fill();c.clip();
  c.fillStyle='#00000055';c.fill();oval(c,x+rx*.3,y-ry*.25,rx,ry,colour); // its own shadow, lower left
  oval(c,x+rx*.3,y-ry*.35,rx*.5,ry*.45,'#ffffff45');c.restore();
  oval(c,x+rx*.38,y-ry*.42,rx*.22,ry*.2,'#fff')}
 const RED='#d3202e',WHITE='#e9eef6';
 // an upright rhombus, cut into four facets; rx and ry are half its width and height
-function diamond(c,x,y,rx,ry,colour){
- const at=(dx,dy)=>[x+dx*rx,y+dy*ry],facet=(p,q,f)=>poly(c,[at(0,0),at(...p),at(...q)],f),T=[0,-1],R=[1,0],B=[0,1],L=[-1,0];
- poly(c,[T,R,B,L].map(([a,b])=>[x-.8+a*rx,y+.8+b*ry]),SHADE); // cast onto the crown
- poly(c,[T,R,B,L].map(([a,b])=>at(a*1.22,b*1.16)),'#5a4a2c'); // setting, so white shows against the shine
- poly(c,[T,R,B,L].map(q=>at(...q)),colour);
- facet(T,R,'#ffffffd0');facet(R,B,'#5b77a530');facet(L,T,'#5b77a548');facet(B,L,'#3f5a8a85')}
-function gems(c,w){c.save();c.translate(0,-LIFT);c.scale(1.1,1);const y=CY-5;
- gem(c,0,y+1.65-4.29,3.25,4.29,w.robe);
- for(const d of[-1,1]){gem(c,d*9.5,y,1.65/1.1,1.65,RED);diamond(c,d*14.7,y+.5,1.35,2.3,WHITE)}
- gem(c,0,-98.1,1.5/1.1,1.5,WHITE);c.restore()} // in the ornament
+const rhombus=(x,y,rx,ry)=>[[x,y-ry],[x+rx,y],[x,y+ry],[x-rx,y]],DIA=[1.35,2.3],SETTING=[1.65,2.67];
+function diamond(c,x,y){const p=rhombus(x,y,...DIA),facet=(i,f)=>poly(c,[[x,y],p[i],p[(i+1)%4]],f);
+ poly(c,rhombus(x,y,...SETTING),'#5a4a2c'); // setting, so white shows against the shine
+ poly(c,p,WHITE);facet(0,'#ffffffd0');facet(1,'#5b77a530');facet(2,'#3f5a8a85');facet(3,'#5b77a548')}
+// the parts of the crown that are already in shade take no cast shadow: the left third, the bottom rim
+// and the lower left of the ornament
+function onLitGold(c,draw){c.save();c.beginPath();c.moveTo(-7.8/1.1,-120);c.lineTo(30,-120);c.lineTo(18,CE-1.8);c.lineTo(6,CY-1.8);c.lineTo(-6,CY-1.8);c.lineTo(-7.8/1.1,CY-1.7);c.closePath();c.clip();draw();c.restore()}
+function onLitOrnament(c,draw){c.save();for(const[dx,dy]of[[0,0],[1,-1]]){c.beginPath();for(const[x,y,r]of ORNAMENT){c.moveTo(x+dx+r,y+dy);c.arc(x+dx,y+dy,r,0,Math.PI*2)}c.clip()}draw();c.restore()}
+function gems(c,w){c.save();c.translate(0,-LIFT);c.scale(1.1,1);const y=CY-5,top=-97.45;
+ const ovals=[[0,y+1.65-4.29,3.25,4.29,w.robe],...[-1,1].map(d=>[d*9.5,y,1.65/1.1,1.65,RED])],side=[-14.7,14.7];
+ onLitGold(c,()=>{for(const[x,yy,rx,ry]of ovals)oval(c,x-.5,yy+.5,rx,ry,SHADE);for(const x of side)poly(c,rhombus(x-.3,y+.8,...SETTING),SHADE)});
+ onLitOrnament(c,()=>poly(c,rhombus(-.3,top+.3,...SETTING),SHADE));
+ for(const o of ovals)gem(c,...o);for(const x of side)diamond(c,x,y+.5);diamond(c,0,top);c.restore()}
+// the crown's shadow on the forehead, laid on each layer (hair, head, hair in front) as it is drawn, so it
+// reaches right across, never leaves the head and never doubles up
+function crownShadow(c,clip){const e=CB.map(([x,y])=>[x*1.1,y-LIFT]);c.save();clip();c.clip();
+ poly(c,[...e,...e.slice().reverse().map(([x,y])=>[x,y+2.6])],SHADE);c.restore()}
 function crown(c,w,front,backHair){
  // seen from behind, the near side of the ring dips 5px at the centre and rises to the sides
  const drop=front?0:4,dip=x=>5*Math.max(0,1-(x/18)**2);
  const edge=front?CB:[...Array(13)].map((_,i)=>{const x=-18+i*3;return[x,2*CY-CE+dip(x)]}),wide=edge.map(([x,y])=>[x*1.1,y]);
- c.save();clipSkin(c,front,backHair);c.translate(0,drop-LIFT);
- poly(c,[...wide,...wide.slice().reverse().map(([x,y])=>[x,y+2.6])],SHADE);c.restore();
+ if(!front){c.save();clipSkin(c,front,backHair);c.translate(0,drop-LIFT);
+ poly(c,[...wide,...wide.slice().reverse().map(([x,y])=>[x,y+2.6])],SHADE);c.restore()}
  if(front){fancyCrown(c,GOLD);gems(c,w);return}
  const tips=[-19,-9.5,0,9.5,19].map(x=>[x,-84+dip(x)]),troughs=[-13.8,-4.6,4.6,13.8].map(x=>[x,-80+dip(x)]);
  const outline=[edge[0],...tips.flatMap((t,i)=>i<4?[t,troughs[i]]:[t]),...edge.slice(1).reverse()];
@@ -157,7 +163,8 @@ function head(c,w,front){
 function wizard(c,w,x,y,s,front,up,bob=0){
  c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
  const arm=d=>{const e=up?[d*34,-92]:[d*27,-28];line(c,[[d*13,-48],e],w.robe,11);oval(c,e[0],e[1],5,5,w.skin)};
- const len=w.len??2,backHair=[],hp=p=>{if(!front)backHair.push(p);c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}poly(c,p,w.hair);c.restore()},side=m=>m.concat(m.slice().reverse().map(([x,y])=>[-x,y]));
+ const cast=clip=>{if(front&&w.hat=='crown')crownShadow(c,clip)};
+ const len=w.len??2,backHair=[],hp=p=>{if(!front)backHair.push(p);c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}poly(c,p,w.hair);c.restore();cast(()=>path(c,p))},side=m=>m.concat(m.slice().reverse().map(([x,y])=>[-x,y]));
  c.save();c.scale(HEAD_W,1);
  if(front&&len==2)hp(side([[0,-89],[12,-86],[19,-76],[21,-63],[26,-52],[19,-47],[13,-53],[5,-50]]));
  if(front&&len==3)hp(side([[0,-89],[12,-86],[19,-76],[21,-60],[26,-44],[22,-31],[27,-17],[18,-23],[14,-14],[9,-36]]));
@@ -168,6 +175,7 @@ function wizard(c,w,x,y,s,front,up,bob=0){
  if(w.hat=='hood'){oval(c,0,-68,21,22,w.robe)}
  if(w.hat=='crown'&&!front)fancyCrown(c,GOLD_FAR,FAR_SHADE,'#ffffff70',false); // far side of the crown, hidden by the head
  c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}head(c,w,front);c.restore();
+ cast(()=>{headPath(c);c.clip();headPath(c,3.5,-2.5)}); // the shaded side of the face stays as it is
  if(front){if(len==1)hp([[-17,-66],[-19,-77],[-14,-85],[-6,-90],[4,-91],[13,-86],[18,-78],[17,-66],[14,-75],[8,-78],[3,-73],[-2,-80],[-8,-75],[-13,-77]]);
   if(len>1)hp([[-17,-65],[-19,-77],[-12,-86],[0,-90],[12,-86],[19,-77],[17,-65],[13,-76],[4,-82],[1,-76],[-7,-80],[-13,-73]])}
  else if(len&&w.hat!='hood'){
