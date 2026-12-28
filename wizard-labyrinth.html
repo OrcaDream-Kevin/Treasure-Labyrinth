@@ -55,7 +55,10 @@ const $=id=>document.getElementById(id),cv=$('game'),g=cv.getContext('2d');
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const X=["Al", "Alex", "Alva", "Angel", "Arden", "Ari", "Ash", "Asher", "Ashton", "Aston", "Avery", "Bailey", "Bentley", "Benny", "Bernie", "Berry", "Beryl", "Blake", "Blaine", "Blair", "Blue", "Bryce", "Cam", "Camille", "Carey", "Kasey", "Cassidy", "Cass", "Charlie", "Cheyenne", "Chris", "Courtney", "Cecil", "Dakota", "Dallas", "Dale", "Darby", "Darcy", "Dawson", "Dell", "Devin", "Dru", "Dylan", "Ellis", "Elliot", "Ember", "Emery", "Finley", "Frankie", "Freddy", "Gene", "Gill", "Gussie", "Greer", "Haven", "Hadley", "Halsey", "Harrison", "Harper", "Hale", "Hollis", "Hunter", "Ivory", "Iggy", "Izzy", "Indigo", "Jay", "Jayden", "Jade", "Jazz", "Jean", "Jensen", "Jess", "Jo", "Joey", "Jordan", "Jude", "Justice", "Kai", "Kay", "Keegan", "Kelly", "Kendall", "Kennedy", "Kerry", "Kirby", "Kit", "Lee", "Leighton", "Lennox", "Leslie", "Les", "Lex", "Lin", "Lindy", "Linden", "Logan", "Loren", "Lou", "Maddox", "Mallory", "Marley", "Marty", "Max", "Matty", "Maverick", "McKinley", "Meade", "Mel", "Merrill", "Merry", "Mickey", "Montana", "Morgan", "Murphy", "Nevada", "Nat", "Nic", "Nova", "Opal", "Parker", "Patrice", "Pat", "Paxton", "Pepper", "Presley", "Piper", "Phoenix", "Quinn", "Raven", "Reagan", "Reed", "Riley", "Ridley", "Ripley", "River", "Rory", "Ronnie", "Rowan", "Royce", "Rudy", "Russi", "Rutherford", "Rylan", "Sage", "Sam", "Sawyer", "Skyler", "Scout", "Selby", "Shiloh", "Sid", "Storm", "Summer", "Sunny", "Taylor", "Tracy", "Vale", "Winter", "Whitney", "Wren", "Xan", "Yancy"];
 const Y=["Powerful", "Friendly", "Wise", "Damp", "Unbothered", "Magnificent", "Sleepy", "Radiant", "Lesser", "Twice-Cursed", "Uninvited", "Great", "Mildly Haunted", "Punctual", "Dreamer", "Bold", "Moderately Feared", "Afraid", "Petulant", "Comely", "Unexpected", "Onerous", "Odious", "Fragrant", "Gorgeous", "Precise", "Loud", "Quiet", "Obnoxious", "Pleasant", "Florid", "Intense", "Demure", "Sweaty", "Prescient", "Heavy", "Protector", "Healer", "Constable", "Herbalist", "Fortune Teller", "Friend", "Adversary", "Unpredictable", "Hairy", "Confused", "Focused", "Talented", "Peaceful", "Warlike", "Dangerous", "Cosmic", "Wild", "Tame", "Lovely", "Insufferable", "Likeable", "Affable", "Odd", "Normal", "Tough", "Swift", "Suspicious", "Disgraced", "Pungent", "Chatty", "Large", "Delicate", "Gentle", "Competent", "Distracted", "Young", "Old", "Average", "Exceptional", "Creepy", "Comfy", "Conqueror", "Soup Enthusiast", "Seer", "Apprentice", "Master", "Animal Lover", "Impostor", "Original", "Virtuoso", "Universe", "Maestro", "Conductor", "Tax Collector", "Beekeeper", "Accountant", "Turnip Farmer", "Cartographer", "Intern", "Judge", "Poet", "Carpenter", "Warlock", "Wizard", "Magician", "Illusionist", "Mentalist", "Beggar", "Artist", "Painter", "Dolphin", "Grasshopper", "Kangaroo", "Newt", "Peacock", "Whale", "Skunk", "Badger", "Hornet", "Bear", "Dragon", "Griffon", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Genius", "Pretender", "Deceased", "Graceful", "Butcher", "Dog", "Pilot", "Lynx", "Hybrid", "Flustered", "Charismatic", "Tea Drinker", "Brewer", "Craftsman", "Person", "Jerk", "Angel", "Pork Pie", "Advisor", "King", "Queen"];
-const HATS=['pointy','hood','crown','none','cap'];
+// what a wizard can have: four of each, equally likely, and a fifth that 1 in 20 has instead. The numbers with gaps
+// belonged to retired styles; they are not reused, because saved wizards may still have them
+const HATS=['pointy','hood','crown','none'],EYE_KINDS=[0,1,3,4],NOSES=[0,1,2,4],RARE_HAT='horns',RARE_NOSE=5; // rare eyes are the red ones, w.red
+const drawable=w=>!!w&&[...HATS,RARE_HAT].includes(w.hat)&&EYE_KINDS.includes(w.eyes)&&[...NOSES,RARE_NOSE].includes(w.nose);
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=a=>`rgb(${a.map(Math.round)})`;
 const fresh=(list,used)=>pick(list.filter(v=>!used.includes(v)));
 // a rare visitor, 1 in 1000
@@ -73,7 +76,7 @@ function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))ret
  // skin: 1 in 3 white, otherwise a random shade (t runs light to dark); darker shades have black hair
  const white=Math.random()<1/3,t=Math.random(),skin=Math.random()<.05?pick(ODD_SKINS):white?'#f6d3b8':rgb(mix([224,188,148],[74,44,26],t));let hair;
  if(!white&&t>.35)hair='#151210';else{const c=R(3);if(c==0)hair='#3b2314';else if(c==1)hair='#999999';else{const u=Math.random();hair=rgb(mix(mix([59,35,20],[226,195,106],u),mix([156,61,30],[238,234,228],u),Math.random()))}}
- return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:pick(HATS),eyes:R(5),red:Math.random()<.05,nose:Math.random()<.05?5:R(5),face:R(5),len:R(4),skin,hair}}
+ return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:pick(EYE_KINDS),red:Math.random()<.05,nose:Math.random()<.05?RARE_NOSE:pick(NOSES),face:R(5),len:R(4),skin,hair}}
 function path(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
 function poly(c,p,f){path(c,p);c.fillStyle=f;c.fill()}
 function oval(c,x,y,a,b,f){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill()}
@@ -212,7 +215,7 @@ function head(c,w,front,cast){
   cast(()=>{c.beginPath();c.ellipse(d*16.5,-67,3,6,0,0,Math.PI*2);c.closePath();c.moveTo(d*17+1.2,-67);c.ellipse(d*17,-67,1.2,3.2,0,0,Math.PI*2,true)},true)} // not inside the ear, already shaded
  headPath(c);c.fillStyle=hooded?w.robe:w.skin;c.fill();
  c.save();headPath(c);c.clip();c.fillStyle='#0000002e';c.fill();headPath(c,3.5,-2.5);c.fillStyle=hooded?w.robe:w.skin;c.fill();c.restore();
- if(w.hat=='none'&&w.len===0)oval(c,8.5,-80.5,1.33,1.07,'#fff')}
+ if((w.hat=='none'||w.hat=='horns')&&w.len===0)oval(c,8.5,-80.5,1.33,1.07,'#fff')}
 // ---- the hand, from the owner's sketch: a palm, a rounder end for the fingers, and a thumb
 // (x,y) is the middle of the palm, dir the way the fingers point, and thumb which side the thumb is on
 function handPath(c,h,dx=0,dy=0){const[a,b]=h.dir,t=h.thumb;c.beginPath();c.save();c.translate(h.x+dx,h.y+dy);c.transform(b*t,-a*t,a,b,0,0);
@@ -293,11 +296,28 @@ function hoodBack(c,w,up){const lump=both([[up?12.5:14,-42],up?[14.8,-50]:[18.8,
  poly(c,[[-22,-74],[-10.1,-66.8],[-8.2,-75.9],[-6.4,-80.6],[-6.5,-72.6],[-5,-64],[.4,-64.7],[3.9,-66],[1.6,-59.4],[-.3,-58.7],[8.1,-57.4],[15,-58],[12,-54.2],[-.7,-52.3],[-6.9,-46.3],[-15.8,-51.7],[-22,-49.6]],SHADE);
  for(const k of[1.12,.86,.6])poly(c,[[4.9,-94],[-.1,-89.9],[-.1,-84.4],[1,-80.4],[-.4,-75.8],[-.5,-74],[.3,-71],[3.3,-72.6],[10.5,-74.4],[25,-82],[40,-110],[4.9,-110]]
   .map(([x,y])=>[14+(x-14)*k,-87+(y+87)*k]),'#ffffff08');c.restore()}
-// ---- the eyes: 0 neutral, 1 surprised, 2 sad, 3 angry, 4 sleepy. Any of them can have large glowing red
+// ---- the horns (rare): out from the temples, a bend upwards, then a long taper that flicks outwards at the tip.
+// HORN_LINE is the middle of the right-hand one, as [x, y, half its thickness], smoothed into a curve
+const HORN_COLOUR='#3a3034',HORN_LINE=[[11,-77.4,3],[15,-79.7,2.85],[18,-83.9,2.35],[18.9,-89.4,1.7],[20.2,-94.7,1],[23.6,-99.6,.12]];
+const HORNS=[-1,1].map(d=>{const P=HORN_LINE.map(([x,y,r])=>[x*d,y,r]),mid=[],n=P.length-1;
+ for(let i=0;i<n;i++)for(let j=0;j<(i==n-1?9:8);j++){const t=j/8,q=[P[Math.max(0,i-1)],P[i],P[i+1],P[Math.min(n,i+2)]];
+  mid.push([0,1,2].map(k=>.5*(2*q[1][k]+(q[2][k]-q[0][k])*t+(2*q[0][k]-5*q[1][k]+4*q[2][k]-q[3][k])*t*t+(3*q[1][k]-q[0][k]-3*q[2][k]+q[3][k])*t**3)))}
+ const across=mid.map((_,i)=>{const a=mid[Math.max(0,i-1)],b=mid[Math.min(mid.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[1]-a[1])/l,(a[0]-b[0])/l]});
+ const at=(i,k)=>[mid[i][0]+across[i][0]*mid[i][2]*k,mid[i][1]+across[i][1]*mid[i][2]*k]; // k: -1 to 1 across it
+ const strip=(from,to,f)=>{const a=[],b=[];for(let i=from;i<=to;i++){const[l,r]=f(i);a.push(at(i,l));b.push(at(i,r))}return a.concat(b.reverse())};
+ return{d,mid,across,at,strip,shape:strip(0,mid.length-1,()=>[-1,1]).concat([1,2,3,4,5,6,7].map(j=>{const a=j*Math.PI/8,[u,v]=across[0],k=3*Math.cos(a),q=1.3*Math.sin(a);return[mid[0][0]+u*k+v*q,mid[0][1]+v*k-u*q]}))}}); // the last points round off the root
+const hornPath=(c,h,dx=0,dy=0)=>path(c,h.shape.map(([x,y])=>[x+dx,y+dy]));
+function horns(c){for(const h of HORNS){const last=h.mid.length-1;
+ c.save();hornPath(c,h);c.fillStyle=HORN_COLOUR;c.fill();c.fillStyle=SHADE;c.fill();c.clip();hornPath(c,h,1,-.8);c.fillStyle=HORN_COLOUR;c.fill();
+ // soft light along whichever side faces the upper right
+ for(const k of[1,.65,.3])poly(c,h.strip(0,last,i=>{const m=(h.across[i][0]-h.across[i][1])*.38;return[m-.5*k,m+.5*k]}),'#ffffff16');
+ c.restore()}}
+function hornShadow(c,clip){c.save();clip();c.clip();c.scale(1/HEAD_W,1);for(const h of HORNS){hornPath(c,h,-1.1,1.4);c.fillStyle=SHADE;c.fill()}c.restore()}
+// ---- the eyes: 0 neutral, 1 surprised, 3 angry, 4 sleepy. Any of them can have large glowing red
 // pupils instead of black ones (w.red)
 // each is a pointed shape given as inner corner, top lid's pull, outer corner, bottom lid's pull; drawn for the
 // right-hand eye and mirrored. k scales it and dx, dy move it, for the shade around it
-const NEUTRAL=[[-4.4,0],[0,-4.6],[4.4,0],[0,4.4]],EYES=[NEUTRAL,[[-4.7,0],[0,-7.6],[4.7,0],[0,7]],[[-4.3,-1.7],[.05,-.2],[4.4,1.3],[-1.4,5.8]],[[-4.4,1.3],[-.05,-.2],[4.3,-1.7],[1.4,5.8]],[[-4.4,.1],[0,-.7],[4.4,.6],[0,4.9]]];
+const NEUTRAL=[[-4.4,0],[0,-4.6],[4.4,0],[0,4.4]],EYES=[NEUTRAL,[[-4.7,0],[0,-7.6],[4.7,0],[0,7]],null,[[-4.4,1.3],[-.05,-.2],[4.3,-1.7],[1.4,5.8]],[[-4.4,.1],[0,-.7],[4.4,.6],[0,4.9]]];
 function eyePath(c,kind,d,k=1,dx=0,dy=0){const[a,b,e,f]=EYES[kind].map(([x,y])=>[d*6+dx+x*d*k,-71+dy+y*k]);
  c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...b,...e);c.quadraticCurveTo(...f,...a);c.closePath()}
 // shade in the socket: under the brow at the upper right, and a thin line below. It is painted in the solid colour of
@@ -311,11 +331,11 @@ function eye(c,w,d,cast){eyePath(c,w.eyes,d);c.fillStyle='#fff';c.fill();let sha
  if(w.red){const q=c.createRadialGradient(x,y,1,x,y,7);q.addColorStop(0,'#ff20285a');q.addColorStop(.5,'#ff202824');q.addColorStop(1,'#ff202800');oval(c,x,y,7,7,q)}}
 // eyebrows: one line each in the hair colour, given as inner end, pull and outer end, a little thinner at the outside.
 // Hair and headwear are drawn over them, so they mostly show on bald and bare heads
-const BROWS=[[[-3.3,-4.7],[.5,-7.1],[3.9,-4.5]],[[-3.3,-6.6],[.4,-9.5],[4,-6.4]],[[-3.6,-5.4],[.3,-4.7],[3.8,-2.5]],[[-3.6,-2],[-.2,-4],[3.9,-5.3]],[[-3.4,-4.6],[.4,-6.3],[3.9,-3.9]]];
+const BROWS=[[[-3.3,-4.7],[.5,-7.1],[3.9,-4.5]],[[-3.3,-6.6],[.4,-9.5],[4,-6.4]],null,[[-3.6,-2],[-.2,-4],[3.9,-5.3]],[[-3.4,-4.6],[.4,-6.3],[3.9,-3.9]]];
 function browPath(c,kind,d){const[a,b,e]=BROWS[kind].map(([x,y])=>[d*(6+x),y-71]);c.beginPath();
  c.moveTo(a[0],a[1]-.5);c.quadraticCurveTo(b[0],b[1]-.5,e[0],e[1]-.22);c.lineTo(e[0],e[1]+.22);c.quadraticCurveTo(b[0],b[1]+.5,a[0],a[1]+.5);c.closePath()}
 function brows(c,w,kind,cast){for(const d of[-1,1]){browPath(c,kind,d);c.fillStyle=w.hair;c.fill();cast(()=>browPath(c,kind,d))}}
-// ---- the noses: 0 rounded, 1 pointy, 2 wide, 3 upturned, 4 ordinary, 5 slits (rare)
+// ---- the noses: 0 rounded, 1 pointy, 2 wide, 4 ordinary, 5 slits (rare)
 // all shade is solid shaded skin, as in the eye sockets, so it cannot stack with the shadow of a hat
 const NOSTRIL='#1a0d0ab0',SOFT='#ffffff30';
 const add=(c,p,dx=0,dy=0)=>{p.forEach(([x,y],i)=>i?c.lineTo(x+dx,y+dy):c.moveTo(x+dx,y+dy));c.closePath()};
@@ -334,8 +354,6 @@ function drawNose(c,w){const n=w.nose;
  if(n==2){noseSkin(c,w,()=>add(c,[[-1.4,-68],[1.4,-68],[2.6,-65.6],[4.9,-64.6],[5.7,-62.8],[4.6,-61.5],[2.4,-61.6],[0,-60.6],[-2.4,-61.6],[-4.6,-61.5],[-5.7,-62.8],[-4.9,-64.6],[-2.6,-65.6]]));
   noseShade(c,w,[[-1.4,-68.6],[-.7,-68.6],[-1.6,-65],[-3.5,-63.9],[-4,-62.6],[-2.3,-63],[0,-62.1],[2.3,-63],[5.5,-62.5],[4.6,-61.5],[2.4,-61.6],[0,-60.6],[-2.4,-61.6],[-4.6,-61.5],[-5.7,-62.8],[-4.9,-64.6],[-2.6,-65.6]]);
   nostrils(c,2.7,-62.2,1.3,.55,0,NOSTRIL);oval(c,.9,-65,1.5,.85,SOFT)}
- if(n==3){noseBall(c,w,ball(c,0,-63.7,3.6,2.8),1);nostrils(c,1.45,-62.92,.85,.96,.45,NOSTRIL);
-  noseShade(c,w,[[-1.5,-69.2],[-1.25,-68.3],[-1.35,-67.3],[-1.9,-66.4],[-2.9,-65.4],[-1.7,-65.9],[-1,-66.8],[-.85,-67.9]]);oval(c,1,-65.1,1.25,.65,SOFT)}
  if(n==4){noseSkin(c,w,()=>add(c,[[-.9,-69],[.9,-69],[1.5,-66],[2.6,-65],[3.6,-63.6],[3.2,-62.2],[1.5,-61.9],[0,-61],[-1.5,-61.9],[-3.2,-62.2],[-3.6,-63.6],[-2.6,-65],[-1.5,-66]]));
   noseShade(c,w,[[-.9,-69],[-.3,-69],[-.9,-65.6],[-2.1,-64.5],[-2.3,-62.9],[0,-62.2],[2.2,-62.9],[3.3,-62.6],[3.2,-62.2],[1.5,-61.9],[0,-61],[-1.5,-61.9],[-3.2,-62.2],[-3.6,-63.6],[-2.6,-65],[-1.5,-66]]);
   nostrils(c,1.65,-62.3,.75,.38,0,NOSTRIL);oval(c,.75,-64.8,1.15,.75,SOFT)}
@@ -346,7 +364,7 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  if(pose.sit)c.translate(0,14); // the body sinks; the hem stays on the ground
  const len=w.len??2,hood=w.hat=='hood',flat=draw=>{c.save();c.scale(1/HEAD_W,1);draw();c.restore()}; // flat: at the robe's width, not the head's
  // lays the hat's or crown's shadow on whatever has just been drawn
- const cast=(clip,behind)=>{if(front&&w.hat=='crown')crownShadow(c,w,clip);if(w.hat=='pointy'&&(front||behind))hatShadow(c,clip);if(front&&w.hat=='hood')hoodShadow(c,clip)};
+ const cast=(clip,behind)=>{if(front&&w.hat=='crown')crownShadow(c,w,clip);if(w.hat=='pointy'&&(front||behind))hatShadow(c,clip);if(front&&w.hat=='hood')hoodShadow(c,clip);if(front&&w.hat=='horns')hornShadow(c,clip)};
  const backHair=[],hp=p=>{if(!front)backHair.push(p);c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}poly(c,p,w.hair);c.restore();cast(()=>path(c,p))},side=m=>m.concat(m.slice().reverse().map(([x,y])=>[-x,y]));
  c.save();c.scale(HEAD_W,1);
  if(front&&!hood&&len==2)hp(side([[0,-89],[12,-86],[19,-76],[21,-63],[26,-52],[19,-47],[13,-53],[5,-50]]));
@@ -355,6 +373,7 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  robe(c,w,front,up,pose.sit);
  c.save();c.scale(HEAD_W,1); // head, hair, face and hat
  if(w.hat=='crown'&&!front){c.save();fit(c,w);fancyCrown(c,GOLD_FAR,FAR_SHADE,'#ffffff70',false);c.restore()} // far side of the crown, hidden by the head
+ if(w.hat=='horns'&&!front)flat(()=>horns(c)); // they grow from the forehead, so the head hides their roots
  if(hood&&front)flat(()=>hoodSides(c,w,up,pose.sit));
  c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}head(c,w,front,cast);c.restore();
  if(!front){c.save();c.scale(1/HEAD_W,1);collarBack(c,w,up);c.restore()}
@@ -382,7 +401,7 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  if(w.hat=='pointy')pointyHat(c,w,front,backHair);
  if(hood)flat(()=>front?hoodBrow(c,w):hoodBack(c,w,up));
  if(w.hat=='crown')crown(c,w,front,backHair);
- if(w.hat=='cap'){c.beginPath();c.arc(0,-76,16,Math.PI,0);c.fillStyle=w.robe;c.fill();for(const f of[w.robe,PALE])if(front)oval(c,0,-76,19,4,f);else poly(c,[[-6,-76],[6,-76],[0,-72]],f)}
+ if(front&&w.hat=='horns')flat(()=>horns(c));
  c.restore();
  if(pose.sit)for(const d of[-1,1])foot(d*15,-13,d,w.skin);
  c.restore()}
@@ -462,7 +481,9 @@ const MERLIN={name:'Merlin the Top Dog',ini:'MER',score:3**15,w:{robe:'#336',hat
 let rec={plays:0,multi:0,list:[MERLIN]}; // plays: single-player runs; multi: multiplayer runs, one per player per match
 try{const s=JSON.parse(localStorage.getItem('wizlab'));if(s&&s.list){rec={multi:0,...s};for(const{w}of rec.list)if(w&&w.eyes==4&&w.red===undefined){w.eyes=0;w.red=true}} // red eyes were once expression 4
  // rename the Merlin saved by earlier versions
- for(const e of rec.list)if(e.name=='Merlin'&&e.score==MERLIN.score){e.name=MERLIN.name;e.ini=MERLIN.ini}}catch(e){}
+ for(const e of rec.list)if(e.name=='Merlin'&&e.score==MERLIN.score){e.name=MERLIN.name;e.ini=MERLIN.ini}
+ for(const e of rec.list)if(e.name==MERLIN.name)e.w=MERLIN.w; // always his present looks
+}catch(e){}
 const runs=(n,mode)=>`${n.toLocaleString()} ${mode} ${n==1?'Run':'Runs'}`;
 const save=()=>{try{localStorage.setItem('wizlab',JSON.stringify(rec))}catch(e){}};
 function score(n,k){let c=1,sum=0;for(let j=0;j<=n;j++){if(j>=k)sum+=c;c=c*(n-j)/(j+1)}return Math.round(3**n/sum)}
@@ -493,7 +514,8 @@ function finish(res,skipped){$('confirmq').hidden=true;W.state='end';const s=sco
 let pending;
 function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=false;pending=newRooms();$('picks').innerHTML='';const taken=rec.list.map(e=>e.name);
  for(let i=0;i<3;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button'),c=document.createElement('canvas');b.className='pick';c.width=120;c.height=170;wizard(c.getContext('2d'),w,60,160,1.3,true);b.append(c,w.name);b.onclick=()=>start(w);$('picks').append(b)}}
-function statue(c,w){c.style.filter='grayscale(1)';const x=c.getContext('2d');wizard(x,w,60,160,1.3,true);x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,120,170);q.addColorStop(0,'#cbc8c0e8');q.addColorStop(.5,'#8b8882e8');q.addColorStop(1,'#4b4945f0');x.fillStyle=q;x.fillRect(0,0,120,170)}
+// a saved wizard with a feature that no longer exists is replaced by the word "error"
+function statue(c,w){c.style.filter='grayscale(1)';const x=c.getContext('2d');if(drawable(w))wizard(x,w,60,160,1.3,true);else{x.font='30px Cinzel,Georgia,serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('error',60,150)}x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,120,170);q.addColorStop(0,'#cbc8c0e8');q.addColorStop(.5,'#8b8882e8');q.addColorStop(1,'#4b4945f0');x.fillStyle=q;x.fillRect(0,0,120,170)}
 const iniOf=e=>e.ini?esc(e.ini):'—';
 function showScores(){const s=$('scores'),L=rec.list;s.hidden=false;
  s.innerHTML=`<div style="align-self:flex-start;font-size:13px">${runs(rec.plays,'Single Player')} · ${runs(rec.multi,'Multiplayer')}</div><h2>Hall of seers</h2><div class="pod">${[1,0,2].map(i=>`<div>${L[i]?`<canvas width="120" height="170" data-i="${i}"></canvas><div class="plaque"><b>${iniOf(L[i])}</b><br>${L[i].name}<br>${L[i].score.toLocaleString()}</div>`:''}<div class="step" style="height:${[60,36,20][i]}px">${i+1}</div></div>`).join('')}</div><table><tr><th></th><th>Wizard</th><th>Initials</th><th>Score</th></tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${e.name}</td><td>${iniOf(e)}</td><td>${e.score.toLocaleString()}</td></tr>`).join('')}</table><div class="row"><button id="back">Back</button><button id="reset">Reset all records</button></div>`;

@@ -146,11 +146,13 @@ draws it all; its shading rules (left side, undersides of sleeves, right-hand gl
 A hooded robe has no collar: the bar runs up around the face instead. From the front the hood is layered:
 `hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
 `hoodBrow`. Its shapes are measured from sketches the owner drew over a render in Inkscape, which works well:
-offer a large render with room to draw, and measure the lines that come back. Eyes (`w.eyes`): 0 neutral,
-1 surprised, 2 sad, 3 angry, 4 sleepy, each with matching `brows` (on trial; the
+offer a large render with room to draw, and measure the lines that come back. **Hats, eyes and noses each have four equal options and one rare one (1 in 20).** Hats: pointy, hood, crown,
+none; rare: `horns`, out from the temples, up, and flicking outwards. Retired: the cap, sad eyes (2), upturned
+nose (3). Their numbers are left as gaps and never reused; a saved wizard with one (`drawable`) gets the word
+"error" in place of its statue. Eyes (`w.eyes`): 0 neutral, 1 surprised, 3 angry, 4 sleepy, each with matching `brows` (on trial; the
 owner may drop them). White with black pupils, except that 1 wizard in 20 has large glowing red
 ones (`w.red`), whatever their expression. There are no other eye colours in the game. `sockets` shades around them in solid shaded skin, so it cannot stack with a hat's shadow.
-Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 3 upturned, 4 ordinary, and 5 slits, 1 wizard in 20. No
+Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 4 ordinary, and 5 slits, 1 wizard in 20. No
 clown noses. They sit in front of beards.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
@@ -224,7 +226,7 @@ Raised by the owner, not yet built:
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread wide on purpose. Hair, beards, and the cap are still flat. Mouths are placeholders and
+  sketch) serves every pose; the sitting arms are spread wide on purpose. Hair and beards are still flat. Mouths are placeholders and
   will be redrawn.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
