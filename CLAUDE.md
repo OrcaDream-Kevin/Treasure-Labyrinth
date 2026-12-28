@@ -117,6 +117,7 @@ someone celebrates a treasure.
   four words (`WORDS_PER_SECOND`) before the next one or the fade-out; `layout` works this out from
   the text. The last screen, words and chest together, fades in over 3 seconds (`END_FADE`), and its
   glints stay on the coins: the heap in the chest and those on the floor.
+  Where a screen has two separate blocks of words, the first one ends without punctuation.
 - Multiplayer has only a placeholder victory message.
 
 **High scores.** Top 10, with a podium of stone statues for the top three. A newer score goes above an

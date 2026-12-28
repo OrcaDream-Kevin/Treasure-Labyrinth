@@ -371,11 +371,11 @@ const HUES={y:'#ffe14a',p:'#c58bff',r:'#ff5a4a',g:'#6dff7a'};
 const LINES={
  serious:"Let's be {serious|y} for a second and forget about {Medieval|p} {fantasy|p}.",
  powerball:"You chose the treasure door {33|r} times in a row. You were {19|r} {million|r} times more likely to win the {Powerball|g} jackpot than to accomplish what you've done here.",
- people:"If all 8+ billion people on earth played this 700,000 times,",
+ people:"If all 8+ billion people on earth played this 700,000 times",
  chance:"There's a chance that one of those people would get this result one time.",
- drop:"If one playthrough were a single drop of water,",
+ drop:"If one playthrough were a single drop of water",
  tower:"The number of playthroughs necessary to achieve this result could fill a column about a quarter mile wide and a mile high.",
- congrats:"Congratulations!",
+ congrats:"Congratulations",
  psychic:"You're a freaking {psychic|p}"};
 
 const CUT_FONT="'EB Garamond',Georgia,serif",FADE_IN=.2,END_FADE=3,WORDS_PER_SECOND=4;
@@ -498,7 +498,7 @@ function startCut(){go('cut');if(amb)amb.gain.linearRampToValueAtTime(0,AC.curre
  scene('powerball',s=>{const a=layout(LINES.powerball,full,s+.5,72);return{a,fade:a.done,to:a.done+2}});
  scene('earth',s=>{const a=layout(LINES.people,{x:30,y:30,w:660,h:180},s+1,44),b=layout(LINES.chance,{x:30,y:510,w:660,h:165},a.done,44);return{a,b,fade:b.done,to:b.done+2}});
  scene('city',s=>{const a=layout(LINES.drop,{x:90,y:8,w:540,h:70},s+1,27),b=layout(LINES.tower,{x:90,y:84,w:540,h:114},a.done,27),col=a.done+2,fade=Math.max(b.done,col+7.5);return{a,b,col,fade,to:fade+2}});
- scene('end',s=>{const at=s+.5,a=layout(LINES.congrats,{x:50,y:45,w:620,h:100},at,70),b=layout(LINES.psychic,{x:40,y:150,w:640,h:170},at,58);for(const q of[...a.words,...b.words])q.at=at;return{a,b,at,ready:at+END_FADE+1,to:Infinity}});
+ scene('end',s=>{const at=s+1.5,a=layout(LINES.congrats,{x:50,y:45,w:620,h:100},at,70),b=layout(LINES.psychic,{x:40,y:150,w:640,h:170},at,58);for(const q of[...a.words,...b.words])q.at=at;return{a,b,at,ready:at+END_FADE+1,to:Infinity}});
  C.stars=[...Array(150)].map(()=>[Math.random()*720,Math.random()*720,Math.random()*1.6+.4,Math.random()*7]);
  C.glints=[...Array(46)].map(()=>({x:Math.random(),y:Math.random(),p:Math.random()*7,s:.8+Math.random()*1.8}));
  C.skyline=paintCity();C.pattern=g.createPattern(paintCaustic(),'repeat');C.tune=0;W.cut=C}
