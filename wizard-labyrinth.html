@@ -309,8 +309,8 @@ function drawSetup(){const a=edit.active,done=nextBlank()<0;let shared=-1;
  $('stitle').textContent=`Player ${edit.i+1} Setup`;
  $('sprompt').textContent=a<0?'All set.':`Press Key ${a+1}`;
  $('ssub').textContent=a<0?'Press Enter or click OK to lock in.':`This will choose the ${DOORNAME[a]} door.`+(done?' Press Enter to keep these keys.':'');
- $('squares').innerHTML=edit.keys.map((k,j)=>{if(!k)return`<div class="sq${j==a?' active':''}">?</div>`;const o=usedBy(k.codes,edit.i);if(o>=0)shared=o;return`<button class="sq${j==a?' active':''}${o>=0?' bad':''}" data-k="${j}">${esc(k.label)}</button>`}).join('');
- $('squares').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{b.blur();clearKey(+b.dataset.k)});
+ $('squares').innerHTML=edit.keys.map((k,j)=>{if(!k)return`<button class="sq${j==a?' active':''}" data-k="${j}">?</button>`;const o=usedBy(k.codes,edit.i);if(o>=0)shared=o;return`<button class="sq${j==a?' active':''}${o>=0?' bad':''}" data-k="${j}">${esc(k.label)}</button>`}).join('');
+ $('squares').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{edit.active=+b.dataset.k;edit.err='';drawSetup()});
  $('serr').textContent=edit.err||(shared>=0?`Red keys are already used by Player ${shared+1}.`:'');
  $('sok').disabled=!done||repeated()}
 function lockIn(){if(!edit||nextBlank()>=0)return;if(repeated()){edit.err='Each square needs a different key.';return drawSetup()}const{i,keys}=edit,old=SCHEMES[i];
@@ -318,7 +318,7 @@ function lockIn(){if(!edit||nextBlank()>=0)return;if(repeated()){edit.err='Each 
 function setupKey(e){e.preventDefault();if(e.repeat)return;
  if(e.code=='Escape')return closeSetup();
  if((e.code=='Enter'||e.code=='NumpadEnter')&&nextBlank()<0)return lockIn();
- if(e.code=='Backspace'){const a=edit.active;if(a==0)return clearKey(0);if(a>0)edit.keys[a]=null;edit.active=a<0?2:a-1;edit.err='';return drawSetup()}
+ if(e.code=='Backspace'){let j=edit.active<0?2:edit.active;while(j>=0&&!edit.keys[j])j--;if(j>=0)clearKey(j);return}
  const ban=BANNED.find(([r])=>r.test(e.code));
  if(!e.code||ban){edit.err=`${ban?ban[1]:'That key is'} not allowed.`;return drawSetup()}
  if(edit.active<0)return;
