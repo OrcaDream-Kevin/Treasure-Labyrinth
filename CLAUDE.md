@@ -1,0 +1,200 @@
+# Treasure Labyrinth: project notes
+
+Read this first. It records what the code cannot tell you: what the game is for, what the owner
+wants, and where the traps are. **Check it against every change before pushing, and update it when
+it has gone out of date.**
+
+## What this is
+
+A small 2D browser game for training and testing ESP, built as a "right brain" experience: stories
+and consequences instead of timers and dashboards. A wizard crosses a subterranean labyrinth of
+octagonal rooms. Each room has three doors marked with random coloured symbols:
+
+| Door | Result |
+|---|---|
+| go | continue |
+| gold | take a treasure, then continue |
+| doom | a giant spider |
+
+The game takes its premise at face value. The owner asked at the start not to have scepticism about
+ESP's plausibility interjected.
+
+**Invariant: every outcome is fixed before the player chooses.** `newRooms()` builds the whole run
+when the wizard-selection screen loads (single player) or when the match starts (multiplayer). Never
+decide or re-roll an outcome at or after the moment of choice.
+
+The owner writes the specifications; Claude writes all the code. The intent is to release it as open
+source. A Steam version and online multiplayer are possible someday, but not current work.
+
+## Working with the owner
+
+- Long, detailed specs arrive in one go. Fill small gaps with sensible choices and say which ones
+  you made, so they can be nitpicked.
+- If a request rests on a wrong number or cannot work as worded, say so and offer the fix.
+- When told "don't implement this yet", don't.
+- No arbitrary restrictions in the software (for example, one player may start a multiplayer match).
+- Level of art detail: the oak tree and the treasure chest were both singled out as exactly right.
+- All art is drawn in code (Canvas vector shapes), with all sound synthesised (Web Audio). No image
+  or audio files.
+- Publish each finished round: commit, push to `main`, and give the owner the updated
+  `wizard-labyrinth.html`. The commit history is how they browse old versions, so write commit
+  messages that say what changed.
+- The repository is public. Keep personal details out of it.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `wizard-labyrinth.html` | The whole game: HTML, CSS and JavaScript in one file, no build step, no dependencies |
+| `wizard-workshop.html` | Art workshop with newer head, hat and crown drawings that are **not yet in the game** |
+| `nyc-skyline.html` | The Lower Manhattan illustration on its own |
+| `tests/smoke.py` | Headless browser check (see Testing) |
+| `CLAUDE.md` | These notes |
+
+## Map of the game code
+
+The file is dense and lightly commented. A commenting and reorganising pass for human readers is
+planned once features settle. Search by function name; line numbers move.
+
+There are two `<script>` blocks sharing one global scope. The first holds shared art, sound, records
+and single player. The second holds local multiplayer, the key setup, the keyboard handler for both
+modes and the debug bots.
+
+**The split is not clean.** All the hallway code (`buildHalls`, `runGroup`, `stepHalls`, `swing`,
+`drawHalls`, `drawHallScene`) is in the second block, and single player depends on it, so a change
+made for multiplayer can break single player. The first block also uses `esc`, `toTitle`, `debug`
+and `mloop` from the second. This works only because none of them is called before both blocks have
+loaded.
+
+| Area | Main names |
+|---|---|
+| Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
+| Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the 720x720 canvas context `g` |
+| Characters | `wizard` (x,y = feet; `pose.sit`, `pose.shut`), `minotaur`, `axe`, `spider`, `foot` |
+| Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
+| Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
+| Single player | `menu`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
+| Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
+| Records | `rec` (localStorage key `wizlab`), `score`, `askInitials`, `showScores`, `statue` |
+| Meadow ending | `startMeadow`, `meadow`, `paintMeadow`, `happyTune` |
+| 33-treasure cutscene | `LINES`, `layout`, `say`, `startCut`, `cutscene`, `paintCity`, `paintEarth`, `waterColumn`, `treasureChest` |
+
+**State.** `W` is the single-player run and `M` the multiplayer match; at most one is non-null. Each
+has `.state` and `.t` (seconds in that state).
+
+- `W.state`: `room` → `fade` → `halls` → `out` → `room`; or `mino` (caught) → `end`. After room 33:
+  `meadow` or `cut`, then `end`.
+- `M.state`: `room` → `leave` → `fade` → `halls` → `out`; `attack` when the Minotaur arrives; `end`.
+
+## Rules of the game
+
+**Rooms.** 33 of them. The number on the rug starts at 0, so the last room reads 32. (`newRooms`
+makes 34 entries; the extra is a spare.)
+
+**Score** is "1 in N": the odds of surviving `n` rooms with at least `k` treasures, `3^n` divided by
+the number of such paths. 33 treasures is 3^33 (5,559,060,566,555,523). If the score is below the
+number of runs played, the sentence ends with "." instead of "!", and it is omitted if also below 10.
+
+**Minotaur.** Kept as a distance ("gap") behind the players. Players move at 300 px/s and he at 240,
+he reaches 95 px, and he is never more than 7 seconds behind. Footsteps grow louder over the last 5
+seconds. In multiplayer he takes only those who have not yet chosen a door. He can only catch people in a room; in hallways he follows, then stands where he stopped
+until the screen changes.
+
+**Hallways.** All three are always shown. An unchosen treasure hall still has its pedestal, and an
+unchosen spider hall gets falling dust and a spider that slides halfway down. Everyone freezes while
+someone celebrates a treasure.
+
+**Endings** (single player):
+- Fewer than 33 treasures: the meadow. The wizard sits under the oak, treasure scatters, sleep, fade.
+- All 33: the cutscene, then "Press any key to advance". Esc asks to skip and goes to high scores.
+  Its bottom line says "go to the main menu" because the owner asked for that wording.
+- Multiplayer has only a placeholder victory message.
+
+**High scores.** Top 10, with a podium of stone statues for the top three. A newer score goes above an
+equal older one. Initials are up to 3 characters; multiplayer asks everyone on one screen, showing
+each player's keys. Merlin the Top Dog (MER, 3^15) is there from the start.
+
+**Multiplayer.** Up to 14 players on one machine, each with three keys. Choosing a wizard takes two
+presses. Desktop only: the owner said to disregard local multiplayer on mobile. Single player must
+work on desktop and mobile.
+
+- Default schemes: A S D, J K L, the arrows, Num 1 2 3. All four also work in single player.
+- Key setup: conflicting keys pulse red and block starting. Clicking a square only highlights it.
+  Backspace erases at once: the highlighted key, or the one before if that square is empty.
+- Banned keys: function keys, modifiers, Enter, Tab, Escape, lock keys, system and media keys.
+  Backspace is the eraser.
+
+**Wizards.** "X the Y", with no first name or title repeated on screen or on the high score list.
+1 in 3 is white, otherwise a random shade, with black hair for darker shades. 1 in 1000 is Tsuul the
+Observer. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
+
+**Esc during play** asks "Are you sure you want to quit?" while the game carries on underneath. The
+cutscene's skip prompt, by contrast, pauses.
+
+**Saved records.** Players already have records in their browsers. If the `wizlab` format or a saved
+name changes, migrate the old data, as was done for Merlin.
+
+## The figures behind the cutscene
+
+Check these before rewording any caption.
+
+- 3^33 is about 19 million times the Powerball jackpot odds (1 in 292,201,338).
+- 8 billion people x 700,000 tries is about 3^33.
+- 3^33 drops of 0.05 mL is about 278 million cubic metres: a square column about 1,360 ft wide and one
+  mile high. The Freedom Tower is 1,776 ft tall on a 200 ft base, so that is about 3 times its height
+  and 6 to 7 times its width.
+
+## Debug buttons (title screen)
+
+| Button | Effect |
+|---|---|
+| Debug: 14 bots | Full multiplayer match played by bots |
+| Debug: floor 33 | Last room with 15 treasures, to reach the meadow (the spider can still win) |
+| Debug: 33 treasure scene | Jumps into the cutscene |
+
+All three record real runs and scores, on the owner's wishes for the bots and the floor-33 button.
+"Reset all records" clears them. Remove or hide these before a public release.
+
+## Traps
+
+- **Global names collide silently.** Everything is global. A missing `const` once overwrote the
+  function `hush` and broke the main menu.
+- **The skyline exists twice.** `paintCity()` is a copy of the building code in `nyc-skyline.html`.
+  Change both, or merge them in the clean-up pass.
+- **The skyline was drawn from another photographer's watermarked photo** (by Andrew Prokos). It is
+  original code, but compare the two for closeness before any commercial release.
+- **The workshop is behind the game** on names, titles and skin odds. Port its art into the game; do
+  not copy its `newWiz` back. The owner deferred visual changes, and hood design is next when that
+  resumes. Its chosen hat settings are the slider defaults.
+- **Headless Linux has no Georgia**; screenshots use the look-alike Gelasio.
+- **Sound has never been checked by ear** by Claude. Ask the owner.
+- A `git push` notice saying the repository moved is only a capitalisation difference and harmless.
+- Leftovers safe to delete in the clean-up: `drawHall` (singular), the global `parts`, `W.took`, and
+  the `from=='hall'` branch of the chase.
+
+## Testing
+
+```
+python3 tests/smoke.py
+```
+
+Needs Python with Playwright and Chromium. It plays through the main paths and fails on any page
+error. It does not judge looks or sound: for visual changes, take screenshots and look at them.
+Set `W.t`, `W.cut`, door outcomes and so on from the test to jump to a moment.
+
+For a syntax check alone, extract the two script blocks and run `node --check`.
+
+## Open items
+
+Raised by the owner, not yet built:
+
+- Port the workshop wizard art (head, pointed hat, crown) into the game; design the hood.
+- More kinds of trap, such as a falling floor.
+- Multiplayer victory screen (currently a placeholder).
+- Changes to the oak tree.
+- Rewording the cutscene's Freedom Tower sentence (the owner plans to supply it).
+- Devlogs or video of progress.
+- Commenting and organising the code for open-source readers; adding a licence.
+
+Suggested, not decided: embedding an open-licensed font (Cinzel, Uncial Antiqua, IM Fell English,
+MedievalSharp) instead of relying on the player's Georgia.

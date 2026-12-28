@@ -1,0 +1,101 @@
+"""Plays the main paths of the game in a headless browser. Run: python3 tests/smoke.py"""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+GAME = (Path(__file__).resolve().parent.parent / 'wizard-labyrinth.html').as_uri()
+errors = []
+
+
+def fresh(browser):
+    """A new page with empty records."""
+    page = browser.new_context(viewport={'width': 720, 'height': 720}).new_page()
+    page.on('pageerror', lambda x: errors.append(str(x)))
+    page.goto(GAME)
+    return page
+
+
+def check(name, condition):
+    print(('ok   ' if condition else 'FAIL ') + name)
+    if not condition:
+        errors.append(name)
+
+
+def single_player(b):
+    g = fresh(b)
+    g.click('#choose')
+    g.click('.pick >> nth=0')
+    g.evaluate("W.rooms[0].doors[1].out='gold'")
+    g.keyboard.press('ArrowDown')  # middle door
+    g.wait_for_function("W.state=='room'&&W.n==1", timeout=20000)
+    check('single player takes a treasure and reaches room 1', g.evaluate("W.k==1"))
+    g.keyboard.press('Escape')
+    g.keyboard.press('Enter')
+    check('Esc then Enter quits to the title', g.evaluate("!W && !$('title').hidden"))
+
+
+def multiplayer_round(b):
+    g = fresh(b)
+    g.click('#multi')
+    for key in ['a', 'k', 'ArrowRight', 'Numpad1', 'Enter']:
+        g.keyboard.press(key)
+    for key in ['a', 'a', 'j', 'j', 'ArrowLeft', 'ArrowLeft', 'Numpad2', 'Numpad2']:
+        g.keyboard.press(key)
+    g.wait_for_function("M && M.state=='room'")
+    g.wait_for_timeout(1200)
+    g.evaluate("M.rooms[0].doors.forEach((d,i)=>d.out=['gold','go','doom'][i])")
+    for key in ['a', 'l', 'ArrowDown']:  # the fourth player never chooses
+        g.keyboard.press(key)
+    g.wait_for_function("M.state=='room' && M.n==1", timeout=30000)
+    result = g.evaluate("roster.map(p=>[p.alive,p.n,p.k])")
+    check('treasure, spider, safe door and Minotaur each do their job',
+          result == [[True, 1, 1], [False, 0, 0], [True, 1, 0], [False, 0, 0]])
+
+
+def key_setup(b):
+    g = fresh(b)
+    g.click('#multi')
+    g.click('#add')
+    for key in ['F2', 'u', 'i', 'o', 'Enter']:
+        g.keyboard.press(key)
+    check('a new control scheme can be added', g.evaluate("SCHEMES.length==5 && SCHEMES[4].labels.join('')=='UIO'"))
+
+
+def meadow_and_initials(b):
+    g = fresh(b)
+    g.click('#dbg33')
+    g.evaluate("W.rooms[32].doors.forEach(d=>d.out='go')")
+    g.mouse.click(360, 185)
+    g.wait_for_function("W.state=='end'", timeout=40000)
+    g.wait_for_timeout(300)
+    g.keyboard.type('abcd')
+    g.keyboard.press('Enter')
+    check('meadow ends the run and 3 initials are saved', g.evaluate("rec.list.some(e=>e.ini=='ABC')"))
+
+
+def cutscene(b):
+    g = fresh(b)
+    g.click('#dbgcut')
+    for scene in ['serious', 'powerball', 'earth', 'city']:
+        g.evaluate(f"W.t=W.cut.{scene}.to-.2")
+        g.wait_for_timeout(500)
+    g.evaluate("W.t=W.cut.end.ready+.1")
+    g.keyboard.press('x')
+    check('cutscene plays through and advances on a key', g.evaluate("W.state=='end'"))
+
+
+def bots(b):
+    g = fresh(b)
+    g.click('#dbg')
+    g.wait_for_function("M && (M.n>=1 || M.state=='end')", timeout=40000)
+    check('14 bots get through a room', g.evaluate("roster.length==14"))
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for test in [single_player, multiplayer_round, key_setup, meadow_and_initials, cutscene, bots]:
+        test(browser)
+    browser.close()
+
+if errors:
+    raise SystemExit('\n'.join(errors))
+print('all passed')
