@@ -139,7 +139,8 @@ work on desktop and mobile.
 1 in 3 is white, otherwise a random shade, with black hair for darker shades. 1 in 1000 is Tsuul the
 Observer. Robe colours come from `robeColour`: nine muted hues with equal shares, dark more often than
 bright, black and white 1 in 25 each, pastels 1 in 20. Tsuul is flat black with no bar. The pointed hat and the crown's middle gem match the robe. The
-front of the robe has a lighter bar with a black line in it. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
+front of the robe has a lighter bar with a black line in it and a pointed collar in the same colour. `robe`
+draws it all; its shading rules (left side, undersides of sleeves, right-hand glow) follow the owner's spec. The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
 
 **Esc during play** asks "Are you sure you want to quit?" while the game carries on underneath. The
 cutscene's skip prompt, by contrast, pauses.
@@ -208,7 +209,7 @@ Raised by the owner, not yet built:
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe's
-  colours are done; its shape is next, then the hood, which extends it.
+  first shaped version is in; the hood, which extends it, is next. Hair, beards and hands are still flat.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
