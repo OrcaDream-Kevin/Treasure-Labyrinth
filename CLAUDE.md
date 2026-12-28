@@ -114,8 +114,9 @@ someone celebrates a treasure.
 - All 33: the cutscene, then "Press any key to advance". Esc asks to skip and goes to high scores.
   Its bottom line says "go to the main menu" because the owner asked for that wording.
   Each sentence appears whole, fading in over 0.2 seconds (`FADE_IN`), then stands for a second per
-  five words before the next one or the fade-out; `layout` works this out from the text. On the last screen the glints
-  stay on the coins: the heap in the chest and those on the floor.
+  four words (`WORDS_PER_SECOND`) before the next one or the fade-out; `layout` works this out from
+  the text. The last screen, words and chest together, fades in over 3 seconds (`END_FADE`), and its
+  glints stay on the coins: the heap in the chest and those on the floor.
 - Multiplayer has only a placeholder victory message.
 
 **High scores.** Top 10, with a podium of stone statues for the top three. A newer score goes above an

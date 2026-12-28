@@ -378,9 +378,9 @@ const LINES={
  congrats:"Congratulations!",
  psychic:"You're a freaking {psychic|p}"};
 
-const CUT_FONT="'EB Garamond',Georgia,serif",FADE_IN=.2,WORDS_PER_SECOND=5;
+const CUT_FONT="'EB Garamond',Georgia,serif",FADE_IN=.2,END_FADE=3,WORDS_PER_SECOND=4;
 // wrap a line into a box at the largest size that fits, and give each sentence the moment it appears;
-// each one fades in, then stands for a second per five words before the next (or before `done`)
+// each one fades in, then stands for a second per four words before the next (or before `done`)
 function layout(text,box,start,max=64){const words=text.split(' ').map(w=>{const m=w.match(/^\{(.*)\|(\w)\}(.*)$/);return m?{t:m[1]+m[3],c:HUES[m[2]]}:{t:w,c:'#fff'}});
  let size=max,rows;for(;;size-=2){g.font=`${size}px ${CUT_FONT}`;const space=g.measureText(' ').width;rows=[[]];let w=0;
   for(const q of words){q.w=g.measureText(q.t).width;if(w+q.w>box.w&&rows.at(-1).length){rows.push([]);w=0}rows.at(-1).push(q);w+=q.w+space}
@@ -498,7 +498,7 @@ function startCut(){go('cut');if(amb)amb.gain.linearRampToValueAtTime(0,AC.curre
  scene('powerball',s=>{const a=layout(LINES.powerball,full,s+.5,72);return{a,fade:a.done,to:a.done+2}});
  scene('earth',s=>{const a=layout(LINES.people,{x:30,y:30,w:660,h:180},s+1,44),b=layout(LINES.chance,{x:30,y:510,w:660,h:165},a.done,44);return{a,b,fade:b.done,to:b.done+2}});
  scene('city',s=>{const a=layout(LINES.drop,{x:90,y:8,w:540,h:70},s+1,27),b=layout(LINES.tower,{x:90,y:84,w:540,h:114},a.done,27),col=a.done+2,fade=Math.max(b.done,col+7.5);return{a,b,col,fade,to:fade+2}});
- scene('end',s=>{const at=s+.5,a=layout(LINES.congrats,{x:50,y:45,w:620,h:100},at,70),b=layout(LINES.psychic,{x:40,y:150,w:640,h:170},at,58);for(const q of[...a.words,...b.words])q.at=at;return{a,b,at,ready:at+1,to:Infinity}});
+ scene('end',s=>{const at=s+.5,a=layout(LINES.congrats,{x:50,y:45,w:620,h:100},at,70),b=layout(LINES.psychic,{x:40,y:150,w:640,h:170},at,58);for(const q of[...a.words,...b.words])q.at=at;return{a,b,at,ready:at+END_FADE+1,to:Infinity}});
  C.stars=[...Array(150)].map(()=>[Math.random()*720,Math.random()*720,Math.random()*1.6+.4,Math.random()*7]);
  C.glints=[...Array(46)].map(()=>({x:Math.random(),y:Math.random(),p:Math.random()*7,s:.8+Math.random()*1.8}));
  C.skyline=paintCity();C.pattern=g.createPattern(paintCaustic(),'repeat');C.tune=0;W.cut=C}
@@ -521,10 +521,9 @@ function cutscene(t){const C=W.cut,clamp=v=>Math.max(0,Math.min(1,v));
   g.drawImage(C.skyline,CITY_X,CITY_SHORE-356*CITY_S,w,360*CITY_S);g.restore();
   say(S.a,s);say(S.b,s); // the words go dark with the picture
   if(show<1){g.fillStyle=`rgba(0,0,0,${1-show})`;g.fillRect(0,0,720,720)}}
- else{const S=C.end,show=clamp((s-S.at)/FADE_IN);
-  // the chest is many overlapping pieces, so it fades in under a black sheet rather than by going see-through
-  if(show>0){treasureChest(360,505,t);if(show<1){g.fillStyle=`rgba(0,0,0,${1-show})`;g.fillRect(0,0,720,720)}}
-  say(S.a,s);say(S.b,s)}
+ else{const S=C.end,show=clamp((s-S.at)/END_FADE);
+  // words and chest come up together from under a black sheet; the chest's many pieces would show through one another if drawn see-through
+  if(show>0){treasureChest(360,505,t);say(S.a,Infinity);say(S.b,Infinity);if(show<1){g.fillStyle=`rgba(0,0,0,${1-show})`;g.fillRect(0,0,720,720)}}}
  g.save();g.font=`16px ${CUT_FONT}`;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000';g.shadowBlur=4;g.fillStyle='#ddd';g.fillText(s>=C.end.ready?'Press any key to advance':'Press Esc to go to the main menu.',360,700);g.restore()}
 const canAdvance=()=>W.t>=W.cut.end.ready;
 
