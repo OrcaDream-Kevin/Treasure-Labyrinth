@@ -148,34 +148,36 @@ draws it all; its shading rules (left side, undersides of sleeves, right-hand gl
 A hooded robe has no collar: the bar runs up around the face instead. From the front the hood is layered:
 `hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
 `hoodBrow`. Its shapes are measured from sketches the owner drew over a render in Inkscape, which works well:
-offer a large render with room to draw, and measure the lines that come back. **Hats, eyes, noses, mouths and hair each have four equal options and one rare one (1 in 20).** Hats: pointy, hood, crown,
+offer a large render with room to draw, and measure the lines that come back. **Hats, eyes, noses, mouths and hair each have four equal options and a 1 in 20 rare roll.** (For hair the rare
+roll is a colour.) Hats: pointy, hood, crown,
 none; rare: `horns`, straight out of the sides of the head, clear of the ears, flared at the base, bending up and flicking
 outwards; from the front the roots barely overlap a bald head but sit well over hair, and from behind the head covers them. Retired: the cap, sad eyes (2), upturned
 nose (3). Their numbers are left as gaps and never reused; a saved wizard with one (`drawable`) gets the word
-"error" in place of its statue. Eyes (`w.eyes`): 0 neutral, 1 surprised, 3 angry, 4 sleepy, each with matching `brows` (on trial; the
-owner may drop them). White with black pupils, except that 1 wizard in 20 has large glowing red
-ones (`w.red`), whatever their expression. There are no other eye colours in the game. `sockets` shades around them in solid shaded skin, so it cannot stack with a hat's shadow.
-Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 4 ordinary, and 5 slits, 1 wizard in 20. No
+"error" in place of its statue. Eyes (`w.eyes`), measured from the owner's sketch: 0 neutral, 1 surprised,
+3 angry, 4 sleepy, and 5 yellow reptile eyes (rare), which have no eyebrows. The others each have matching `brows`.
+Upper lids are thick black lines. There is no shading around eyes, apart from the fold between angry brows and the heavy
+lids of sleepy eyes, both from the sketch. The old glowing red eyes (`w.red`) are retired.
+Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 4 ordinary, and 5 the reptile nose (rare), slits with folds in
+the skin around them. Call it that and nothing else. No
 clown noses. They sit in front of beards.
 Mouths (`drawMouth`, `w.mouth`), measured from the owner's sketch: 0 smile, 1 frown (with a little shade under the
 lip), 2 straight line, 3 open oval with upper teeth, and 4 an open grin with fangs, 1 wizard in 20. The first three
 are thin black lines (the open mouths are black inside), never thinner than about a pixel. `mouthLine` swaps the black for the
 skin's own colour on a dark beard, and for a lighter one on dark skin.
-Hair (`w.len`): 0 bald, 1 ear-length, 2 shoulder-length, 3 back-length, and 4 back-length metallic silver, 1 wizard in
-20, with grey brows to match. It is built from `tube` locks (`FRINGE`, `BEHIND`, `OVER_HOOD`, `BACK`),
-but the owner wants the locks subtle and only towards the ends: `paintLocks` keeps the hair one smooth mass near the
-roots (`group` sets where the locks begin: where the fringe splits in front, about the bottom third behind). Seen
-from the front, long hair on the viewer's left is wholly in shade, to match the shaded side of the fringe. The one
-exception is the silver hair from the front, `polishedLocks`, which the owner called perfect: leave it alone.
+Hair (`w.len`): 0 bald, 1 ear-length, 2 shoulder-length, 3 back-length. The outline is built from `tube` locks (`FRINGE`,
+`BEHIND`, `OVER_HOOD`, `BACK`); the flat pieces of shade and light inside it (`FRINGE_PAINT` and so on) are measured from the
+owner's sketch and clipped to it by `paintHair`. The hair over a hood has no sketch and follows the same style.
+Rare hair (1 in 20) is a colour from `RARE_HAIR`: red, green, light blue, dark blue or purple, on whatever length is rolled
+next. If that is bald the wizard just looks ordinary, so about 1 in 27 shows a rare colour. Facial hair shares the colour;
+eyebrows (`w.brow`) are medium brown, or black on skin dark enough for black hair. The metallic silver hair and beard
+are retired.
 A bald skull (`bald`, in `headPath`) is taller and flatter on top, level with the top of a head of hair. With a hood, long hair
 falls down the chest and is hidden from behind; without one it goes down the back. The owner likes both: keep them.
 Hat shadows on hair use `tone`, a solid shaded hair colour, so they
 merge with the locks' own shading instead of stacking.
 Facial hair (`w.face`), measured from the owner's sketch: a coin flip decides whether there is any (`NO_BEARD`, 3),
 then one of four is picked: `STRAIGHT` 5, `CURLY` 6, `COWBOY` 7 (a mustache with stubble) or `PENCIL` 8 (a thin
-mustache and a soul patch). There is no rare roll: a wizard with silver hair who gets facial hair always has the long
-straight beard, in the same metal (1 wizard in 40). It is metal columns for its whole length, under a smooth
-layer with fine lines that is solid around the face and fades out down the beard (`SMOOTH_FROM`, `SMOOTH_TO`): the owner's idea. The pencil mustache moves up, and its soul patch down, to clear an open mouth. Mustaches are drawn over the mouth; the owner wants to see how much
+mustache and a soul patch). There is no rare roll. The pencil mustache moves up, and its soul patch down, to clear an open mouth. Mustaches are drawn over the mouth; the owner wants to see how much
 of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
@@ -251,7 +253,6 @@ Raised by the owner, not yet built:
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
   sketch) serves every pose; the sitting arms are spread wide on purpose. The one thing still to come is an object in the hand.
-- More work on the silver beard: the fading smooth layer is awaiting the owner's verdict. (The pencil mustache is approved.)
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
