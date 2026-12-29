@@ -170,7 +170,7 @@ Hair (`w.len`): 0 bald, 1 ear-length, 2 shoulder-length, 3 back-length. The outl
 owner's sketch and clipped to it by `paintHair`. The hair over a hood has no sketch and follows the same style.
 Rare hair (1 in 20) is a colour from `RARE_HAIR`: red, green, light blue, dark blue or purple, on whatever length is rolled
 next. If that is bald the wizard just looks ordinary, so about 1 in 27 shows a rare colour. Eyebrows
-and facial hair then take `w.brow` instead: medium brown, or black on skin dark enough for black hair. The metallic silver hair and beard
+and facial hair then keep the ordinary hair colour that was rolled (`w.brow`). The metallic silver hair and beard
 are retired.
 A bald skull (`bald`, in `headPath`) is taller and flatter on top, level with the top of a head of hair. With a hood, long hair
 falls down the chest and is hidden from behind; without one it goes down the back. The owner likes both: keep them.
@@ -180,7 +180,8 @@ Facial hair (`w.face`), measured from the owner's sketch: a coin flip decides wh
 then one of four is picked: `STRAIGHT` 5, `CURLY` 6, `COWBOY` 7 (a mustache with stubble) or `PENCIL` 8 (a thin
 mustache and a soul patch). There is no rare roll. The curly beard is
 the same on both sides in its upper half, with sideburns that shrink to a point, so it does not rely on blending into hair
-of its own colour. The pencil mustache moves up to clear a smirk or the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
+of its own colour. Both mustaches tilt 10 degrees with a smirk
+(`SMIRK_SHIFT` can also move them; the owner is comparing that). The pencil mustache moves up to clear the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
 of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
