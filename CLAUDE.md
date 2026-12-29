@@ -159,8 +159,7 @@ Upper lids are thick black lines. There is no shading around eyes, apart from th
 lids of sleepy eyes, both from the sketch. The old glowing red eyes (`w.red`) are retired.
 Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 4 ordinary, and 5 the reptile nose (rare), slits with folds in
 the skin around them. Call it that and nothing else. No
-clown noses. They sit in front of facial hair, except the reptile nose, which lies under it and moves up to clear a pencil
-mustache.
+clown noses. They sit in front of facial hair, except the reptile nose, which lies under it, always in the same place.
 Mouths (`drawMouth`, `w.mouth`), measured from the owner's sketch: 0 smile, 1 frown (with a little shade under the
 lip), 2 straight line, 5 smirk (higher on the viewer's right), and 4 an open grin with fangs, 1 wizard in 20. The smirk replaced
 an open oval (3, retired) because too many wizards looked unhappy. All but the grin
@@ -179,7 +178,9 @@ Hat shadows on hair use `tone`, a solid shaded hair colour, so they
 merge with the locks' own shading instead of stacking.
 Facial hair (`w.face`), measured from the owner's sketch: a coin flip decides whether there is any (`NO_BEARD`, 3),
 then one of four is picked: `STRAIGHT` 5, `CURLY` 6, `COWBOY` 7 (a mustache with stubble) or `PENCIL` 8 (a thin
-mustache and a soul patch). There is no rare roll. The pencil mustache moves up to clear a smirk or the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
+mustache and a soul patch). There is no rare roll. The curly beard is
+the same on both sides in its upper half, with sideburns that shrink to a point, so it does not rely on blending into hair
+of its own colour. The pencil mustache moves up to clear a smirk or the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
 of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
