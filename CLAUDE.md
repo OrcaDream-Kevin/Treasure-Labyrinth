@@ -149,10 +149,9 @@ A hooded robe has no collar: the bar runs up around the face instead. From the f
 `hoodSides` (with a dark opening that splits under the chin), head and short hair, long hair, face and beard,
 `hoodBrow`. Its shapes are measured from sketches the owner drew over a render in Inkscape, which works well:
 offer a large render with room to draw, and measure the lines that come back. **Hats, eyes, noses, mouths and hair each have four equal options and a 1 in 20 rare roll.** (For hair the rare
-roll is a colour.) Hats: pointy, hood, crown,
-none; rare: `horns`, straight out of the sides of the head, clear of the ears, flared at the base, bending up and flicking
-outwards; from the front the roots barely overlap a bald head but sit well over hair, and from behind the head covers them. Retired: the cap, sad eyes (2), upturned
-nose (3). Their numbers are left as gaps and never reused; a saved wizard with one (`drawable`) gets the word
+roll is a colour.) Hats: pointy, hood, none, and a fourth ordinary one that the owner is still thinking of; rare: the crown.
+Retired: the cap, the horns (in the commit history up to 0aee6cc if they are ever wanted), sad eyes (2), upturned nose (3).
+Their numbers are left as gaps and never reused; a saved wizard with one (`drawable`) gets the word
 "error" in place of its statue. Eyes (`w.eyes`), measured from the owner's sketch: 0 neutral, 1 surprised,
 3 angry, 4 sleepy, and 5 yellow reptile eyes (rare), which have no eyebrows. The others each have matching `brows`.
 Upper lids are thick black lines. There is no shading around eyes, apart from the fold between angry brows and the heavy
@@ -174,14 +173,15 @@ and facial hair then keep the ordinary hair colour that was rolled (`w.brow`). T
 are retired.
 A bald skull (`bald`, in `headPath`) is taller and flatter on top, level with the top of a head of hair. With a hood, long hair
 falls down the chest and is hidden from behind; without one it goes down the back. The owner likes both: keep them.
+A pointed hat pinches the hair at the brim to the width of the cone (`pinch`), and it spreads out below.
 Hat shadows on hair use `tone`, a solid shaded hair colour, so they
 merge with the locks' own shading instead of stacking.
 Facial hair (`w.face`), measured from the owner's sketch: a coin flip decides whether there is any (`NO_BEARD`, 3),
 then one of four is picked: `STRAIGHT` 5, `CURLY` 6, `COWBOY` 7 (a mustache with stubble) or `PENCIL` 8 (a thin
-mustache and a soul patch). There is no rare roll. The curly beard is
-the same on both sides in its upper half, with sideburns that shrink to a point, so it does not rely on blending into hair
+mustache and a soul patch). There is no rare roll. The curly beard has
+the same outline on both sides, with sideburns that shrink to a point, so it does not rely on blending into hair
 of its own colour. Both mustaches tilt 10 degrees with a smirk
-(`SMIRK_SHIFT` can also move them; the owner is comparing that). The pencil mustache moves up to clear the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
+and move up a little so its corner shows (`SMIRK_SHIFT`). The pencil mustache moves up to clear the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
 of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
