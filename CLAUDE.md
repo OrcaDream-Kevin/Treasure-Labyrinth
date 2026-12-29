@@ -256,7 +256,10 @@ Raised by the owner, not yet built:
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread wide on purpose. The one thing still to come is an object in the hand.
+  sketch) serves every pose; the sitting arms are spread wide on purpose. Still to come: an object in the hand, which the owner
+  is drawing: wand, staff, lantern or empty hand, and a pulsing orb of energy as the 1 in 20.
+- Under consideration: hairstyles for darker-skinned wizards (short natural hair, neat thin braids, dreadlocks), none big
+  enough to interfere with hats.
 - The owner will probably scale the wizards up during play, to read their faces better.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
