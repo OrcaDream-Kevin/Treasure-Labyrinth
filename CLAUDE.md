@@ -159,17 +159,19 @@ Upper lids are thick black lines. There is no shading around eyes, apart from th
 lids of sleepy eyes, both from the sketch. The old glowing red eyes (`w.red`) are retired.
 Noses (`drawNose`): 0 rounded, 1 pointy, 2 wide, 4 ordinary, and 5 the reptile nose (rare), slits with folds in
 the skin around them. Call it that and nothing else. No
-clown noses. They sit in front of beards.
+clown noses. They sit in front of facial hair, except the reptile nose, which lies under it and moves up to clear a pencil
+mustache.
 Mouths (`drawMouth`, `w.mouth`), measured from the owner's sketch: 0 smile, 1 frown (with a little shade under the
-lip), 2 straight line, 3 open oval with upper teeth, and 4 an open grin with fangs, 1 wizard in 20. The first three
-are thin black lines (the open mouths are black inside), never thinner than about a pixel. `mouthLine` swaps the black for the
+lip), 2 straight line, 5 smirk (higher on the viewer's right), and 4 an open grin with fangs, 1 wizard in 20. The smirk replaced
+an open oval (3, retired) because too many wizards looked unhappy. All but the grin
+are thin black lines, never thinner than about a pixel. `mouthLine` swaps the black for the
 skin's own colour on a dark beard, and for a lighter one on dark skin.
 Hair (`w.len`): 0 bald, 1 ear-length, 2 shoulder-length, 3 back-length. The outline is built from `tube` locks (`FRINGE`,
 `BEHIND`, `OVER_HOOD`, `BACK`); the flat pieces of shade and light inside it (`FRINGE_PAINT` and so on) are measured from the
 owner's sketch and clipped to it by `paintHair`. The hair over a hood has no sketch and follows the same style.
 Rare hair (1 in 20) is a colour from `RARE_HAIR`: red, green, light blue, dark blue or purple, on whatever length is rolled
-next. If that is bald the wizard just looks ordinary, so about 1 in 27 shows a rare colour. Facial hair shares the colour;
-eyebrows (`w.brow`) are medium brown, or black on skin dark enough for black hair. The metallic silver hair and beard
+next. If that is bald the wizard just looks ordinary, so about 1 in 27 shows a rare colour. Eyebrows
+and facial hair then take `w.brow` instead: medium brown, or black on skin dark enough for black hair. The metallic silver hair and beard
 are retired.
 A bald skull (`bald`, in `headPath`) is taller and flatter on top, level with the top of a head of hair. With a hood, long hair
 falls down the chest and is hidden from behind; without one it goes down the back. The owner likes both: keep them.
@@ -177,7 +179,7 @@ Hat shadows on hair use `tone`, a solid shaded hair colour, so they
 merge with the locks' own shading instead of stacking.
 Facial hair (`w.face`), measured from the owner's sketch: a coin flip decides whether there is any (`NO_BEARD`, 3),
 then one of four is picked: `STRAIGHT` 5, `CURLY` 6, `COWBOY` 7 (a mustache with stubble) or `PENCIL` 8 (a thin
-mustache and a soul patch). There is no rare roll. The pencil mustache moves up, and its soul patch down, to clear an open mouth. Mustaches are drawn over the mouth; the owner wants to see how much
+mustache and a soul patch). There is no rare roll. The pencil mustache moves up to clear a smirk or the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
 of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
@@ -253,6 +255,7 @@ Raised by the owner, not yet built:
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
   sketch) serves every pose; the sitting arms are spread wide on purpose. The one thing still to come is an object in the hand.
+- The owner will probably scale the wizards up during play, to read their faces better.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
