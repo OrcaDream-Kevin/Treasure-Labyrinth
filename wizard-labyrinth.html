@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Emperor’s Labyrinth</title>
+<title>Emperor’s Labyrinth</title>
 <meta name="claude:search" content="A dungeon-crawling guessing game for testing intuition. Pick a wizard, then choose one of three symbol doors in each torchlit room, seeking treasure and avoiding a giant spider. Includes high scores with gold statues.">
 <style>
 :root{box-sizing:border-box;color-scheme:dark;--bg:#0d0a09;--ink:#eadfc8;--gold:#e8b84a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -25,13 +25,12 @@ button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #
 .pick{flex:1;padding:6px;font-size:14px}.pick canvas{width:100%}
 #dead{background:#5c0c0c}.runs{position:absolute;left:10px;top:10px;font-size:13px}
 /* the title screen fills the window; the menu's amber is sampled from the torch flames */
-#title:not([hidden]){position:fixed;display:block;padding:0;overflow:hidden;text-align:left;background:#0a1226}#title>canvas{position:absolute}#tshade{position:absolute;inset:0;background:radial-gradient(ellipse 46% 60% at 8% 58%,#040814c0,#04081478 55%,#04081400)}
-#tmenu{position:absolute;inset:0;padding:max(24px,8vh) max(24px,4.5vw);display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,5.5vh,56px);pointer-events:none}#tmenu button{pointer-events:auto}
-#title h1{margin:0;color:#fff1d2;font-size:clamp(34px,min(5.1vw,10.5vh),104px);line-height:1.04;font-weight:700;text-shadow:0 3px 10px #000c}#title h1 small{display:block;font-size:.5em;font-weight:600;margin:0 0 .12em .08em}
-#title nav{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(4px,1.2vh,12px)}#title nav button{background:none;border:0;border-radius:4px;padding:4px 0;color:#fab229;font-size:clamp(21px,min(2.1vw,4.4vh),40px);font-weight:600;text-align:left;text-shadow:0 2px 4px #000b;transition:color .12s}
+#title:not([hidden]){position:fixed;display:block;padding:0;overflow:hidden;text-align:left;background:#0a1226}#title>canvas{position:absolute}#tshade{position:absolute;inset:0;background:radial-gradient(ellipse 44% 40% at 8% 62%,#040814a8,#04081460 55%,#04081400)}
+#tmenu{--u:min(1vw,1.7778vh);position:absolute;inset:0;pointer-events:none}#tmenu button{pointer-events:auto}#title h1{position:absolute;margin:0;left:calc(3.44*var(--u));top:10.9vh;line-height:0}
+#title nav{position:absolute;left:calc(3.75*var(--u));top:45.3vh;display:flex;flex-direction:column;align-items:flex-start;gap:calc(3.3*var(--u))}#title nav button{background:none;border:0;border-radius:4px;padding:0;color:#fab229;font-size:max(19px,calc(2.82*var(--u)));line-height:1.35;font-weight:600;text-align:left;text-shadow:0 2px 4px #000b;transition:color .12s}
 #title nav button:hover,#title nav button:focus-visible{color:#ffdc94;box-shadow:none}#title nav button:focus-visible{outline:2px solid #ffdc94;outline-offset:6px}
 #tdebug{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}#tdebug button{font-size:11px;padding:4px 8px;opacity:.55}
-@media(orientation:portrait){#tmenu{justify-content:space-between;padding-bottom:max(64px,12vh)}#title h1{font-size:clamp(34px,12vw,84px)}#tshade{background:linear-gradient(180deg,#040814c8,#04081400 42%,#04081400 58%,#040814c0)}#tdebug{left:12px;right:auto;flex-wrap:wrap}}
+@media(max-aspect-ratio:1/1){#title:not([hidden]){background:#000}#title h1{left:24px;top:max(56px,7vh)}#title nav{left:24px;top:auto;bottom:max(76px,9vh);gap:max(4px,1vh)}#title nav button{font-size:clamp(21px,6.4vw,44px)}#tshade{display:none}#tdebug{left:12px;right:auto;flex-wrap:wrap}}
 #title:not([hidden])~#mute{position:fixed;top:14px;right:14px}#wrap:has(#scores:not([hidden])) #title{visibility:hidden}
 #schemes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,460px)}.scheme{border:2px solid #4a3a2c;border-radius:10px;padding:12px;opacity:.6}.scheme.on{opacity:1;border-color:var(--gold);box-shadow:0 0 18px #e8b84a66;background:#2a2016}
 kbd{display:inline-block;min-width:34px;margin:6px 3px 0;padding:6px 8px;border:1px solid #8a7a66;border-bottom-width:4px;border-radius:6px;background:#2a2521;font:bold 16px Cinzel,Georgia,serif}kbd.hit{background:var(--gold);color:#1b1208}
@@ -48,8 +47,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 </style></head><body>
 <div id="wrap">
 <canvas id="game" width="720" height="720"></canvas>
-<div class="scr" id="start"><h1>The Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
-<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1><small>The</small>Emperor’s<br>Labyrinth</h1><nav><button id="choose">Single Player</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
+<div class="scr" id="start"><h1>Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
+<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Single Player</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
 <div class="scr" id="dead" hidden></div>
 <div class="scr" id="lobby" hidden><h2>Each player, choose your control buttons.</h2><div id="schemes"></div><p>Press Enter When Ready.</p><button id="lback">Back</button><small>Tip: For a large number of players, a single computer can accommodate multiple keyboards.</small></div>
 <div class="scr" id="setup" hidden><h2 id="stitle"></h2><h3 id="sprompt"></h3><div id="ssub"></div><small>Adjacent Keys Recommended</small><div class="row" id="squares"></div><div id="serr"></div><div class="row"><button id="sok">OK</button><button id="scancel">Cancel</button></div></div>
@@ -1388,7 +1387,7 @@ function paint(k){
  // ---- sky
  const sky=(p,f)=>{fill(A,p,f);fill(L,p,'#fff')};
  const all=[[0,0],[SW,0],[SW,SH],[0,SH]];let g=A.createLinearGradient(0,0,0,620);g.addColorStop(0,'#0a1434');g.addColorStop(.45,'#17305f');g.addColorStop(1,'#41689c');sky(all,g);
- const M=[194,102];g=A.createRadialGradient(...M,20,...M,300);g.addColorStop(0,'#b9d4ff90');g.addColorStop(.18,'#7fa8ea55');g.addColorStop(.5,'#5080c824');g.addColorStop(1,'#5080c800');A.fillStyle=g;A.fillRect(0,0,640,460);
+ const M=[250,372];g=A.createRadialGradient(...M,20,...M,300);g.addColorStop(0,'#b9d4ff90');g.addColorStop(.18,'#7fa8ea55');g.addColorStop(.5,'#5080c824');g.addColorStop(1,'#5080c800');A.fillStyle=g;A.fillRect(0,60,640,680);
  for(let i=0;i<70;i++){const x=rnd(0,560),y=rnd(0,230);if(Math.hypot(x-M[0],y-M[1])>85){A.fillStyle=`rgba(220,232,255,${rnd(.25,.85)})`;const s=rnd(.8,2.1);A.fillRect(x,y,s,s)}}
  const puff=(x,y,rx,ry,c,a)=>{A.save();A.translate(x,y);A.scale(1,ry/rx);const q=A.createRadialGradient(0,0,0,0,0,rx);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);A.fillStyle=q;A.fillRect(-rx,-rx,rx*2,rx*2);A.restore()};
  const cloud=(p,n,ry)=>{for(let i=0;i<n;i++){const u=i/(n-1)*(p.length-1),j=Math.min(p.length-2,u|0),[x,y]=mix(p[j],p[j+1],u-j);puff(x+rnd(-14,14),y+ry*.7+rnd(-3,5),rnd(24,52),ry*rnd(.8,1.4),'14,28,64',.3);puff(x+rnd(-14,14),y+rnd(-5,4),rnd(16,46),ry*rnd(.35,.8),'158,190,238',.2)}};
@@ -1396,11 +1395,11 @@ function paint(k){
  A.save();A.beginPath();A.arc(...M,33.5,0,7);A.fillStyle='#f6faff';A.fill();A.clip();for(const[x,y,r,a]of[[-12,-10,11,.3],[4,-16,8,.24],[-17,4,8,.26],[12,-4,10,.22],[4,12,7,.16],[-4,2,9,.16],[18,12,6,.16],[-6,20,5,.14]])puff(M[0]+x,M[1]+y,r*1.5,r*1.2,'96,120,166',a*1.5);
  for(let i=0;i<26;i++){A.beginPath();A.arc(M[0]+rnd(-30,30),M[1]+rnd(-30,30),rnd(.6,2.2),0,7);A.fillStyle=rnd()<.5?'#ffffff70':'#8fa6cc50';A.fill()}
  puff(M[0]+16,M[1]+20,40,34,'60,86,140',.32);A.restore();
- cloud([[-10,108],[60,112],[110,122],[158,140]],22,13);cloud([[-10,172],[60,196],[130,204],[200,200],[262,192]],30,14);cloud([[160,38],[215,58],[290,78],[330,92]],16,9);
+ cloud([[-10,58],[60,52],[130,66],[210,88]],22,12);cloud([[60,392],[130,388],[205,398],[262,394],[330,404]],26,8);cloud([[150,338],[215,346],[300,340]],12,6);
  // far mountain, and mist at its foot
- g=A.createLinearGradient(0,245,0,560);g.addColorStop(0,'#1a305c');g.addColorStop(.55,'#2c4a7c');g.addColorStop(1,'#456a9c');
- sky(rough([[0,268],[28,254],[45,257],[84,245],[130,254],[150,260],[185,278],[225,296],[300,340],[420,420],[420,760],[0,760]],2.2,14),g);
- for(let i=0;i<60;i++){const x=rnd(0,230),y=rnd(262,400);stroke(A,[[x,y],[x+rnd(4,16),y+rnd(8,26)]],rnd()<.5?'#0f224818':'#7ea2d418',rnd(2,6))}
+ g=A.createLinearGradient(0,429,0,640);g.addColorStop(0,'#1a305c');g.addColorStop(.55,'#2c4a7c');g.addColorStop(1,'#456a9c');
+ sky(rough([[0,452],[28,438],[45,441],[84,429],[130,438],[150,444],[185,462],[225,474],[300,500],[420,540],[420,760],[0,760]],2.2,14),g);
+ for(let i=0;i<60;i++){const x=rnd(0,230),y=rnd(446,560);stroke(A,[[x,y],[x+rnd(4,16),y+rnd(8,26)]],rnd()<.5?'#0f224818':'#7ea2d418',rnd(2,6))}
  // ---- conifers: tiers of drooping boughs, each a spray of ragged twigs
  function pine(tx,ty,bx,by,half,col,rim,s){seed=s;const H=by-ty,X=u=>tx+(bx-tx)*u;fill(A,[[tx-.6,ty],[tx+.6,ty],[bx+half*.045,by],[bx-half*.045,by]],col);
   // a dark heart, so that the sky shows only between the outer boughs
@@ -1424,7 +1423,7 @@ function paint(k){
   A.restore();grain(e,v,.8,lean);
   A.save();trace(A,e);A.clip();stroke(A,[...e,e[0]],'#07050ae0',5);stroke(A,e.slice(0,Math.ceil(e.length*.4)).map(([x,y])=>[x+2.6,y+2.2]),grey(240,.4),1.8);A.restore()}
  mass([[600,-10],[575,40],[555,70],[548,95],[520,120],[487,140],[478,185],[465,220],[455,270],[440,290],[395,318],[378,335],[368,365],[350,385],[338,430],[330,470],[290,497],[272,530],[250,585],[262,700],[640,760],[760,300],[1080,60],[1080,-10]]);
- fill(A,[[600,150],[860,100],[1060,40],[1400,-10],[1470,300],[1480,740],[1600,800],[60,800],[60,770],[280,700],[560,640]],'#38343a');light([[600,150],[860,100],[1060,40],[1400,-10],[1470,300],[1480,740],[1600,800],[60,800],[60,770],[280,700],[560,640]],.45,.2);
+ fill(A,[[600,150],[860,100],[1040,40],[1060,-10],[1400,-10],[1470,300],[1480,740],[1600,800],[60,800],[60,770],[280,700],[560,640]],'#38343a');light([[600,150],[860,100],[1040,40],[1060,-10],[1400,-10],[1470,300],[1480,740],[1600,800],[60,800],[60,770],[280,700],[560,640]],.45,.2);
  const V=[[[566,45],[598,-6],[640,-6],[612,60],[600,140],[575,160],[537,175],[545,95]],[[640,-6],[700,-6],[690,40],[676,95],[640,108],[606,130],[612,60]],[[700,-6],[762,-6],[745,40],[737,100],[690,115],[676,95],[690,40]],[[762,-6],[850,-6],[838,50],[826,112],[770,128],[741,118],[745,45]],[[850,-6],[960,-6],[935,30],[880,66],[838,104],[835,50]],[[960,-6],[1064,-6],[1060,24],[950,54],[932,35]],
   [[487,140],[545,95],[537,175],[520,240],[455,272],[465,220],[478,185]],[[537,175],[575,160],[625,145],[625,250],[550,262],[520,240]],[[440,290],[500,250],[495,300],[492,360],[452,372],[430,335]],[[500,250],[548,235],[546,300],[532,345],[536,440],[495,470],[490,360],[495,300]],[[548,258],[625,248],[625,442],[555,447],[535,430],[532,345]],
   [[378,335],[428,308],[430,335],[452,372],[420,395],[400,420],[378,500],[362,560],[340,550],[345,480],[368,365]],[[290,497],[332,478],[345,480],[340,550],[305,640],[262,650],[258,600],[250,582],[272,530]],[[400,420],[420,400],[492,374],[490,440],[470,447],[450,510],[440,620],[345,640],[362,560],[378,500]],[[318,592],[362,560],[345,645],[300,650]],[[470,445],[495,470],[490,500],[478,590],[440,625],[450,510]],[[495,440],[536,432],[541,480],[520,492],[495,482]],[[490,495],[541,485],[530,560],[512,650],[465,650],[478,590]],[[541,455],[620,438],[620,560],[590,650],[518,655],[530,560]]];
@@ -1454,16 +1453,19 @@ function paint(k){
  A.save();trace(A,under);A.clip();stroke(A,[[742,282],[1150,211],[1214,201]],'#1a0f0a80',7);A.restore();
  // the plaque: a raised frame open at the foot, round a sunken field with the emblem
  face([[1058,20],[1076,36],[1084,172],[1068,186]],70,.7,.1);
- face([[850,77],[1058,21],[1068,182],[850,228]],112,1.2,.45);
- A.save();trace(A,[[888,99],[1015,66],[1019,152],[1068,142],[1068,172],[852,217],[852,188],[895,180]]);A.clip();A.shadowColor='#000';A.shadowBlur=16*k;stroke(A,[[894,182],[890,101],[1014,69],[1018,152],[1068,142]],'#08060a',9);A.restore();
- const frame=[[850,77],[1058,21],[1065,141],[1017,152],[1014,67],[889,100],[894,180],[851,189]];face(frame,158,1.3,.18);
- edge([[851,188],[851,78],[1058,22],[1064,140]],255,.7,2.4);stroke(A,[[858,182],[857,86],[1050,34],[1056,136]],'#0c090ca0',2);stroke(A,[[859,183],[858.5,88],[1051,36]],grey(230,.35),1.2);
- lip([[851,189],[894,180]],3);lip([[1017,152],[1065,142]],3);lip([[892,103],[1013,70]],2.6);
+ face([[850,77],[1060,20.5],[1066,182],[850,228]],112,1.2,.45);
+ A.save();trace(A,[[888,99],[1015,66],[1017,152],[1066,141],[1066,172],[851,217],[851,188],[889,180]]);A.clip();A.shadowColor='#000';A.shadowBlur=16*k;stroke(A,[[889,182],[888,101],[1015,69],[1017,152],[1066,141]],'#08060a',9);A.restore();
+ const frame=[[850,77],[1060,20.5],[1063.5,141.5],[1016.7,152],[1014.8,67],[888,100],[888.8,180],[850.4,189]];face(frame,158,1.3,.18);
+ edge([[850.4,188],[850,78],[1060,21.5],[1063.5,140]],255,.7,2.4);stroke(A,[[856.8,182],[856.4,86],[1053,33],[1055.8,136]],'#0c090ca0',2);stroke(A,[[858.2,183],[857.8,88],[1054,35]],grey(230,.35),1.2);
+ lip([[850.4,189],[888.8,180]],3);lip([[1016.7,152],[1063.5,141.5]],3);lip([[890,103],[1013,70]],2.6);
  face([[850,215],[1068,170],[1069,184],[850,229]],160,1.25,.35);lip([[850,229],[1069,184]],3);joint([[952,196],[953,206]],2);
- const BR='#ffdc9a',ring=(r,w,c)=>{A.beginPath();A.ellipse(951,138,r,r*1.02,0,0,7);A.strokeStyle=c;A.lineWidth=w;A.stroke()};
- A.save();A.translate(2,3);ring(36,9,'#08060ab0');ring(24,4,'#08060a90');A.restore();for(const c of[L]){c.save();c.beginPath();c.ellipse(951,138,42,46,0,0,7);c.globalCompositeOperation='lighter';c.fillStyle='#4a3416';c.fill();c.restore()}ring(36,8,'#c4a676');ring(38.5,1.6,BR);ring(33,1.4,'#4d4030');ring(24,3.4,'#c4a676');ring(25.2,1.1,BR);
- fill(A,[[949,95],[958,93],[960,184],[951,187]],'#08060ab0');fill(A,[[946,95],[955,93],[956,183],[947,186]],'#cdb080');stroke(A,[[946.5,96],[947.5,185]],BR,1.6);stroke(A,[[951,102],[951.5,178]],'#1a130d',2.6);
- for(const p of[[[915,107],[908,109],[909,150]],[[909,164],[909,192]],[[986,90],[998,87],[999,128],[993,130]],[[1002,150],[1003,174]]]){stroke(A,p.map(([x,y])=>[x+1.6,y+1.6]),'#08060ac0',3);stroke(A,p,BR,2)}
+ // drawn upright round its own middle, then laid into the tilted plane of the plaque
+ const BR='#ffdc9a',tilt=c=>{c.save();c.transform(1,-.266,.015,1,951.5,139)},ring=(r,w,c)=>{A.beginPath();A.arc(0,0,r,0,7);A.strokeStyle=c;A.lineWidth=w;A.stroke()};
+ tilt(L);L.beginPath();L.arc(0,0,38,0,7);L.globalCompositeOperation='lighter';L.fillStyle='#4a3416';L.fill();for(const[y,h]of[[-47,9.5],[37.5,8.5]])L.fillRect(-4.7,y,9.4,h);L.restore();
+ tilt(A);A.save();A.translate(2,3);ring(36,9,'#08060ab0');ring(24,4,'#08060a90');A.restore();ring(36,8,'#c4a676');ring(38.8,1.6,BR);ring(33,1.4,'#4d4030');ring(24,3.4,'#c4a676');ring(25.2,1.1,BR);
+ fill(A,[[-2.5,-45],[7,-45],[7,49],[-2.5,49]],'#08060ab0');fill(A,[[-4.7,-47],[4.7,-47],[4.7,46],[-4.7,46]],'#cdb080');stroke(A,[[-4.2,-46],[-4.2,45]],BR,1.6);stroke(A,[[0,-39],[0,38]],'#1a130d',2.6);
+ for(const d of[-1,1])for(const p of[[[d*39,-45],[d*47,-45],[d*47,-8]],[[d*47,8],[d*47,42]]]){stroke(A,p.map(([x,y])=>[x+1.6,y+1.6]),'#08060ac0',3);stroke(A,p,BR,2)}
+ A.restore();
  // ---- the doorway: timber frame, darkness, and two iron-bound doors
  face([[738,285],[782,278],[779,680],[744,690]],166,.9,.95);face([[782,278],[798,284],[798,680],[779,680]],92,.7,.35);
  for(const[y,z]of[[348,345],[404,402],[461,459],[543,541],[651,650]])joint([[738,y+3],[781,y-2],[798,z+4]],3);
@@ -1583,15 +1585,46 @@ function flames(c,t){c.clearRect(0,0,SW,SH);const n=(s,a)=>Math.sin(t*a+s*12.9)*
   for(const[k,col]of[[1,'#f27c14'],[.8,'#fab229'],[.58,'#ffdf6b'],[.36,'#fffbe6']])for(const[j,o,h,w]of[[1,-13,40,10],[2,12,46,10],[3,-1,72,15],[4,5,56,11]]){const H=h*s*k*(1+.22*n(id*10+j,7+j)),W=w*s*(.45+.55*k),X=x+o*s*(.5+.5*k),B=y+2*s,sw=n(id*7+j,4.2)*9*s;
    c.beginPath();c.moveTo(X+sw,B-H);c.bezierCurveTo(X+sw*.2+W*.3,B-H*.72,X+W*1.25,B-H*.42,X+W*.8,B-3*s);c.quadraticCurveTo(X,B+3*s,X-W*.8,B-3*s);c.bezierCurveTo(X-W*1.25,B-H*.42,X+sw*.6-W*.5,B-H*.66,X+sw,B-H);c.fillStyle=col;c.fill()}
   for(let j=0;j<7;j++){const u=(t*(.35+j*.043)+j*.37+id*.21)%1,px=x+(Math.sin(j*5.1)*12+Math.sin(t*2+j)*8*u)*s,py=y-(50+u*95)*s,r=(1-u)*2.2*s;c.beginPath();c.arc(px,py,r,0,7);c.fillStyle=`rgba(255,${190-80*u|0},70,${1-u})`;c.fill()}})}
-return{SW,SH,paint,flames}})();
+// ---- the title, in gold. The letters are chiselled: every stroke rises to a ridge down its middle, so one side catches the
+// torch, low on the right, and the other the cold sky. Three layers: the metal itself, the firelight on it, and its glitter
+function gold(cv,rows,F,ratio,font){const k=ratio,pad=F*.16,line=F*1.045,mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ const m=mk(8,8).getContext('2d');m.font=font(F);const w=Math.ceil((Math.max(...rows.map(t=>m.measureText(t).width))+pad*2)*k),h=Math.ceil((line*rows.length+pad*1.6)*k);
+ const T=mk(w,h),x=T.getContext('2d',{willReadFrequently:true});x.scale(k,k);x.font=font(F);x.textBaseline='alphabetic';x.fillStyle='#fff';rows.forEach((t,i)=>x.fillText(t,pad,pad+F*.78+i*line));
+ const a=x.getImageData(0,0,w,h).data,N=w*h,D=new Float32Array(N);for(let i=0;i<N;i++)D[i]=a[i*4+3]>127?1e9:0;
+ // how far each point lies from the edge of its letter (an exact distance transform: columns, then rows)
+ const pass=(n,at,put)=>{const f=new Float32Array(n),v=new Int32Array(n),z=new Float32Array(n+1);for(let q=0;q<n;q++)f[q]=at(q);let j=0;v[0]=0;z[0]=-1e9;z[1]=1e9;
+  for(let q=1;q<n;q++){let s;for(;;){s=((f[q]+q*q)-(f[v[j]]+v[j]*v[j]))/(2*q-2*v[j]);if(s<=z[j]&&j>0)j--;else break}j++;v[j]=q;z[j]=s;z[j+1]=1e9}
+  j=0;for(let q=0;q<n;q++){while(z[j+1]<q)j++;put(q,(q-v[j])**2+f[v[j]])}};
+ for(let i=0;i<w;i++)pass(h,q=>D[q*w+i],(q,d)=>D[q*w+i]=d);for(let j=0;j<h;j++)pass(w,q=>D[j*w+q],(q,d)=>D[j*w+q]=d);
+ let H=new Float32Array(N);for(let i=0;i<N;i++)H[i]=Math.sqrt(D[i]);
+ const R=Math.max(1,Math.round(F*k*.008));for(let n=0;n<2;n++){const B=new Float32Array(N);for(let j=R;j<h-R;j++)for(let i=R;i<w-R;i++){const o=j*w+i;if(!a[o*4+3])continue;let q=0;for(let u=-R;u<=R;u++)q+=H[o+u]+H[o+u*w];B[o]=q/(4*R+2)}H=B} // take the edge off the facets
+ const unit=v=>{const l=Math.hypot(...v);return v.map(q=>q/l)},torch=unit([.72,.42,.55]),moon=unit([-.55,-.62,.55]),layers=[0,1,2].map(()=>x.createImageData(w,h));
+ let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,dents=[...Array(90)].map(()=>[rnd()*w,rnd()*h,(.02+rnd()*.07)*F*k,rnd()-.5]);
+ for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const o=j*w+i,q=o*4,al=a[q+3];if(!al)continue;let nx=(H[o-1]-H[o+1])*.62,ny=(H[o-w]-H[o+w])*.62;
+  for(const[dx,dy,r,g]of dents){const u=i-dx,v=j-dy;if(u>-r&&u<r&&v>-r&&v<r){const e=1-Math.hypot(u,v)/r;if(e>0){nx+=u/r*g*e*.9;ny+=v/r*g*e*.9}}} // hammered, very slightly
+  const l=Math.hypot(nx,ny,1);nx/=l;ny/=l;const nz=1/l,t=Math.max(0,nx*torch[0]+ny*torch[1]+nz*torch[2]),c=Math.max(0,nx*moon[0]+ny*moon[1]+nz*moon[2]),near=.72+.36*i/w,grit=.94+rnd()*.12;
+  const put=(L,r,g,b,e)=>{L.data[q]=r*grit;L.data[q+1]=g*grit;L.data[q+2]=b*grit;L.data[q+3]=al*e};
+  const y=t*t*near;put(layers[0],84+138*y+92*c**2.2,54+86*y+92*c**2.2,22+20*y+100*c**2.2,1);
+  put(layers[1],255,178,64,Math.min(1,.62*t**2.2*near));put(layers[2],255,240,196,Math.min(1,1.15*Math.max(0,(t-.9)/.1)**1.5+.1*t**6))}
+ const[metal,fire,shine]=layers.map(d=>{const c=mk(w,h);c.getContext('2d').putImageData(d,0,0);return c});
+ // underneath: a shadow, and a dark rim to hold the letters off the scene
+ const base=mk(w,h),b=base.getContext('2d');b.save();b.scale(k,k);b.font=font(F);b.lineJoin='round';b.shadowColor='#000';b.shadowBlur=F*.11*k;b.shadowOffsetY=F*.035*k;b.lineWidth=F*.034;b.strokeStyle='#160b04';rows.forEach((t,i)=>b.strokeText(t,pad,pad+F*.78+i*line));b.restore();b.drawImage(metal,0,0);
+ const tmp=mk(w,h),u=tmp.getContext('2d'),out=cv.getContext('2d');cv.width=w;cv.height=h;Object.assign(cv.style,{width:w/k+'px',height:h/k+'px',margin:`${-pad-F*.09}px 0 0 ${-pad-F*.03}px`});
+ return t=>{const f=.5*Math.sin(t*6.5+1)+.3*Math.sin(t*11.2)+.2*Math.sin(t*18.9);out.globalCompositeOperation='source-over';out.globalAlpha=1;out.clearRect(0,0,w,h);out.drawImage(base,0,0);out.globalCompositeOperation='lighter';
+  out.globalAlpha=.8+.2*f;out.drawImage(fire,0,0);out.globalAlpha=.62+.16*f;out.drawImage(shine,0,0);
+  const p=(t%7)/1.9;if(p<1){const X=w*(1.25-p*1.5),W=w*.17;u.globalCompositeOperation='source-over';u.clearRect(0,0,w,h);u.drawImage(shine,0,0);u.globalAlpha=.5;u.drawImage(fire,0,0);u.globalAlpha=1;u.globalCompositeOperation='destination-in';const g=u.createLinearGradient(X-W,0,X+W,h*.25);g.addColorStop(0,'#0000');g.addColorStop(.5,'#000');g.addColorStop(1,'#0000');u.fillStyle=g;u.fillRect(0,0,w,h);out.globalAlpha=1;out.drawImage(tmp,0,0);out.drawImage(tmp,0,0)}}} // now and then the firelight runs across it
+return{SW,SH,paint,flames,gold}})();
 // put it behind the title. The scene always covers the window: wide windows show all of it, and narrow ones keep the doors in view
-(()=>{const back=$('entry'),fire=$('fire');let k=0,later;
- const fit=()=>{const w=innerWidth,h=innerHeight,{SW,SH}=entrance,s=Math.max(w/SW,h/SH),x=Math.max(w-SW*s,Math.min(0,w*(w>h?.66:.5)-990*s)),y=(h-SH*s)*.4;
+(()=>{const back=$('entry'),fire=$('fire'),word=$('gold');let k=0,later,glow;
+ const fit=()=>{const w=innerWidth,h=innerHeight,{SW,SH}=entrance,tall=h>w,s=tall?w/820:Math.max(w/SW,h/SH), // upright phones: both torches in view, black above and below
+  x=tall?w/2-992*s:Math.max(w-SW*s,Math.min(0,w*.66-990*s)),y=tall?(h-SH*s)*.44:(h-SH*s)*.4,dpr=devicePixelRatio||1;
   for(const c of[back,fire])Object.assign(c.style,{width:SW*s+'px',height:SH*s+'px',left:x+'px',top:y+'px'});
-  const want=Math.min(2.2,Math.max(.6,s*(devicePixelRatio||1)));if(k&&want<k*1.12&&want>k*.6)return; // sharp enough as it is
+  const F=tall?Math.min(w*.152,h*.085):Math.min(w*.0672,h*.1195);glow=entrance.gold(word,['Emperor’s','Labyrinth'],F,Math.min(2,Math.max(1,dpr)),z=>`700 ${z}px Cinzel,Georgia,serif`);
+  const want=Math.min(2.2,Math.max(.6,s*dpr));if(k&&want<k*1.12&&want>k*.6)return; // sharp enough as it is
   k=want;const p=entrance.paint(k);back.width=fire.width=p.width;back.height=fire.height=p.height;back.getContext('2d').drawImage(p,0,0);fire.getContext('2d').scale(k,k)};
- fit();addEventListener('resize',()=>{clearTimeout(later);later=setTimeout(fit,120)});
- (function burn(ms){requestAnimationFrame(burn);if(!$('title').hidden)entrance.flames(fire.getContext('2d'),(ms||0)/1000)})()})();
+ fit();addEventListener('load',()=>document.fonts.load('700 40px Cinzel','Emperor’s').then(fit)); // the fonts are declared further down the page, so the lettering is done again once they are in
+ addEventListener('resize',()=>{clearTimeout(later);later=setTimeout(fit,120)});
+ (function burn(ms){requestAnimationFrame(burn);if($('title').hidden)return;const t=(ms||0)/1000;entrance.flames(fire.getContext('2d'),t);glow(t)})()})();
 </script>
 <!-- Embedded fonts: Cinzel (the game) and EB Garamond (the 33-treasure cutscene).
 

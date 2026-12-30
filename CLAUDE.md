@@ -1,4 +1,4 @@
-# The Emperor's Labyrinth: project notes
+# Emperor's Labyrinth: project notes
 
 Read this first. It records what the code cannot tell you: what the game is for, what the owner
 wants, and where the traps are. **Check it against every change before pushing, and update it when
@@ -20,7 +20,7 @@ octagonal rooms. Each room has three doors marked with random coloured symbols:
 weeds out the pretenders. The owner will write a brief paragraph of lore for the game, with the option to read a full
 short story.
 
-"The Emperor's Labyrinth" is the title everywhere on screen. The repository and the files keep their older names.
+"Emperor's Labyrinth", with no "The", is the title everywhere on screen. The repository and the files keep their older names.
 
 The game takes its premise at face value. The owner asked at the start not to have scepticism about
 ESP's plausibility interjected.
@@ -103,7 +103,7 @@ loaded.
 | Single player | `menu`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
 | Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
-| Title screen | `entrance` (`paint`, `flames`); the menu itself is HTML and CSS (`#title`, `#tmenu`) |
+| Title screen | `entrance` (`paint`, `flames`, `gold`); the menu itself is HTML and CSS (`#title`, `#tmenu`) |
 | Records | `rec` (localStorage key `wizlab`), `score`, `askInitials`, `showScores`, `statue` |
 | Meadow ending | `startMeadow`, `meadow`, `paintMeadow`, `happyTune` |
 | 33-treasure cutscene | `LINES`, `layout`, `say`, `startCut`, `cutscene`, `paintCity`, `paintEarth`, `waterColumn`, `treasureChest` |
@@ -245,9 +245,16 @@ detailed than that picture, more detailed than the wizards. They called the resu
   (`light(shape, moon, fire)`), multiplied together at the end. To relight something, change its last two numbers.
 - `flames` redraws only the fire, every frame. The random numbers are seeded, so the painting is always the same; adding or
   removing something shifts every random detail painted after it.
-- The scene fills the window. Narrow windows keep the doors in view.
+- The scene fills the window, except on an upright phone, where it is zoomed out to show both torches, with black above and below.
+- The layout of the title and buttons follows the owner's sketch at 1920x1080. The moon hangs between the two pines so that it
+  is clear of the title.
+- Verticals lean with the perspective (about -2.6 degrees at the left pier, +1 at the middle of the doors, +5 at the far right), and
+  the emblem over the door lies in the plane of its plaque, which tilts 15 degrees.
 - The buttons' amber (#fab229) is sampled from a flame in the owner's picture, and lightens on hover.
-- Still being designed: the title's own font, which the owner will choose, and some special treatment for it (stone, gold, vines).
+- `gold` draws the title: chiselled gold letters, lit by the torch from the lower right and the sky from the upper left. It
+  flickers, and firelight runs across it every seven seconds. **On trial:** the owner may drop it for another treatment (carved stone,
+  stone with gold inlay). The title's own font is also still to be chosen; for now it is Cinzel.
+- The fonts are declared after this script, so the lettering is drawn again once the page has loaded.
 
 ## The figures behind the cutscene
 

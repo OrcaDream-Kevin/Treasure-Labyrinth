@@ -1,4 +1,4 @@
-# The Emperor's Labyrinth
+# Emperor's Labyrinth
 
 A simple psi-training game. Pick one of three doors, find treasure, and stay ahead of what lives in the labyrinth.
 
