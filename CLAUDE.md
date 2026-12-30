@@ -299,7 +299,7 @@ Phones are left at their own size, and upright ones get the class `tall`.
 |---|---|
 | Debug: 14 bots | Full multiplayer match played by bots |
 | Debug: floor 33 | Last room with 15 treasures, to reach the meadow (the spider can still win) |
-| Debug: choose from 7 wizards | The old selection screen. Its Reload button re-rolls the wizards but not the labyrinth (`rollPicks`) |
+| Debug: choose from 4 wizards | The old selection screen: a row of four, each with the view from behind below. Its Reload button re-rolls the wizards but not the labyrinth (`rollPicks`) |
 | Debug: 33 treasure scene | Jumps into the cutscene |
 
 All of them record real runs and scores, on the owner's wishes for the bots and the floor-33 button.
@@ -339,8 +339,10 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 ## Open items
 
 **The statues will be replaced by portraits**, so disregard any flaws in them. The spider and the Minotaur will be rebuilt from the ground up.
+The rooms, hallways and treasure are also still in their raw first form. The title screen and the wizards are close to final, and set the standard.
 
-**Next: the first screen of the game itself**, which the owner wants to design. Also to come: the lore paragraph, with the short story
+**Next: a brief, skippable cutscene** that plays on "Enter Labyrinth" and again when the player starts over after losing. Then the
+first screen of the game itself, which the owner wants to design. Also to come: the lore paragraph, with the short story
 behind it.
 
 Wizards, a to-do list from the owner, who is stepping away from character design for a while:
@@ -349,7 +351,7 @@ Wizards, a to-do list from the owner, who is stepping away from character design
 - Robe styles.
 - Lantern styles.
 - Crown styles.
-- Facets for the crown's jewels (the staff's `jewel` is the standard to match).
+- Facets for the crown's small red jewels, perhaps (the middle one, `bigGem`, now uses the staff's `jewel`).
 - Afro hairstyles for darker-skinned wizards: short natural hair, neat thin braids, dreadlocks, none big enough to interfere with hats.
 - A pulsing orb of energy in the hand, as the 1 in 20 held item.
 - Many more titles (`Y`). The owner curates the list.

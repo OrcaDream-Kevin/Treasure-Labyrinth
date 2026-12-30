@@ -97,8 +97,8 @@ def reload_wizards(b):
     names = "[...document.querySelectorAll('.pick')].map(b=>b.textContent).join()"
     before, rooms = g.evaluate(names), g.evaluate("JSON.stringify(pending)")
     g.click('#reload')
-    check('Reload brings seven new wizards and keeps the labyrinth', g.evaluate(names) != before and
-          g.evaluate("document.querySelectorAll('.pick').length") == 7 and g.evaluate("JSON.stringify(pending)") == rooms)
+    check('Reload brings four new wizards and keeps the labyrinth', g.evaluate(names) != before and
+          g.evaluate("document.querySelectorAll('.pick').length") == 4 and g.evaluate("JSON.stringify(pending)") == rooms)
     g.click('.pick')
     check('a reloaded wizard can be chosen', g.evaluate("W.state=='room'"))
 

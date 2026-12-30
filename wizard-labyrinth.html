@@ -24,7 +24,7 @@ canvas{display:block}#game{width:100%;height:100%;touch-action:manipulation}
 button{font:inherit;color:var(--ink);background:#2a201b;border:1px solid #7a6343;border-radius:6px;padding:8px 14px;cursor:pointer}
 button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #e8b84a66}
 .row{display:flex;gap:8px;justify-content:center;width:100%}
-#picks{flex-wrap:wrap;justify-content:center}.pick{flex:0 1 calc(25% - 8px);min-width:104px;padding:6px;font-size:14px}.pick canvas{width:100%}
+#picks{display:grid;grid-template-columns:repeat(4,1fr)}#stage.tall .pick{padding:3px;font-size:10px}.pick{min-width:0;padding:6px;font-size:14px}.pick canvas{width:100%}
 #dead{background:#5c0c0c}.runs{position:absolute;left:10px;top:10px;font-size:13px}
 /* the title screen fills the window; the menu's amber is sampled from the torch flames */
 #title:not([hidden]){position:fixed;display:block;padding:0;overflow:hidden;text-align:left;background:#0a1226}#title>canvas{position:absolute}#tshade{position:absolute;inset:0;background:radial-gradient(ellipse 44% 40% at 8% 62%,#040814a8,#04081460 55%,#04081400)}
@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 <div id="wrap">
 <canvas id="game" width="720" height="720"></canvas>
 <div class="scr" id="start" hidden><h1>Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
-<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Enter Labyrinth</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgpick">Debug: choose from 7 wizards</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
+<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Enter Labyrinth</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgpick">Debug: choose from 4 wizards</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
 <div class="scr" id="dead" hidden></div>
 <div class="scr" id="lobby" hidden><h2>Each player, choose your control buttons.</h2><div id="schemes"></div><p>Press Enter When Ready.</p><button id="lback">Back</button><small>Tip: For a large number of players, a single computer can accommodate multiple keyboards.</small></div>
 <div class="scr" id="setup" hidden><h2 id="stitle"></h2><h3 id="sprompt"></h3><div id="ssub"></div><small>Adjacent Keys Recommended</small><div class="row" id="squares"></div><div id="serr"></div><div class="row"><button id="sok">OK</button><button id="scancel">Cancel</button></div></div>
@@ -196,11 +196,15 @@ function diamond(c,x,y){const p=rhombus(x,y,...DIA),facet=(i,f)=>poly(c,[[x,y],p
 // and the lower left of the ornament
 function onLitGold(c,draw){c.save();c.beginPath();c.moveTo(-7.8/1.1,-120);c.lineTo(30,-120);c.lineTo(18,CE-1.8);c.lineTo(6,CY-1.8);c.lineTo(-6,CY-1.8);c.lineTo(-7.8/1.1,CY-1.7);c.closePath();c.clip();draw();c.restore()}
 function onLitOrnament(c,draw){c.save();for(const[dx,dy]of[[0,0],[1,-1]]){c.beginPath();for(const[x,y,r]of ORNAMENT){c.moveTo(x+dx+r,y+dy);c.arc(x+dx,y+dy,r,0,Math.PI*2)}c.clip()}draw();c.restore()}
+// the big gem in the middle: the staff's jewel, upright and stretched to an oval, in a dark setting
+const BIG=[3.5,4.6],octagon=(x,y,rx,ry)=>[...Array(8)].map((_,i)=>{const a=(i+.5)*Math.PI/4;return[x+Math.cos(a)*rx,y+Math.sin(a)*ry]});
+function bigGem(c,x,y,robe){const[rx,ry]=BIG;poly(c,octagon(x,y,rx+.42,ry+.46),'#4a3510');
+ c.save();c.translate(x,y);c.scale(rx/4.15,ry/4.15);poly(c,octagon(0,0,4.15,4.15),'#1b1712');jewel(c,0,0,4.15,robe,-Math.PI/4,.5);c.restore()}
 function gems(c,w){c.save();c.translate(0,-LIFT);c.scale(1.1,1);const y=CY-5,top=-97.8;
- const ovals=[[0,y+1.65-4.29,3.25,4.29,w.robe],...[-1,1].map(d=>[d*9.5,y,1.65/1.1,1.65,RED])],side=[-15.7,15.7];
- onLitGold(c,()=>{for(const[x,yy,rx,ry]of ovals)oval(c,x-.5,yy+.5,rx,ry,SHADE);for(const x of side)poly(c,rhombus(x-.3,y+.8,...SETTING),SHADE)});
+ const mid=y-2.64,ovals=[-1,1].map(d=>[d*9.5,y,1.65/1.1,1.65,RED]),side=[-15.7,15.7];
+ onLitGold(c,()=>{poly(c,octagon(-.6,mid+.7,BIG[0]+.42,BIG[1]+.46),SHADE);for(const[x,yy,rx,ry]of ovals)oval(c,x-.5,yy+.5,rx,ry,SHADE);for(const x of side)poly(c,rhombus(x-.3,y+.8,...SETTING),SHADE)});
  onLitOrnament(c,()=>poly(c,rhombus(-.3,top+.3,...SETTING),SHADE));
- for(const o of ovals)gem(c,...o);for(const x of side)diamond(c,x,y+.5);diamond(c,0,top);c.restore()}
+ bigGem(c,0,mid,w.robe);for(const o of ovals)gem(c,...o);for(const x of side)diamond(c,x,y+.5);diamond(c,0,top);c.restore()}
 // a bald head is narrower than one with hair, so the crown shrinks towards the middle of its bottom edge,
 // keeping a slight overhang for the thickness of the metal
 const BALD_FIT=.83,fit=(c,w)=>{if(w.len===0){c.translate(0,CY-LIFT);c.scale(BALD_FIT,BALD_FIT);c.translate(0,LIFT-CY)}};
@@ -291,10 +295,10 @@ function staff(c,w,x=0,y=0,turn=0,flip=1){c.save();c.translate(x,y);c.rotate(tur
  c.restore()}
 function trace2(c,p,dx,dy){p.forEach(([a,b],i)=>i?c.lineTo(a+dx,b+dy):c.moveTo(a+dx,b+dy));c.closePath()}
 // a cut gem in the colour of the robe. The far side shows through the flat top, and light that enters on the lit side
-// (angle `sun`) comes out as a glow on the other
-function jewel(c,x,y,r,robe,sun){const[h,s,l]=(robe.match(/[\d.]+/g)||[]).map(Number),ok=robe.startsWith('hsl'),dark=!ok||l<10,pale=ok&&l>90,mid=dark?20:pale?80:30+l*.5,sat=dark?14:pale?22:72;
+// (angle `sun`) comes out as a glow on the other. `turn` is how far it is rotated, in facets
+function jewel(c,x,y,r,robe,sun,turn=.25){const[h,s,l]=(robe.match(/[\d.]+/g)||[]).map(Number),ok=robe.startsWith('hsl'),dark=!ok||l<10,pale=ok&&l>90,mid=dark?20:pale?80:30+l*.5,sat=dark?14:pale?22:72;
  const col=(k,a=1)=>`hsla(${ok?h:0},${sat}%,${Math.max(4,Math.min(97,mid+k))}%,${a})`,N=8,ring=(q,o)=>[...Array(N)].map((_,i)=>{const a=(i+o)*Math.PI*2/N;return[x+Math.cos(a)*q,y+Math.sin(a)*q]});
- const P=ring(r,.25),T=ring(r*.6,.75),lit=p=>{const mx=p.reduce((a,q)=>a+q[0],0)/3-x,my=p.reduce((a,q)=>a+q[1],0)/3-y;return Math.cos(Math.atan2(my,mx)-sun)};
+ const P=ring(r,turn),T=ring(r*.6,turn+.5),lit=p=>{const mx=p.reduce((a,q)=>a+q[0],0)/3-x,my=p.reduce((a,q)=>a+q[1],0)/3-y;return Math.cos(Math.atan2(my,mx)-sun)};
  poly(c,P,col(-8,.55)); // you can see through it a little
  for(let i=0;i<N;i++){const j=(i+1)%N;for(const[f,k]of[[[P[i],P[j],T[i]],0],[[T[i],T[j],P[j]],i%2?9:-6]]){const v=lit(f);poly(c,f,col(k+(v>0?30*v*v:34*v*v*v*v-14*Math.sin(-v*Math.PI)),.88))}}
  const deep=[x-Math.cos(sun)*r*.14,y-Math.sin(sun)*r*.14]; // the point underneath, seen through the top
@@ -840,9 +844,11 @@ let pending;
 function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=true;pending=newRooms()}
 // begin a run with whichever wizard turns up
 function enterLabyrinth(){$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)))}
-// the debug screen of wizards to choose from. Its Reload button calls this again; the labyrinth itself stays the same
+// the debug screen of wizards to choose from, each from the front and, below that, from behind. Its Reload button calls this again; the labyrinth itself stays the same
 function rollPicks(){$('picks').innerHTML='';const taken=rec.list.map(e=>e.name);
- for(let i=0;i<7;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button'),c=document.createElement('canvas');b.className='pick';portrait(c,x=>wizard(x,w,60,160,1.3,true,false,0,{reach:.66}),w.item==LANTERN);b.append(c,w.name);b.onclick=()=>start(w);$('picks').append(b)}}
+ for(let i=0;i<4;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button');b.className='pick';
+  for(const front of[true,false]){const c=document.createElement('canvas');portrait(c,x=>wizard(x,w,60,160,1.3,front,false,0,{reach:.66}),w.item==LANTERN);b.append(c)}
+  b.append(w.name);b.onclick=()=>start(w);$('picks').append(b)}}
 // a small picture, drawn in a space of 120 by 170 but at the full sharpness of the screen, and again if its size changes
 function portrait(c,draw,live){let made=0;c.style.aspectRatio='120/170';const paint=()=>{if(made&&!c.isConnected)return removeEventListener('stagefit',paint);const k=Math.min(6,c.clientWidth*STAGE.scale*(window.devicePixelRatio||1)/120),wide=Math.round(120*k);
  if(!wide||wide==made)return;made=c.width=wide;c.height=Math.round(170*k);const x=c.getContext('2d');x.scale(k,k);draw(x)};new ResizeObserver(paint).observe(c);addEventListener('stagefit',paint);
@@ -861,7 +867,7 @@ $('hsb').onclick=()=>{audio();showScores()};
 $('dbg33').onclick=()=>{$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)));W.n=32;W.k=15;W.hoard=[...Array(15)].map(()=>R(4))};
 $('dbgcut').onclick=()=>{$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)));W.n=33;W.k=33;startCut()};
 $('choose').onclick=enterLabyrinth;
-// debug: choose from seven wizards
+// debug: choose from four wizards
 $('dbgpick').onclick=()=>{audio();$('title').hidden=true;rollPicks();$('start').hidden=false};
 $('home').onclick=()=>{$('start').hidden=true;$('title').hidden=false};
 function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*720/r.height;return WALLS.findIndex(q=>{path(g,doorShape(q));return g.isPointInPath(x*RES,y*RES)})}
