@@ -302,14 +302,22 @@ The owner's plan, for single player only, on "Enter Labyrinth" and again when st
 5. At the threshold the wizard is 1/3 the height of the doors. Then a couple of torches on the walls blaze to life, yellow-orange.
    The wizard walks down the hallway, towards and past (under) the camera and out of sight, with the game's footstep sound.
    Only the front view of the rolled wizard is needed, with no 3D effects.
-6. Just as the wizard passes out of sight, the Minotaur stomps into view outside the door, all silhouette with glowing red eyes,
-   lifts his fist and his battle axe, raises his head and roars. Cut to the first room.
+6. The Minotaur falls from the hole in the ceiling and does a little animation, which the owner will describe. (This replaces his
+   first plan, in which the Minotaur stomped into view outside the door as a silhouette with glowing red eyes, lifted fist and
+   axe, and roared.) Then cut to the first room.
 
-The camera is level with the middle of the doors. `opening-scene.html` is the set so far, laid out in three dimensions
-(1 unit = a wizard's height) and projected: `opening.paint(k,{deg,torches})` paints it with the doors open to any angle and works out the
-torchlight for every point; `opening.at(x,y,z)` says where a point of the hallway falls on the screen. Open it with `?open=0` to
-`?open=90`, and `?torches=side` for torches on the side walls. The owner is still choosing between the two places for the torches.
-Still to do there: the unlit state (night light only), and speed (the light map is worked out afresh for each angle).
+`opening-scene.html` is the set so far, laid out in three dimensions (1 unit = a wizard's height) and projected. `opening.paint(k,{deg,lit})`
+paints it with the doors open to any angle and the hallway's torches on or off, and works out the light for every point;
+`opening.at(x,y,z)` says where a point falls on the screen. Open it with `?open=0` to `?open=90` and `?torches=off`.
+
+- Settled by the owner: the torches flank the door; the wizard's scale; flames plainer than the title screen's (three flat shapes).
+- The camera is high and tilted down (`EYE`, `TILT`). The tilt is worked out so that the top of the frame touches the same spot of the
+  ceiling as in the first version, which was level with the middle of the doors. The hole is there, 2/3 as wide as the doorway and partly out of frame.
+- The owner placed the view by the joints of the end wall (`ROWS`), counting from the top of the arch: peaks at the 4th, the forest's far edge
+  lost in mist at the 5th, and the far edge of the stone ground at the 2nd from the bottom. No road and no moon. The forest goes from
+  single pines to one mass, and the haze leaves the outlines of the mountains showing.
+- Still to do: speed. Everything, light included, is painted afresh for each angle, which takes too long to do every frame. The landscape does not
+  change, so paint it once.
 
 ## The figures behind the cutscene
 

@@ -6,23 +6,30 @@
 // the game yet. The stone, wood and fire are painted as on the title screen (see `entrance` in wizard-labyrinth.html).
 //
 // The hallway is laid out in three dimensions and projected. The unit is a wizard's height, so the doors are 3 high. x runs right,
-// y up from the floor, z away from us; z = 0 is the inner face of the end wall. The camera is level with the middle of the doors.
+// y up from the floor, z away from us; z = 0 is the inner face of the end wall. The camera is high and looks down a little. It was set
+// by eye against the joints of the end wall (ROWS): anything as high as the camera, however far off, lines up with the wall at y = EYE.
 const opening=(()=>{
 const W=1600,H=900,CX=800,CY=450;
-const S0=146,EYE=1.5,CAM=8,F=S0*CAM;          // S0: pixels per unit at the end wall; CAM: how far away that wall is
+const S0=146,EYE=2.5,CAM=8,F=S0*CAM;          // S0: pixels per unit at the end wall; EYE: the camera's height; CAM: how far away that wall is
+const TILT=8.23*Math.PI/180,TC=Math.cos(TILT),TS=Math.sin(TILT); // looking down, so that the same spot of the ceiling as before touches the top of the frame
 const HALL=2.5,SPRING=2.2,RISE=1.75;          // half the hallway's width; where the arch starts; how far it rises
 const DOOR=1.23,TALL=3,THICK=.5;              // half the doorway's width, its height, the thickness of the wall
-const at=(x,y,z)=>{const s=F/(CAM+z);return[CX+x*s,CY-(y-EYE)*s]},scaleAt=z=>F/(CAM+z)/S0;
+const depth=(y,z)=>(CAM+z)*TC-(y-EYE)*TS,at=(x,y,z)=>{const s=F/depth(y,z);return[CX+x*s,CY-((y-EYE)*TC+(CAM+z)*TS)*s]},scaleAt=(z,y=EYE)=>F/depth(y,z)/S0;
 const arch=x=>SPRING+RISE*Math.sqrt(Math.max(0,1-(x/HALL)**2));
-// where the torches hang. x, y, z is the middle of the fire
-const TORCHES={end:[-1,1].map(d=>({d,x:d*1.9,y:2.02,z:-.3})),side:[-1,1].map(d=>({d,x:d*2.12,y:2.02,z:-1.9}))};
+const ROWS=[0,.5,.93,1.42,1.86,2.34,2.76,3.2]; // the joints of the end wall
+const HOLE={x:DOOR*2/3,z0:-.5,z1:-2.3};        // the hole in the ceiling: 2/3 as wide as the doorway, and running out of the top of the frame
+const GROUND=-.85;                            // the flat stone at the foot of the stairs outside
+const TORCHES=[-1,1].map(d=>({d,x:d*1.9,y:2.02,z:-.3})); // the middle of each fire
 let seed=7;const rnd=(a=0,b=1)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
 
 // ---- light: for every point of the picture, find what is there, then add up what falls on it
-function lightMap(c,deg,torches){const n=2,w=W/n,h=H/n,im=c.createImageData(w,h),a=deg*Math.PI/180,C=Math.cos(a),S=Math.sin(a);
+function lightMap(c,deg,lit){const n=2,w=W/n,h=H/n,im=c.createImageData(w,h),a=deg*Math.PI/180,C=Math.cos(a),S=Math.sin(a);
  const lamp=(p,N,t)=>{const l=[t.x-p[0],t.y-p[1],t.z-p[2]],d=Math.hypot(...l),f=(l[0]*N[0]+l[1]*N[1]+l[2]*N[2])/d;return Math.max(0,.34+.66*f)/(1+(d/1.3)**2)};
  const corner=d=>1-.42*Math.exp(-Math.max(0,d)/.2); // corners gather shadow
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=(i*n+n/2-CX)/F,v=-(j*n+n/2-CY)/F,k=(j*w+i)*4;let p,N,dim=1,out=false,moon=0;
+ const gap=Math.min(1,(1-C)*1.5); // how much of the night the doors let in
+ // the open doorway as a soft, cold lamp
+ const night=(p,N)=>{const l=[Math.max(-.7,Math.min(.7,p[0]))-p[0],1.7-p[1],-p[2]+.02],d=Math.hypot(...l);return Math.max(0,(l[0]*N[0]+l[1]*N[1]+l[2]*N[2])/d)*Math.max(0,l[2]/d)/(.35+d*d*.32)*gap};
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u0=(i*n+n/2-CX)/F,v0=-(j*n+n/2-CY)/F,fz=TC+v0*TS,u=u0/fz,v=(v0*TC-TS)/fz,k=(j*w+i)*4;let p,N,dim=1,out=false,moon=0,warm=0;
   const X=u*CAM,Y=EYE+v*CAM;
   if(Math.abs(X)<=HALL&&Y>=0&&Y<=arch(X)){
    if(Math.abs(X)<DOOR&&Y<TALL){ // through the doorway: its sides, then the doors, then the open air
@@ -34,18 +41,21 @@ function lightMap(c,deg,torches){const n=2,w=W/n,h=H/n,im=c.createImageData(w,h)
      if(z!==null){const y=EYE+v*(CAM+z);if(y>=.02&&y<=TALL-.02){p=[u*(CAM+z),y,z];N=[-e*S,0,-C];dim=1.7;moon=.5}else out=true}else out=true}}
    else{p=[X,Y,0];N=[0,0,-1];dim=corner(HALL-Math.abs(X))*corner(Y)*corner((arch(X)-Y)*.8)}}
   else{ // the floor, a side or the vault: whichever the line of sight meets first
-   let best=1e9;if(v<0){const t=-EYE/v,x=u*t;if(Math.abs(x)<=HALL){best=t;N=[0,1,0];p=[x,0,t-CAM];dim=corner(HALL-Math.abs(x))*corner(-(t-CAM));moon=Math.abs(x)<1.5?Math.max(0,1-(-(t-CAM))/3.4)*Math.max(0,1-Math.max(0,Math.abs(x)-.55)/.8):0}}
+   let best=1e9;if(v<0){const t=-EYE/v,x=u*t;if(Math.abs(x)<=HALL){best=t;N=[0,1,0];p=[x,0,t-CAM];dim=corner(HALL-Math.abs(x))*corner(-(t-CAM));warm=Math.exp((t-CAM)/.7)*Math.max(0,1-Math.max(0,Math.abs(x)-.7)/.6)*gap}}
    if(best==1e9){const t=HALL/Math.abs(u),y=EYE+v*t;if(y<=SPRING&&y>=0){p=[u*t,y,t-CAM];N=[-Math.sign(u),0,0];dim=corner(y)*corner(-(t-CAM))}
-    else{const A=(u/HALL)**2+(v/RISE)**2,B=2*v*(EYE-SPRING)/RISE**2,D=((EYE-SPRING)/RISE)**2-1,q=(-B+Math.sqrt(B*B-4*A*D))/2/A;p=[u*q,EYE+v*q,q-CAM];const g=[-p[0]/HALL**2,-(p[1]-SPRING)/RISE**2],l=Math.hypot(...g);N=[g[0]/l,g[1]/l,0];dim=corner(-(q-CAM))}}}
+    else{const A=(u/HALL)**2+(v/RISE)**2,B=2*v*(EYE-SPRING)/RISE**2,D=((EYE-SPRING)/RISE)**2-1,q=(-B+Math.sqrt(B*B-4*A*D))/2/A;p=[u*q,EYE+v*q,q-CAM];const g=[-p[0]/HALL**2,-(p[1]-SPRING)/RISE**2],l=Math.hypot(...g);N=[g[0]/l,g[1]/l,0];dim=corner(-(q-CAM));
+     if(Math.abs(p[0])<HOLE.x&&p[2]<HOLE.z0&&p[2]>HOLE.z1){ // up into the hole: its far side, or one of its flanks
+      const f=CAM+HOLE.z0,s=HOLE.x/Math.abs(u),m=Math.min(f,s);p=[u*m,EYE+v*m,m-CAM];N=f<s?[0,0,-1]:[-Math.sign(u),0,0];dim=.62*Math.exp(-Math.max(0,p[1]-3.86)/.34)}}}}
   let r=255,g=255,b=255;
-  if(!out){let I=0;for(const t of torches)I+=lamp(p,N,t);I=1-Math.exp(-I*dim*2.3);const far=Math.max(0,Math.min(1,(-p[2])/6.4)),amb=(1-.62*far)*dim; // darker towards us
-   r=26*amb+I*250+moon*14;g=27*amb+I*122+I*I*82+moon*25;b=40*amb+I*44+I*I*62+moon*52}
+  if(!out){const far=Math.max(0,Math.min(1,(-p[2])/6.4)),E=p[2]<0?night(p,N)*Math.min(1,dim*1.3):moon*gap*.55;
+   if(lit){let I=0;for(const t of TORCHES)I+=lamp(p,N,t);I=1-Math.exp(-I*dim*2.3);const amb=(1-.62*far)*dim; // darker towards us
+    r=26*amb+I*250+E*18;g=27*amb+I*122+I*I*82+E*32;b=40*amb+I*44+I*I*62+E*62}
+   else{const amb=(1-.75*far)*dim*(.25+.75*gap);r=27*amb+E*92+warm*44;g=33*amb+E*132+warm*22;b=54*amb+E*205+warm*6}}
   im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=255}
  const s=document.createElement('canvas');s.width=w;s.height=h;s.getContext('2d').putImageData(im,0,0);return s}
 
-function paint(k,{deg=70,torches='end'}={}){
+function paint(k,{deg=70,lit=true}={}){
  const cv=document.createElement('canvas');cv.width=W*k;cv.height=H*k;const A=cv.getContext('2d');A.scale(k,k);A.lineJoin=A.lineCap='round';seed=11;
- const lamps=TORCHES[torches];
  const trace=(p,c=A)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()};
  const fill=(p,f)=>{trace(p);A.fillStyle=f;A.fill()};
  const stroke=(p,s,w)=>{A.beginPath();p.forEach((q,i)=>i?A.lineTo(...q):A.moveTo(...q));A.strokeStyle=s;A.lineWidth=w;A.stroke()};
@@ -68,36 +78,39 @@ function paint(k,{deg=70,torches='end'}={}){
  // rows of blocks with staggered joints, between u0 and u1
  const course=(to,u0,u1,v0,v1,len,s,o)=>{let u=u0-rnd(0,len*.8);while(u<u1){const l=len*rnd(.72,1.3),a=Math.max(u0,u),b=Math.min(u1,u+l);if(b-a>.12)block(to,[a,v0,u1-b<.14?u1:b,v1],typeof s=='function'?s((a+b)/2):s,o);if(u1-b<.14)break;u+=l}};
 
- // ---- outdoors, at the wizards' level of detail: flat shapes and black lines. The horizon is level with the camera
+ // ---- outdoors, at the wizards' level of detail: flat shapes and black lines. Each part lines up with a joint of the end wall:
+ // the peaks with the 4th from the top, the far edge of the forest with the 5th, and the edge of the stone with the 2nd from the bottom
  A.fillStyle='#000';A.fillRect(0,0,W,H);
- {const hole=[at(-DOOR,TALL,THICK),at(DOOR,TALL,THICK),at(DOOR,0,THICK),at(-DOOR,0,THICK)];within(hole,()=>{
-  let g=A.createLinearGradient(0,240,0,452);g.addColorStop(0,'#0c1838');g.addColorStop(.55,'#1c3868');g.addColorStop(1,'#4a74aa');A.fillStyle=g;A.fillRect(600,230,400,430);
-  for(let i=0;i<46;i++){A.fillStyle=`rgba(225,235,255,${rnd(.35,.95)})`;const s=rnd(.8,2);A.fillRect(rnd(625,975),rnd(244,385),s,s)}
-  for(const[x,y,w]of[[700,372,120],[850,392,150],[930,346,90]]){A.fillStyle='#9ebee826';A.beginPath();A.ellipse(x,y,w*.5,3.2,0,0,7);A.ellipse(x+w*.2,y+5,w*.32,2.4,0,0,7);A.fill()}
-  const ridge=(pts,c,line,lw=1)=>{const p=pts.flatMap((a,i)=>i+1<pts.length?[...Array(5)].map((_,m)=>{const q=mix(a,pts[i+1],m/5);return[q[0],q[1]+(m?rnd(-1.8,1.8):0)]}):[a]);fill([...p,[1000,700],[600,700]],c);if(line)stroke(p,line,lw)};
-  ridge([[600,436],[648,424],[682,408],[708,419],[742,432],[788,440],[826,428],[858,412],[880,402],[912,421],[950,432],[1000,428]],'#34598c','#1a2c50',1.2);
-  fill([[880,403],[912,422],[950,433],[950,450],[905,446],[893,432],[884,420]],'#4169a0'); // starlight on the right-hand slopes
-  ridge([[600,462],[650,452],[700,456],[745,464],[790,470],[850,462],[905,450],[950,454],[1000,460]],'#274677','#14233f',1.2);
-  g=A.createLinearGradient(0,448,0,520);g.addColorStop(0,'#86aedc00');g.addColorStop(.5,'#86aedc50');g.addColorStop(1,'#86aedc00');A.fillStyle=g;A.fillRect(600,448,400,72);
-  // pines in ranks, larger and darker as they come nearer up the slope
-  const pine=(x,y,h,c,hi,lw)=>{const L=[],n=5;for(let i=0;i<n;i++){const u=(i+1)/n,r=h*.29*Math.pow(u,.85);L.push([r*.94+rnd(0,r*.12),y-h+h*.9*u+rnd(0,h*.02)],[r*.5,y-h+h*.9*u-h*.03])}
-   const p=[[x,y-h],...L.map(([r,q])=>[x+r,q]),[x+h*.04,y-h*.13],[x+h*.04,y],[x-h*.04,y],[x-h*.04,y-h*.13],...L.slice().reverse().map(([r,q])=>[x-r,q])];fill(p,c);
-   within(p,()=>fill([[x+h*.02,y-h],[x+h*.4,y-h*.1],[x+h*.12,y-h*.08],[x+h*.07,y-h*.5]],hi));if(lw)stroke([...p,p[0]],'#050a16',lw)};
-  ridge([[600,498],[680,490],[760,502],[830,506],[910,494],[1000,488]],'#1d3660');
-  for(let i=0;i<34;i++)pine(606+i*12+rnd(-4,4),500+rnd(-4,7),rnd(17,27),'#1b335c','#28487a',0);
-  ridge([[600,524],[670,518],[740,532],[800,540],[870,530],[1000,512]],'#152848');
-  // the road, winding down through the trees
-  const road=(l,c)=>{const a=l.map(([x,y,w])=>[x-w,y]),b=l.map(([x,y,w])=>[x+w,y]).reverse();fill([...a,...b],c)};
-  for(let i=0;i<18;i++){const x=612+i*22+rnd(-6,6);if(Math.abs(x-806)>26)pine(x,538+rnd(-6,8),rnd(32,48),'#142746','#21406e',.9)}
-  const K=[[820,512,1.5],[834,524,2.5],[806,534,4],[772,544,5.5],[790,558,8],[832,570,11],[830,588,15],[790,606,20],[790,630,27]],R=[];
-  for(let i=0;i+1<K.length;i++)for(let m=0;m<8;m++){const f=m/8,q=[K[Math.max(0,i-1)],K[i],K[i+1],K[Math.min(K.length-1,i+2)]];R.push([0,1,2].map(k=>.5*(2*q[1][k]+(q[2][k]-q[0][k])*f+(2*q[0][k]-5*q[1][k]+4*q[2][k]-q[3][k])*f*f+(3*q[1][k]-q[0][k]-3*q[2][k]+q[3][k])*f**3)))}
-  road(R,'#57586e');road(R.map(([x,y,w])=>[x+w*.3,y,w*.62]),'#6a6a80');stroke(R.map(([x,y,w])=>[x-w,y]),'#050a16',1.2);stroke(R.map(([x,y,w])=>[x+w,y]),'#050a16',1.2);
-  fill([[600,566],[660,560],[706,578],[742,604],[760,640],[600,660]],'#0f1c34');fill([[1000,552],[930,556],[890,572],[858,600],[846,640],[1000,660]],'#0f1c34');
-  for(const[x,y,h]of[[722,604,64],[692,600,82],[748,618,48],[884,600,70],[916,604,92],[862,616,46]])pine(x,y,h,'#0f1f3a','#1d3862',1.3);
-  // boulders beside the head of the stairs, catching the torchlight
-  const rock=(p,lit,top)=>{fill(p,'#3b3a4c');fill(lit,'#a8663f');fill(top,'#d38a50');stroke([...p,p[0]],'#07050a',2)};
-  rock([[640,640],[650,606],[676,590],[708,596],[728,616],[734,640]],[[676,590],[708,596],[728,616],[734,640],[700,640],[694,612]],[[676,590],[708,596],[726,614],[694,611]]);
-  rock([[868,640],[874,618],[896,600],[930,596],[956,612],[964,640]],[[868,640],[874,618],[896,600],[908,614],[902,640]],[[896,600],[930,596],[940,608],[908,614],[876,617]]);
+ {const hole=[at(-DOOR,TALL,THICK),at(DOOR,TALL,THICK),at(DOOR,0,THICK),at(-DOOR,0,THICK)],row=n=>at(0,ROWS[n],0)[1],PEAK=row(5),MIST=row(4),STONE=row(2),x0=600,x1=1000;within(hole,()=>{
+  let g=A.createLinearGradient(0,210,0,MIST);g.addColorStop(0,'#0b1634');g.addColorStop(.5,'#1a3463');g.addColorStop(1,'#5480b4');A.fillStyle=g;A.fillRect(x0,190,400,500);
+  for(let i=0;i<34;i++){A.fillStyle=`rgba(225,235,255,${rnd(.35,.95)})`;const s=rnd(.8,2);A.fillRect(rnd(625,975),rnd(212,PEAK-26),s,s)}
+  // the mountains: sheer, angular peaks. Each has a dark side and a lit one, split along a crooked ridge
+  const range=(peaks,base,dark,light,edge)=>{for(const[x,y,l,r,k]of peaks){const h=base-y,L=[[x-l,base],[x-l*.62,y+h*.63],[x-l*.5,y+h*.6],[x-l*.27,y+h*.25],[x-l*.17,y+h*.22]],R=[[x+r*.14,y+h*.2],[x+r*.25,y+h*.24],[x+r*.46,y+h*.58],[x+r*.6,y+h*.62],[x+r,base]];
+    fill([...L,[x,y],...R],dark);fill([[x,y],...R,[x+k*2.1,base],[x+k*.9,y+h*.66],[x+k*1.5,y+h*.44],[x+k*.2,y+h*.27]],light);
+    fill([[x-l*.17,y+h*.22],[x-l*.05,y+h*.46],[x-l*.3,y+h*.8],[x-l*.27,y+h*.25]],light+'70');stroke([...L,[x,y],...R],edge,1.3)}};
+  range([[668,PEAK+15,92,84,9],[752,PEAK+9,70,88,-7],[850,PEAK+17,90,64,8],[928,PEAK+7,78,96,-8]],MIST+30,'#3f679f','#5b87bd','#294876');
+  range([[600,PEAK+20,70,84,8],[694,PEAK+1,88,62,11],[738,PEAK+25,46,60,-5],[798,PEAK+10,50,60,8],[872,PEAK-2,60,58,-9],[914,PEAK+22,46,60,7],[976,PEAK+3,72,70,8]],MIST+34,'#22406f','#44709f','#101f3b');
+  // the forest. Pines stand in ranks, smaller, closer and plainer with distance, until they are one dark mass that the mist takes
+  const tone=(a,b,u)=>rgbs(mix(a,b,u)),rgbs=a=>`rgb(${a.map(Math.round)})`,NEAR=[14,29,55],FAR=[74,112,160],near=46;
+  g=A.createLinearGradient(0,MIST-2,0,STONE);g.addColorStop(0,rgbs(FAR));g.addColorStop(.3,rgbs(mix(FAR,NEAR,.62)));g.addColorStop(1,'#0a1428');A.fillStyle=g;A.fillRect(x0,MIST-1,400,STONE-MIST+60);
+  const pine=(x,y,h,c,hi,line)=>{if(h<7){fill([[x,y-h],[x+h*.3,y],[x-h*.3,y]],c);return}
+   const n=h>20?5:h>12?4:3,L=[];for(let i=0;i<n;i++){const v=(i+1)/n,q=h*.28*Math.pow(v,.85);L.push([q*rnd(.92,1.08),y-h+h*.94*v],[q*.52,y-h+h*.94*v-h*.035])}
+   const p=[[x,y-h],...L.map(([a,b])=>[x+a,b]),...L.slice().reverse().map(([a,b])=>[x-a,b])];fill(p,c);within(p,()=>fill([[x+h*.02,y-h],[x+h*.4,y],[x+h*.12,y],[x+h*.07,y-h*.5]],hi));if(line)stroke([...p,p[0]],line,Math.min(1.3,h/30))};
+  for(let y=MIST+1;y<STONE+near*.95;){const u=Math.min(1,(y-MIST)/(STONE+near*.6-MIST)),h=2.6+(near-2.6)*Math.pow(u,1.12),near01=Math.pow(u,.55);
+   for(let x=x0+rnd(0,h*.4);x<x1;x+=h*rnd(.3,.46)){const s=h*rnd(.84,1.16),v=rnd(-.05,.05);pine(x,y+rnd(-.13,.13)*h,s,tone(FAR,NEAR,Math.min(1,near01+v)),tone(FAR,[32,60,102],Math.min(1,near01+v)),h>15?`rgba(4,8,18,${Math.min(1,(h-15)/12)})`:0)}
+   y+=Math.max(.9,h*.2)}
+  // the haze: thickest where the forest ends, thin enough above for the mountains to show
+  g=A.createLinearGradient(0,MIST-46,0,MIST+78);for(const[s,a]of[[0,0],[.14,.12],[.26,.55],[.34,.96],[.39,1],[.45,.86],[.58,.42],[.78,.12],[1,0]])g.addColorStop(s,`rgba(142,178,220,${a})`);A.fillStyle=g;A.fillRect(x0,MIST-46,400,124);
+  // the flat stone at the foot of the stairs, split into slabs, with a broken far edge. The torches light it less the further it goes
+  const zEdge=(()=>{let a=4,b=30;for(let i=0;i<40;i++){const m=(a+b)/2;at(0,GROUND,m)[1]>STONE?a=m:b=m}return a})(),zs=[4.2,5.6,6.7,zEdge-1.05,zEdge],grid=zs.map((z,j)=>[...Array(12)].map((_,i)=>[(i-5.5)*.62+(j%2)*.3+rnd(-.13,.13),z+(j==4?0:rnd(-.2,.2))]));
+  const rim=[];for(let i=0;i<=44;i++){const x=-2.6+i*.12,[px,py]=at(x,GROUND,zEdge);rim.push([px+rnd(-1.5,1.5),py+Math.sin(i*.83)*2.2+Math.sin(i*.37+1)*2.6+rnd(-1.6,1.6)])}
+  const slab=[...rim,at(2.6,GROUND,4),at(-2.6,GROUND,4)];fill(slab,'#7d5a4c');within(slab,()=>{
+   const P=([x,z])=>at(x,GROUND,z),C=[[160,108,72],[134,94,72],[108,82,74],[86,74,80]];
+   for(let j=0;j<4;j++)for(let i=0;i<11;i++){const q=[grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]].map(P);if(j==3){q[2][1]-=9;q[3][1]-=9}const m=rnd(.88,1.1);fill(q,rgbs(C[j].map(v=>v*m)))}
+   for(let j=0;j<5;j++){if(j&&j<4)stroke(grid[j].map(P),'#160c10',1.5);if(j<4)for(let i=0;i<12;i++){const a=P(grid[j][i]),b=P(grid[j+1][i]);if(j==3)b[1]-=9;stroke([a,b],'#160c10',1.4)}}
+   for(let i=0;i<9;i++){const[x,y]=at(rnd(-1.1,1.1),GROUND,rnd(5.9,zEdge-.4));stroke([[x,y],[x+rnd(4,9),y+rnd(-1.5,1.5)],[x+rnd(10,16),y+rnd(-1,2.5)]],'#160c10b0',1)}});
+  stroke(rim.map(([x,y])=>[x,y+1.8]),'#b08a78',1.3);stroke(rim,'#07050a',2.4);
+  for(const[x,z,s]of[[-.86,7.6,7],[-.7,7.9,4],[.92,6.9,8]]){const[a,b]=at(x,GROUND,z);fill([[a-s,b],[a-s*.7,b-s*.7],[a+s*.1,b-s],[a+s*.9,b-s*.5],[a+s,b]],'#5b4850');fill([[a-s*.7,b-s*.7],[a+s*.1,b-s],[a+s*.9,b-s*.5],[a+s*.1,b-s*.35]],'#b07c58');stroke([[a-s,b],[a-s*.7,b-s*.7],[a+s*.1,b-s],[a+s*.9,b-s*.5],[a+s,b],[a-s,b]],'#07050a',1.5)} // loose stones
   // the landing, warm from the torches outside; past its edge the stairs drop out of sight
   const z=2.35,land=[at(-3,0,z),at(3,0,z),at(3,0,THICK),at(-3,0,THICK)];fill(land,'#a06840');
   within(land,()=>{for(const[r0,r1,off]of[[THICK,1.05,.2],[1.05,1.65,-.15],[1.65,z,.33]]){for(let x=-2+off;x<2;x+=.62)fill([at(x+.012,0,r1-.02),at(x+.6,0,r1-.02),at(x+.6,0,r0+.02),at(x+.012,0,r0+.02)],['#b67a4c','#a97045','#be8252','#9f6840'][rnd(0,4)|0]);stroke([at(-2,0,r1),at(2,0,r1)],'#24130c',1.6);for(let x=-2+off;x<2;x+=.62)stroke([at(x,0,r0),at(x,0,r1)],'#24130c',1.4)}});
@@ -105,7 +118,7 @@ function paint(k,{deg=70,torches='end'}={}){
  })}
  // ---- the doors, opening away from us. This is their inner side: the same panels and iron as outside, without the rings
  const a=deg*Math.PI/180;
- for(const d of[-1,1]){const h=d*DOOR,fx=d*(DOOR-DOOR*Math.cos(a)),fz=THICK+DOOR*Math.sin(a);
+const glints=[];for(const d of[-1,1]){const h=d*DOOR,fx=d*(DOOR-DOOR*Math.cos(a)),fz=THICK+DOOR*Math.sin(a);
   const P=(u,v)=>{const x=h+(fx-h)*u,z=THICK+(fz-THICK)*u;return at(x,TALL-.02-(TALL-.04)*v,z)},Q=l=>l.map(([u,v])=>P(u,v)),q=Q([[0,0],[1,0],[1,1],[0,1]]);
   fill(q,'#8a6450');within(q,()=>{for(let i=0;i<150;i++){const u=rnd(),v=rnd();stroke(Q([[u,v],[u+rnd(-.01,.01),v+rnd(.02,.09)]]),rnd()<.55?'#00000034':'#d9966426',rnd(.7,1.7))}
    const iron='#a07b64',hi='#dba578',lo='#120b09',cl=1-Math.sin(a)*.45; // cl: lines get thinner as the door turns away
@@ -118,7 +131,7 @@ function paint(k,{deg=70,torches='end'}={}){
    line([[.2,.115],[.8,.115],[.8,.455],[.2,.455]],2.6);line(oct(.29,.15,.71,.42,.1,.035),3.6);line([[.2,.575],[.8,.575],[.8,.835],[.2,.835]],2.6);line([[.29,.61],[.71,.61],[.71,.8],[.29,.8]],3.6);
    for(const[u,v]of[[.2,.115],[.8,.115],[.2,.455],[.8,.455],[.2,.575],[.8,.575],[.2,.835],[.8,.835]]){const m=u<.5?1:-1,b=[.115,.575].includes(v)?1:-1;raised([[u-.02*m,v-.008*b],[u+.12*m,v-.008*b],[u+.085*m,v+.03*b],[u-.02*m,v+.045*b]],'#ab8469')}
    for(const v of[.052,.515,.895,.97])for(const u of[.21,.5,.79])stud(u,v,2.5);for(let v=.06;v<1;v+=.105){stud(.065,v,1.9);stud(.935,v,1.9)}});
-  stroke([...q,q[0]],'#060303',2.4);stroke([P(1,0),P(1,1)],'#7f9ccc',1.5)} // the night catches the far edge
+  stroke([...q,q[0]],'#060303',2.4);glints.push([P(1,0),P(1,1)])}
  // ---- the doorway: worn threshold, and timber round the sides and top
  {const wood=(p,c,down)=>{fill(p,c);within(p,()=>{const[x0,y0,x1,y1]=box(p);for(let i=0;i<34;i++){const x=rnd(x0,x1),y=rnd(y0,y1);stroke([[x,y],down?[x+rnd(-1,1),y+rnd(12,50)]:[x+rnd(14,60),y+rnd(-1,1)]],rnd()<.6?'#00000040':'#ffd9a824',rnd(.6,1.6))}});stroke([...p,p[0]],'#0a0605',1.8)};
   fill([at(-DOOR,0,0),at(DOOR,0,0),at(DOOR,0,THICK),at(-DOOR,0,THICK)],MORTAR);course((x,z)=>[x,0,z],-DOOR,DOOR,0,THICK,.8,1,{v:190});
@@ -127,8 +140,8 @@ function paint(k,{deg=70,torches='end'}={}){
   // ---- the end wall, with the doorway left open
   const wall=[];for(let i=0;i<=40;i++){const x=-HALL+HALL*2*i/40;wall.push(at(x,arch(x),0))}
   A.save();A.beginPath();[...wall,at(HALL,0,0),at(-HALL,0,0)].forEach((q,i)=>i?A.lineTo(...q):A.moveTo(...q));A.closePath();const o=[at(-DOOR,TALL,0),at(DOOR,TALL,0),at(DOOR,0,0),at(-DOOR,0,0)];o.forEach((q,i)=>i?A.lineTo(...q):A.moveTo(...q));A.closePath();A.clip('evenodd');
-  A.fillStyle=MORTAR;A.fillRect(400,60,800,640);const flat=(x,y)=>[x,y,0],J=DOOR+.2;
-  const rows=[0,.5,.93,1.42,1.86,2.34,2.76,3.2];rows.slice(1).forEach((y,i)=>{for(const d of[-1,1]){const u0=d<0?-HALL-.1:J,u1=d<0?-J:HALL+.1;if(i%2)block(flat,[u0,rows[i],u1,y],1);else{const m=u0+(u1-u0)*(d<0?.44:.56);block(flat,[u0,rows[i],m,y],1);block(flat,[m,rows[i],u1,y],1)}}});
+  A.fillStyle=MORTAR;A.fillRect(300,0,1000,H);const flat=(x,y)=>[x,y,0],J=DOOR+.2;
+  const rows=ROWS;rows.slice(1).forEach((y,i)=>{for(const d of[-1,1]){const u0=d<0?-HALL-.1:J,u1=d<0?-J:HALL+.1;if(i%2)block(flat,[u0,rows[i],u1,y],1);else{const m=u0+(u1-u0)*(d<0?.44:.56);block(flat,[u0,rows[i],m,y],1);block(flat,[m,rows[i],u1,y],1)}}});
   course(flat,-HALL,HALL,3.62,4,.95,1);block(flat,[-HALL,3.2,-1.72,3.62],1);block(flat,[1.72,3.2,HALL,3.62],1);
   // the lintel, in three stones, and the timber frame inside it
   for(const[m,n]of[[-1.72,-.62],[-.62,.62],[.62,1.72]])block(flat,[m,3.2,n,3.62],1,{v:222,grain:1.2});
@@ -145,36 +158,45 @@ function paint(k,{deg=70,torches='end'}={}){
   for(const d of[-1,1])for(let r=0;r<5;r++)course((z,y)=>[d*HALL,y,z],NEAR,0,S[r],S[r+1],r?1.05:1.5,z=>scaleAt(z),r?{}:{v:184});
   // the vault: wedge-shaped stones, their joints staggered from row to row
   const N=11,V=(z,t)=>{const q=Math.PI*(1-t);return[HALL*Math.cos(q),SPRING+RISE*Math.sin(q),z]};
-  for(let r=0;r<N;r++)course(V,NEAR,0,r/N,(r+1)/N,1.05,z=>scaleAt(z),{across:.155,curve:2,shine:false});
+  for(let r=0;r<N;r++)course(V,NEAR,0,r/N,(r+1)/N,1.05,z=>scaleAt(z),{across:.1,curve:2,shine:false});
+  // the hole in it: first a frame of cut stone, then the shaft going up into the dark
+  const X=HOLE.x,E=.17,on=(x,z)=>at(x,arch(x),z),run=(a,b,z)=>[...Array(13)].map((_,i)=>on(a+(b-a)*i/12,z));
+  const lipped=(p,v)=>{fill(p,grey(v));stroke([...p,p[0]],'#120d10',2)};
+  for(let i=0;i<3;i++){const a=-X-E+(2*X+2*E)*i/3,b=a+(2*X+2*E)/3;lipped([...run(a,b,HOLE.z0+E*1.25),...run(b,a,HOLE.z0)],rnd(200,222))}
+  for(const d of[-1,1])for(let i=0;i<2;i++){const a=HOLE.z0-(HOLE.z0-HOLE.z1)*i/2,b=a-(HOLE.z0-HOLE.z1)/2;lipped([on(d*X,a-.01),on(d*(X+E),a-.01),on(d*(X+E),b+.01),on(d*X,b+.01)],rnd(196,222))}
+  const shaft=[...run(-X,X,HOLE.z0),on(X,HOLE.z1),on(-X,HOLE.z1)];within(shaft,()=>{A.fillStyle=MORTAR;A.fillRect(300,0,1000,300);const up=arch(X)-.1;
+   for(let i=0;i<4;i++){const y=up+i*.4;course((x,q)=>[x,q,HOLE.z0],-X,X,y,y+.4,.6,1,{shine:false});for(const d of[-1,1])course((z,q)=>[d*X,q,z],HOLE.z1,HOLE.z0,y,y+.4,.7,1.2,{shine:false})}
+   for(const d of[-1,1])stroke([at(d*X,up,HOLE.z0),at(d*X,up+1.6,HOLE.z0)],'#0b080a',2.5)});
+  stroke([on(-X,HOLE.z1),...run(-X,X,HOLE.z0),on(X,HOLE.z1)],'#07050a',3.4);
   A.restore()}
  // where the vault meets the end wall and the sides
  {const e=[];for(let i=0;i<=40;i++){const x=-HALL+HALL*2*i/40;e.push(at(x,arch(x),0))}stroke(e,'#0b080a',4);for(const d of[-1,1]){stroke([at(d*HALL,0,0),at(d*HALL,SPRING,0)],'#0b080a',3.4);stroke([at(d*HALL,0,0),at(d*HALL,0,NEAR)],'#0b080a',4);stroke([at(d*HALL,SPRING,0),at(d*HALL,SPRING,NEAR)],'#0b080a',3)}stroke([at(-HALL,0,0),at(-DOOR,0,0)],'#0b080a',3.4);stroke([at(DOOR,0,0),at(HALL,0,0)],'#0b080a',3.4)}
  // ---- colour and light together, as on the title screen
- A.save();A.setTransform(1,0,0,1,0,0);A.globalCompositeOperation='multiply';A.imageSmoothingQuality='high';A.drawImage(lightMap(A,deg,lamps),0,0,cv.width,cv.height);A.restore();
+ A.save();A.setTransform(1,0,0,1,0,0);A.globalCompositeOperation='multiply';A.imageSmoothingQuality='high';A.drawImage(lightMap(A,deg,lit),0,0,cv.width,cv.height);A.restore();
  A.globalCompositeOperation='screen';A.fillStyle='#080a14';A.fillRect(0,0,W,H);A.globalCompositeOperation='source-over';
- for(const t of lamps){const[x,y]=at(t.x,t.y,t.z),s=scaleAt(t.z)*.92;torches=='side'?wallTorch(t,x,y,s):bracket(x,y,s)}
- function bracket(x,y,s,cup){const p=(l,c)=>fill(l.map(([a,b])=>[x+a*s,y+b*s]),c),st=(l,c,w)=>stroke(l.map(([a,b])=>[x+a*s,y+b*s]),c,w*s),D='#2c1a12',I='#6e4630',Hi='#e59a55';
-  if(!cup){p([[-20,40],[20,40],[20,124],[-20,124]],'#241611');st([[-20,40],[-20,124]],I,3);st([[20,40],[20,124]],I,3);p([[-6,56],[6,56],[6,110],[0,116],[-6,110]],D);p([[-4,56],[4,56],[4,108],[-4,108]],I);st([[-3,58],[-3,106]],Hi,1.4);p([[-20,57],[20,57],[20,69],[-20,69]],D);st([[-19,58.5],[19,58.5]],Hi,1.5)}
-  p([[-24,33],[24,33],[15,55],[-15,55]],I);st([[-23,34],[23,34]],Hi,2);p([[8,33],[24,33],[15,55],[6,55]],'#2c1a12a0');
-  p([[-33,0],[33,0],[23,33],[-23,33]],'#f59a3a');for(const u of[0,.2,.4,.6,.8,1])st([[-32+u*64,1],[-22+u*44,34]],D,4.4);for(const u of[.2,.4,.6])st([[-33.4+u*64,1],[-23.4+u*44,34]],Hi,1);
+ for(const l of glints)stroke(l,'#6f8dbd',1.3); // the night catches the far edge of each door
+ for(const t of TORCHES){const[x,y]=at(t.x,t.y,t.z);bracket(x,y,scaleAt(t.z,t.y)*.92)}
+ function bracket(x,y,s){const p=(l,c)=>fill(l.map(([a,b])=>[x+a*s,y+b*s]),c),st=(l,c,w)=>stroke(l.map(([a,b])=>[x+a*s,y+b*s]),c,w*s),[D,I,Hi,back,glow]=lit?['#2c1a12','#6e4630','#e59a55','#241611','#f59a3a']:[[16,13,20],[41,38,51],[74,74,98],[13,11,16],[10,8,12]].map(c=>`#${c.map(v=>Math.round(v*(.3+.7*Math.min(1,(1-Math.cos(deg*Math.PI/180))*1.5))).toString(16).padStart(2,'0')).join('')}`);
+  p([[-20,40],[20,40],[20,124],[-20,124]],back);st([[-20,40],[-20,124]],I,3);st([[20,40],[20,124]],I,3);p([[-6,56],[6,56],[6,110],[0,116],[-6,110]],D);p([[-4,56],[4,56],[4,108],[-4,108]],I);st([[-3,58],[-3,106]],Hi,1.4);p([[-20,57],[20,57],[20,69],[-20,69]],D);st([[-19,58.5],[19,58.5]],Hi,1.5);
+  p([[-24,33],[24,33],[15,55],[-15,55]],I);st([[-23,34],[23,34]],Hi,2);p([[8,33],[24,33],[15,55],[6,55]],D+'a0');
+  p([[-33,0],[33,0],[23,33],[-23,33]],glow);for(const u of[0,.2,.4,.6,.8,1])st([[-32+u*64,1],[-22+u*44,34]],D,4.4);for(const u of[.2,.4,.6])st([[-33.4+u*64,1],[-23.4+u*44,34]],Hi,1);
   p([[-36,-8],[36,-8],[35,5],[-35,5]],D);st([[-35,-7],[35,-7]],Hi,2);for(const u of[-33,33])st([[u,-4],[u*1.02,-15]],D,4.6)}
- // on a side wall: an iron plate, and an arm that holds the same basket clear of the stone
- function wallTorch(t,x,y,s){const w=t.d*HALL,pl=[[w,1.62,t.z-.13],[w,1.62,t.z+.13],[w,.98,t.z+.13],[w,.98,t.z-.13]].map(p=>at(...p));fill(pl,'#2c1a12');stroke([...pl,pl[0]],'#6e4630',2.6);
-  const e=at(w,1.14,t.z),m=at(t.x,1.32,t.z),b=[x,y+54*s];for(const[c,q,o]of[['#1a0f0a',13,0],['#6e4630',8,0],['#e59a55',1.8,-2.6]])stroke([[e[0],e[1]+o],[(e[0]+m[0])/2,m[1]+14*s+o],[b[0]+o*.4,m[1]-4*s+o],[b[0]+o*.6,b[1]]],c,q*s);bracket(x,y,s,true)}
  return cv}
 
-// ---- the fire, drawn anew each frame on a clear canvas over the painting; the same as on the title screen
-function flames(c,t,torches='end'){c.clearRect(0,0,W,H);const n=(s,a)=>Math.sin(t*a+s*12.9)*.5+Math.sin(t*a*1.73+s*7.1)*.3+Math.sin(t*a*2.9+s*3.3)*.2;
- TORCHES[torches].forEach((q,i)=>{const id=i+1,[x,Y]=at(q.x,q.y,q.z),s=scaleAt(q.z)*.92,y=Y-5*s,f=n(id,6.5);c.save();c.globalCompositeOperation='lighter';
+// ---- the fire, drawn anew each frame on a clear canvas over the painting: three flat shapes, plainer than on the title screen
+function flames(c,t){c.clearRect(0,0,W,H);const n=(s,a)=>Math.sin(t*a+s*12.9)*.6+Math.sin(t*a*1.73+s*7.1)*.4;
+ TORCHES.forEach((q,i)=>{const id=i+1,[x,Y]=at(q.x,q.y,q.z),s=scaleAt(q.z,q.y)*.92,y=Y-5*s,f=n(id,6.5);c.save();c.globalCompositeOperation='lighter';
   for(const[R,a,col]of[[330*s,.12+.05*f,'255,140,50'],[120*s,.4+.12*f,'255,170,70']]){const g=c.createRadialGradient(x,y-28*s,0,x,y-28*s,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.4,`rgba(${col},${a*.35})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-R,y-28*s-R,R*2,R*2)}c.restore();
-  for(const[k,col]of[[1,'#f27c14'],[.8,'#fab229'],[.58,'#ffdf6b'],[.36,'#fffbe6']])for(const[j,o,h,w]of[[1,-13,40,10],[2,12,46,10],[3,-1,72,15],[4,5,56,11]]){const h2=h*s*k*(1+.22*n(id*10+j,7+j)),w2=w*s*(.45+.55*k),X=x+o*s*(.5+.5*k),B=y+2*s,sw=n(id*7+j,4.2)*9*s;
-   c.beginPath();c.moveTo(X+sw,B-h2);c.bezierCurveTo(X+sw*.2+w2*.3,B-h2*.72,X+w2*1.25,B-h2*.42,X+w2*.8,B-3*s);c.quadraticCurveTo(X,B+3*s,X-w2*.8,B-3*s);c.bezierCurveTo(X-w2*1.25,B-h2*.42,X+sw*.6-w2*.5,B-h2*.66,X+sw,B-h2);c.fillStyle=col;c.fill()}
-  for(let j=0;j<7;j++){const u=(t*(.35+j*.043)+j*.37+id*.21)%1,px=x+(Math.sin(j*5.1)*12+Math.sin(t*2+j)*8*u)*s,py=y-(50+u*95)*s;c.beginPath();c.arc(px,py,(1-u)*2.2*s,0,7);c.fillStyle=`rgba(255,${190-80*u|0},70,${1-u})`;c.fill()}})}
+  const sway=n(id,3.6)*7,m=i?-1:1,P=(a,b)=>[x+a*s*m,y+b*s]; // the second flame is the mirror image of the first
+  const shape=(k,tall,col,lick)=>{const h=-tall*(1+.1*n(id+k,7)),w=25*k,l=lick?n(id+4,5)*4:0;c.beginPath();c.moveTo(...P(-w*.62,2));c.bezierCurveTo(...P(-w*1.25,h*.24),...P(-w*.55,h*.5),...P(sway*m*k-2*k,h));
+   c.bezierCurveTo(...P(sway*m*k*.4+w*.12,h*.72),...P(w*.3,h*.64),...P(w*.36,h*.46));if(lick)c.quadraticCurveTo(...P(w*.62,h*.56),...P(w*.74+l*.4,h*.7+l));c.bezierCurveTo(...P(w*.92,h*.44),...P(w*1.2,h*.2),...P(w*.62,2));c.quadraticCurveTo(...P(0,6*k),...P(-w*.62,2));c.fillStyle=col;c.fill()};
+  shape(1,76,'#f28a1c',true);shape(.66,46,'#ffc63c');shape(.36,23,'#fff3bd');
+  for(let j=0;j<3;j++){const u=(t*(.4+j*.05)+j*.37+id*.21)%1,px=x+(Math.sin(j*5.1)*12+Math.sin(t*2+j)*8*u)*s,py=y-(62+u*75)*s;c.beginPath();c.arc(px,py,(1-u)*2.4*s,0,7);c.fillStyle=`rgba(255,${190-80*u|0},70,${1-u})`;c.fill()}})}
 return{W,H,paint,flames,at,scaleAt}})();
 </script>
 <script>
-// ?open=70 sets how far the doors are open, in degrees, and ?torches=side hangs the torches on the side walls instead
-if(document.getElementById('back')){const q=new URLSearchParams(location.search),deg=+(q.get('open')||70),torches=q.get('torches')=='side'?'side':'end',k=2,b=document.getElementById('back'),f=document.getElementById('fire');
-b.width=f.width=opening.W*k;b.height=f.height=opening.H*k;b.getContext('2d').drawImage(opening.paint(k,{deg,torches}),0,0);const c=f.getContext('2d');c.scale(k,k);
-const tick=t=>{opening.flames(c,t/1000,torches);requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+// ?open=70 sets how far the doors are open, in degrees, and ?torches=off leaves only the light of the night
+if(document.getElementById('back')){const q=new URLSearchParams(location.search),deg=q.has('open')?+q.get('open'):70,lit=q.get('torches')!='off',k=2,b=document.getElementById('back'),f=document.getElementById('fire');
+b.width=f.width=opening.W*k;b.height=f.height=opening.H*k;b.getContext('2d').drawImage(opening.paint(k,{deg,lit}),0,0);const c=f.getContext('2d');c.scale(k,k);
+if(lit){const tick=t=>{opening.flames(c,t/1000);requestAnimationFrame(tick)};requestAnimationFrame(tick)}}
 </script></body></html>
