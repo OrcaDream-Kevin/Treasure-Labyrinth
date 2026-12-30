@@ -248,8 +248,13 @@ function pointyHat(c,w,front,backHair=[]){
  c.restore();
  c.restore();
  brim(c,w.robe,front);c.restore()}
-let bald=false; // set by wizard(). A bald scalp is as tall as a head of hair, and a little flattened across the top
-function headPath(c,dx=0,dy=0){c.beginPath();if(bald){c.moveTo(dx-16,dy-70);c.bezierCurveTo(dx-16.4,dy-81.5,dx-12.5,dy-90.5,dx,dy-90.5);c.bezierCurveTo(dx+12.5,dy-90.5,dx+16.4,dy-81.5,dx+16,dy-70)}
+let bald=false; // set by wizard(). A bald scalp is as tall as a head of hair
+// its outline is halfway between a squarer skull (these two curves) and a perfect half circle, measured from the circle's centre
+const SCALP=(()=>{const r=16*HEAD_W,cy=-90.5+r,B=[[16,-70],[16.4,-81.5],[12.5,-90.5],[0,-90.5]],right=[];
+ for(let i=0;i<=24;i++){const t=i/24,[x,y]=[0,1].map(k=>(1-t)**3*B[0][k]+3*t*(1-t)**2*B[1][k]+3*t*t*(1-t)*B[2][k]+t**3*B[3][k]),a=x*HEAD_W,b=y-cy,far=Math.hypot(a,b);
+  right.push(b>0?[(a+r)/2/HEAD_W,y]:[a*(1+r/far)/2/HEAD_W,cy+b*(1+r/far)/2])}
+ return[...right.map(([x,y])=>[-x,y]),...right.reverse().slice(1)]})();
+function headPath(c,dx=0,dy=0){c.beginPath();if(bald)SCALP.forEach(([x,y],i)=>i?c.lineTo(x+dx,y+dy):c.moveTo(x+dx,y+dy));
  else c.arc(dx,dy-70,16,Math.PI,Math.PI*2);for(const[x,y]of[[15,-63],[12,-57],[6,-52],[0,-51],[-6,-52],[-12,-57],[-15,-63]])c.lineTo(x+dx,y+dy);c.closePath()}
 function head(c,w,front,cast){
  const hooded=!front&&w.hat=='hood';
@@ -399,7 +404,9 @@ function robe(c,w,front,up,sit){
   if(!front&&!(has&&item==STAFF))hand(c,w,h,false,()=>open(6.2,-1,1.8));
   else if(!front)relief(c,ovals(c,mir([[32.7,-22.2,3.5,3.4,.4],[33.6,-24.4,2.2,2.6,.5]])),w.skin,.9,-.9);
   c.beginPath();open(front?up||sit?1.6:4.4:6.2);c.fillStyle=w.robe;c.fill();
-  if(!up)edging(c,()=>path(c,sleeve));poly(c,sleeve,w.robe);
+  if(!up&&!front&&w.hat=='hood'){if(pen)poly(c,[at(.3,5.5),at(.55,5.5+INNER),at(1,5.5+INNER),at(1,5.4),at(.3,5.4)],'#000')} // behind a hood the line starts partway down, so that the shoulders flow into the robe
+  else if(!up)edging(c,()=>path(c,sleeve));
+  poly(c,sleeve,w.robe);
   if(!plain){poly(c,up&&d<0?[[-16.6,-37],[-18.2,-44],at(.14,5.5),at(1,5.5),at(1,0),at(.3,0),[-12.9,-38.4]]:[at(.27,5.5),at(.4,0),at(1,0),at(1,5.5)],SHADE);
    if(d<0&&!up)poly(c,[at(.09,-5.5),at(.4,-3.7),at(1,-3.7),at(1,-5.5)],SHADE); // outside edge
    if(d>0)for(const k of[1,.65,.3])poly(c,[at(.2,-4.4-.6*k),at(1,-5.5),at(1,Math.min(0,-4.4+5.2*k)),at(.2,-4.4+.6*k)],'#ffffff07')} // soft light on the lit half only
@@ -570,7 +577,7 @@ function drawNose(c,w){const n=w.nose;
 // hair, and it sits high enough to clear a pencil mustache
 const NOSTRIL_SLIT=[[.74,-64.98],[.69,-63.48],[.94,-62.28],[1.45,-60.78],[1.62,-60.68],[1.8,-60.83],[1.7,-61.93],[1.2,-63.23]];
 // how far the pencil mustache goes up to clear the fangs
-const pencilLift=w=>w.mouth==RARE_MOUTH?1:0;
+const pencilLift=w=>w.mouth==RARE_MOUTH?1.4:0;
 function reptileNose(c,w){const at=(p,d=1)=>p.map(([x,y])=>[x*d,y]);
  for(const d of[-1,1]){skinShade(c,w,at([[2.88,-64.35],[4.76,-62.58],[5.55,-60.15],[4.38,-62.16]],d));poly(c,at(NOSTRIL_SLIT,d),'#000')}
  skinShade(c,w,at([[0,-61.45],[.6,-59.93],[0,-60.95],[-.6,-59.93]]))}
@@ -626,7 +633,8 @@ function beard(c,w,cast){const shade=hairShade(w),light=hairLight(w);
  if(w.face==CURLY){const curls=(list,f)=>{for(const[x,y,q]of list)oval(c,x,y,q,q,f)};
   poly(c,CURLS.darkFill,shade);curls(CURLS.dark,shade);poly(c,CURLS.plainFill,w.hair);curls(CURLS.plain,w.hair);curls(CURLS.light,light);
   shadow(()=>{for(const[x,y,q]of[...CURLS.dark,...CURLS.plain]){c.moveTo((x+q)*wide,y);c.ellipse(x*wide,y,q*wide,q,0,0,Math.PI*2)}})}
- if(w.face==PENCIL){const y=w.mouth==RARE_MOUTH?.3:0;poly(c,[[-1.2,-55.1+y],[1.2,-55.1+y],[0,-52.6+y]],shade)}} // clear of an open mouth
+ if(w.face==PENCIL){const p=w.mouth==RARE_MOUTH?[[-1.75,-54.3],[1.75,-54.3],[0,-52.1]]:[[-1.75,-55.2],[1.75,-55.2],[0,-52.4]]; // lower and shorter under an open mouth
+  if(pen){path(c,p);c.strokeStyle='#000';c.lineWidth=.9;c.lineJoin='miter';c.stroke()}poly(c,p,shade)}}
 // mustaches go over the mouth, and tilt with a smirk. SMIRK_SHIFT moves them then, as [right, up],
 // so that the raised corner of the mouth still shows
 const SMIRK_SHIFT={[COWBOY]:[.3,1],[PENCIL]:[.3,.6]};
@@ -665,7 +673,7 @@ function figure(c,w,front,up,pose){sil={};
   const wide=clip=>{c.save();c.scale(HEAD_W,1);cast(clip);c.restore()}; // cast works in head units
   if(pose.shut)for(const d of[-6,6])line(c,[[d-3.5,-72],[d,-69.5],[d+3.5,-72]],'#111',1.6);
   flat(()=>{if(w.eyes==3&&!pose.shut)skinShade(c,w,FROWN_LINE);if(!pose.shut)for(const d of[-1,1])eye(c,w,d,wide);brows(c,w,pose.shut&&w.eyes!=RARE_EYES?0:w.eyes,wide)});
-  const own=w.brow?{...w,hair:w.brow}:w; // with rare hair, facial hair takes the eyebrows' colour
+  const own=w.brow&&!bushy(w)?{...w,hair:w.brow}:w; // with rare hair, a long beard matches it; mustaches and stubble take the eyebrows' colour
   if(w.nose==RARE_NOSE)flat(()=>reptileNose(c,w));
   flat(()=>beard(c,own,wide));
   flat(()=>{drawMouth(c,own);mustache(c,own)});
@@ -693,22 +701,30 @@ function ring(t,r,hollow){const x=newSheet(t.width,t.height);x.drawImage(spread(
  if(hollow){const e=newSheet(t.width,t.height);e.drawImage(t,0,0);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){e.globalCompositeOperation='destination-in';e.drawImage(t,dx,dy)}carve(x,e.canvas)}
  return x}
 const stamp=(c,t)=>{c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(t,0,0);c.restore()};
+// a part's line, but only below y0 (or above it, if `end` is above): it starts thin and has its full width r from y1 on, as far as `end`
+function tapered(c,shape,r,y0,y1,end){const n=8,h=(y1-y0)/n,strip=(a,b,q)=>{c.save();c.beginPath();c.rect(-60,Math.min(a,b),120,Math.abs(b-a));c.clip();stamp(c,ring(shape,q).canvas);c.restore()};
+ for(let i=0;i<n;i++)strip(y0+i*h,y0+(i+1)*h,r*(i+.5)/n);strip(y1,end,r)}
 const mute=a=>typeof a=='function'?()=>{}:a;
-const bushy=w=>w.face==STRAIGHT||w.face==CURLY,joined=w=>bushy(w)&&w.len&&!w.brow; // a beard the colour of the hair shares one line with it
+const bushy=w=>w.face==STRAIGHT||w.face==CURLY,joined=w=>bushy(w)&&w.len,JAW=-62; // a beard the colour of the hair shares one line with it
 function inked(fn,kind,weight=1){return function(c,...rest){if(!pen)return fn(c,...rest);const w=rest[0],r=pen*weight,keep=pen,x=like(c);
  pen=0;masking=true;fn(x,...rest.map(mute));masking=false;let role=kind;
  if(kind=='hair'){const p=rest[2];role=Object.values(BEHIND_PAINT).includes(p)?'back':p===FRINGE_PAINT||p===LONG_FRINGE_PAINT?'fringe':Object.values(HOOD_PAINT).includes(p)?'drape':'hair'}
  let shape=solid(x.canvas);sil[role]=shape;let line;
  if(role=='fringe'&&joined(w)){const b=like(c);b.scale(1/HEAD_W,1);plainBeard(b,w,()=>{});sil.beard=solid(b.canvas);x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(sil.beard,0,0);x.restore();shape=solid(x.canvas)}
  pen=keep;
- if(role=='beard'&&joined(w))return fn(c,...rest);
+ // the soul patch draws its own line, with sharp corners
+ if(role=='beard'&&w.face==PENCIL)return fn(c,...rest);
+ // a beard joined to the hair has no line at its top corners. Where long hair hangs beside it, out of a hood, its line
+ // fades in at the jaw
+ if(role=='beard'&&joined(w)){if(sil.drape)tapered(c,shape,r,JAW,JAW+3,0);return fn(c,...rest)}
+ if(role=='hood'){tapered(c,shape,r,-57.5,-66,-130);return fn(c,...rest)} // below the neck a hood is part of the robe, with no line between them
  line=ring(shape,r);
  // no line between the hair in front and the hair behind, or hanging out of a hood
  if(role=='fringe'&&sil.back){const m=newSheet(shape.width,shape.height);m.drawImage(sil.back,0,0);for(const q of[sil.robe,sil.head])if(q)carve(m,q);if(sil.beard)carve(m,spread(sil.beard,pen*1.4));carve(line,m.canvas)}
  if(role=='drape'&&sil.fringe)carve(line,sil.fringe);
  // a nose has no line of its own, except where it hangs over a beard or mustache
  if(role=='nose'){const f=['beard','mustache'].map(q=>sil[q]).filter(Boolean);if(!f.length)return fn(c,...rest);const m=newSheet(shape.width,shape.height);for(const q of f)m.drawImage(q,0,0);carve(line,spread(m.canvas,pen*.5),'destination-in')}
- c.save();if(kind=='sides'){c.beginPath();c.rect(-40,-100,80,53);c.clip()}stamp(c,line.canvas);c.restore();return fn(c,...rest)}}
+ c.save();if(kind=='sides'){c.beginPath();c.rect(-40,-100,80,47);c.clip()}stamp(c,line.canvas);c.restore();return fn(c,...rest)}}
 const plainBeard=beard;
 robe=inked(robe,'robe');hand=inked(hand,'hand');head=inked(head,'head');hoodSides=inked(hoodSides,'sides');hoodBrow=inked(hoodBrow,'brow');hoodBack=inked(hoodBack,'hood');collarBack=inked(collarBack,'collar');pointyHat=inked(pointyHat,'hat');crown=inked(crown,'hat');
 paintHair=inked(paintHair,'hair');beard=inked(beard,'beard');mustache=inked(mustache,'mustache',.7);drawNose=inked(drawNose,'nose',.8);staff=inked(staff,'staff');feet=inked(feet,'feet');

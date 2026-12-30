@@ -193,8 +193,8 @@ mouth for sad eyes, say). The only pairing is brows with eyes, at the owner's re
 - Facial hair (`w.face`): a coin flip for any at all (3 is none), then 5 straight, 6 curly, 7 cowboy (mustache with stubble)
   or 8 pencil (thin mustache and soul patch). No rare roll.
 - Skin: 1 in 3 white, otherwise a random shade, with black hair for darker shades; 1 in 20 is green, red, blue or purple.
-- Rare hair is rolled before length, so a bald wizard just looks ordinary. Brows and facial hair keep the ordinary
-  colour that was rolled (`w.brow`).
+- Rare hair is rolled before length, so a bald wizard just looks ordinary. The two long beards (straight and curly) match it; brows,
+  mustaches, stubble and the soul patch keep the ordinary colour that was rolled (`w.brow`).
 - Robe (`robeColour`): nine muted hues with equal shares, dark more often than bright; black and white 1 in 25 each, pastels
   1 in 20. The pointed hat, the crown's middle gem and the staff's gem match it.
 - Spectacles 1 in 8; `w.specs` is the frame's colour, a third each black, dark gold and a random dark gray (pale frames vanished against the face).
@@ -220,7 +220,9 @@ they are rebuilt.
 - A line is made by spreading a part's silhouette. **Any new part must be wrapped in `inked`**, or given `edging` if it is a simple
   shape. Leave cast shadows out of the silhouette by checking `masking`, or they get a line of their own.
 - No line between front and back hair, or between a beard and hair of the same colour (`joined`). The beard's line follows the nose
-  where the nose hangs over it.
+  where the nose hangs over it. A joined beard has no line at its top corners, but where long hair hangs beside it, out of a hood,
+  its line fades in at the jaw (`JAW`, `tapered`).
+- From behind, a hood has no line below the neck, and the sleeves' lines start partway down, so that it all reads as one robe.
 - Statues have no outlines (`pose.still`).
 
 ### How wizards are drawn
@@ -237,10 +239,12 @@ they are rebuilt.
 Things the owner settled by looking, which should stay as they are:
 
 - Long hair falls down the chest with a hood (and is hidden from behind), and down the back without one. A pointed hat
-  pinches it at the brim (`pinch`). A bald skull is as tall as a head of hair.
+  pinches it at the brim (`pinch`). A bald skull is as tall as a head of hair, and its curve is halfway
+  between the squarer first version and a perfect half circle (`SCALP`).
 - No shading around the eyes, except the fold between angry brows and the lids of sleepy eyes. No clown noses.
 - The rare nose is only ever called the reptile nose. It lies under facial hair; the other noses lie over it.
 - Mouths are thin lines, black except where that would not show (`mouthLine`). Mustaches tilt with a smirk.
+  The soul patch is a sharp triangle. With the fangs, it and the pencil mustache move apart to leave skin above and below the mouth.
 - The curly beard is symmetrical. No metallic hair.
 - The wand is a flat black cylinder: no taper, highlight or white tip. On a dark robe (`DARK_ROBE`) it is light gray. The lantern stays dim, because a stronger glare
   drew too much attention.
@@ -344,6 +348,8 @@ The rooms, hallways and treasure are also still in their raw first form. The tit
 **Next: a brief, skippable cutscene** that plays on "Enter Labyrinth" and again when the player starts over after losing. Then the
 first screen of the game itself, which the owner wants to design. Also to come: the lore paragraph, with the short story
 behind it.
+
+**Waiting for the owner's choice:** thin black outlines all round the eyes (whites and pupil, not the lids), shown as a mockup.
 
 Wizards, a to-do list from the owner, who is stepping away from character design for a while:
 
