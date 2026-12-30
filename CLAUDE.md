@@ -73,6 +73,7 @@ This has worked better than any description:
 | `wizard-labyrinth.html` | The whole game: HTML, CSS and JavaScript in one file, no build step, no dependencies |
 | `wizard-workshop.html` | Art workshop where wizard parts were designed. **Now behind the game** (see Traps) |
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
+| `opening-scene.html` | **Draft** set for the opening cutscene, not in the game yet (see The opening cutscene) |
 | `tests/smoke.py` | Headless browser check (see Testing) |
 | `tools/draw.py` | Draws random wizards, or one wizard in every pose, as a large PNG |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
@@ -282,6 +283,34 @@ detailed than that picture, more detailed than the wizards. They called the resu
   from the upper left. It flickers, and firelight runs across it every seven seconds. The owner likes both the gold and the letters.
 - The fonts are declared after this script, so the lettering is drawn again once the page has loaded.
 
+## The opening cutscene (being designed; nothing of it is in the game yet)
+
+The owner's plan, for single player only, on "Enter Labyrinth" and again when starting over after a loss:
+
+1. Fade to black for two seconds. As soon as it is black, a Skip button appears in the bottom right corner, drawn like an Enter
+   key (a rectangle with an arrow) with the word Skip. Space, either Enter key or a left click on it skips: fade to black and
+   on to the first room, 1 second in all.
+2. A rumbling impression of a voice as words appear one at a time, in quotation marks: "Scout the Unbothered, enter the
+   labyrinth!" The words fade rapidly as the doors begin to open, and the wizard's name appears in the bottom left corner, in
+   letters 75% of the size of the title screen's three menu buttons.
+3. With a loud crack, a sliver of night appears and widens as the double doors open outward: about 20 degrees (seen from above)
+   in the first half second, then creaking on to about 75 degrees each over four seconds. As they open, a modest amount of light
+   comes in and shows that they are set in a stone wall at the end of an arched hallway of stone blocks.
+4. Outside: the title screen's night at the wizards' level of detail, looking down the mountain, the near ground lit by torches, no moon.
+   At once the top of the wizard's head (just above the eyes) can be seen in the middle: they are walking up the stairs into view.
+   The speed is to be tuned by eye.
+5. At the threshold the wizard is 1/3 the height of the doors. Then a couple of torches on the walls blaze to life, yellow-orange.
+   The wizard walks down the hallway, towards and past (under) the camera and out of sight, with the game's footstep sound.
+   Only the front view of the rolled wizard is needed, with no 3D effects.
+6. Just as the wizard passes out of sight, the Minotaur stomps into view outside the door, all silhouette with glowing red eyes,
+   lifts his fist and his battle axe, raises his head and roars. Cut to the first room.
+
+The camera is level with the middle of the doors. `opening-scene.html` is the set so far, laid out in three dimensions
+(1 unit = a wizard's height) and projected: `opening.paint(k,{deg,torches})` paints it with the doors open to any angle and works out the
+torchlight for every point; `opening.at(x,y,z)` says where a point of the hallway falls on the screen. Open it with `?open=0` to
+`?open=90`, and `?torches=side` for torches on the side walls. The owner is still choosing between the two places for the torches.
+Still to do there: the unlit state (night light only), and speed (the light map is worked out afresh for each angle).
+
 ## The figures behind the cutscene
 
 Check these before rewording any caption.
@@ -350,7 +379,7 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 **The statues will be replaced by portraits**, so disregard any flaws in them. The spider and the Minotaur will be rebuilt from the ground up.
 The rooms, hallways and treasure are also still in their raw first form. The title screen and the wizards are close to final, and set the standard.
 
-**Next: a brief, skippable cutscene** that plays on "Enter Labyrinth" and again when the player starts over after losing. Then the
+**Next: a brief, skippable cutscene** that plays on "Enter Labyrinth" and again when the player starts over after losing (see The opening cutscene). Then the
 first screen of the game itself, which the owner wants to design. Also to come: the lore paragraph, with the short story
 behind it.
 
