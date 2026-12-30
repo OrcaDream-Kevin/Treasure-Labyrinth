@@ -71,7 +71,7 @@ loaded.
 |---|---|
 | Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
 | Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the 720x720 canvas context `g` |
-| Characters | `wizard` (x,y = feet; `pose.sit`, `pose.shut`; its parts `head`, `crown`, `pointyHat`, `cast` and so on are private to it), `minotaur`, `axe`, `spider`, `foot` |
+| Characters | `wizard` (x,y = feet; `pose.sit`, `pose.shut`; its parts `head`, `crown`, `pointyHat`, `cast` and so on are private to it), `minotaur`, `axe`, `spider` |
 | Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
 | Single player | `menu`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
