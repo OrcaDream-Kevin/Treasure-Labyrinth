@@ -1623,10 +1623,10 @@ return{SW,SH,paint,flames,gold}})();
  const fit=()=>{const w=innerWidth,h=innerHeight,{SW,SH}=entrance,tall=h>w,s=tall?w/820:Math.max(w/SW,h/SH), // upright phones: both torches in view, black above and below
   x=tall?w/2-992*s:Math.max(w-SW*s,Math.min(0,w*.66-990*s)),y=tall?(h-SH*s)*.44:(h-SH*s)*.4,dpr=devicePixelRatio||1;
   for(const c of[back,fire])Object.assign(c.style,{width:SW*s+'px',height:SH*s+'px',left:x+'px',top:y+'px'});
-  const F=tall?Math.min(w*.152,h*.085):Math.min(w*.0672,h*.1195);glow=entrance.gold(word,['Emperor’s','Labyrinth'],F,Math.min(2,Math.max(1,dpr)),z=>`900 ${z}px Cinzel,Georgia,serif`);
+  const F=tall?Math.min(w*.152,h*.085):Math.min(w*.0672,h*.1195);glow=entrance.gold(word,['Emperor’s','Labyrinth'],F,Math.min(2,Math.max(1,dpr)),z=>`700 ${z}px Cinzel,Georgia,serif`);
   const want=Math.min(2.2,Math.max(.6,s*dpr));if(k&&want<k*1.12&&want>k*.6)return; // sharp enough as it is
   k=want;const p=entrance.paint(k);back.width=fire.width=p.width;back.height=fire.height=p.height;back.getContext('2d').drawImage(p,0,0);fire.getContext('2d').scale(k,k)};
- fit();addEventListener('load',()=>document.fonts.load('900 40px Cinzel','Emperor’s').then(fit)); // the fonts are declared further down the page, so the lettering is done again once they are in
+ fit();addEventListener('load',()=>document.fonts.load('700 40px Cinzel','Emperor’s').then(fit)); // the fonts are declared further down the page, so the lettering is done again once they are in
  addEventListener('resize',()=>{clearTimeout(later);later=setTimeout(fit,120)});
  (function burn(ms){requestAnimationFrame(burn);if($('title').hidden)return;const t=(ms||0)/1000;entrance.flames(fire.getContext('2d'),t);glow(t)})()})();
 </script>

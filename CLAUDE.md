@@ -254,7 +254,7 @@ detailed than that picture, more detailed than the wizards. They called the resu
 - **Enter Labyrinth** goes straight into the first room with a random wizard. The owner dropped the wizard-selection screen; it
   survives as a debug button. (Multiplayer still has its own.)
 - The buttons' amber (#fab229) is sampled from a flame in the owner's picture, and lightens on hover.
-- `gold` draws the title: chiselled gold letters in Cinzel at its heaviest (900), lit by the torch from the lower right and the sky
+- `gold` draws the title: chiselled gold letters in Cinzel at 700 (the owner tried 900 and disliked its wide strokes, the E above all), lit by the torch from the lower right and the sky
   from the upper left. It flickers, and firelight runs across it every seven seconds. The owner likes both the gold and the letters.
 - The fonts are declared after this script, so the lettering is drawn again once the page has loaded.
 
