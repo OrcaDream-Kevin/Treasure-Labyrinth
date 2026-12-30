@@ -197,7 +197,7 @@ mouth for sad eyes, say). The only pairing is brows with eyes, at the owner's re
   colour that was rolled (`w.brow`).
 - Robe (`robeColour`): nine muted hues with equal shares, dark more often than bright; black and white 1 in 25 each, pastels
   1 in 20. The pointed hat, the crown's middle gem and the staff's gem match it.
-- Spectacles 1 in 8; `w.specs` is the frame's colour, a third each black, gold and a random gray.
+- Spectacles 1 in 8; `w.specs` is the frame's colour, a third each black, dark gold and a random dark gray (pale frames vanished against the face).
 - Left-handed (`w.left`) 1 in 10.
 - Size (`w.size`): anywhere from 5% smaller to 5% larger.
 - No first name or title is repeated on screen or on the high score list.
@@ -207,6 +207,21 @@ mouth for sad eyes, say). The only pairing is brows with eyes, at the owner's re
 styles: never reuse one. A saved wizard with a retired feature fails `drawable` and gets the word "error" for a
 statue, as the owner asked. Newer fields may be missing: no `item` is empty-handed, no `left` is right-handed, no `size` is the standard size, and `specs` of
 `true` is a black frame. Add any new option to `drawable`. Retired art is in the commit history (the horns up to 0aee6cc).
+
+### Outlines
+
+Black lines, a heavy one round the whole figure (`OUTER`, 1.75) and light ones between its parts (`INNER`, .8). The owner chose this
+over one weight throughout, loves it, and calls the game's style cartoony. The spider and the Minotaur should be drawn this way when
+they are rebuilt.
+
+- `figure` draws the wizard, `picture` adds the outlines and keeps the result, and `wizard` pastes it. Each wizard is drawn once per pose and
+  scale, so the lines cost nothing while playing. Whatever changes a wizard's look must make a new object, or the old picture stays.
+  The lantern is the exception: it flickers, so it is drawn live.
+- A line is made by spreading a part's silhouette. **Any new part must be wrapped in `inked`**, or given `edging` if it is a simple
+  shape. Leave cast shadows out of the silhouette by checking `masking`, or they get a line of their own.
+- No line between front and back hair, or between a beard and hair of the same colour (`joined`). The beard's line follows the nose
+  where the nose hangs over it.
+- Statues have no outlines (`pose.still`).
 
 ### How wizards are drawn
 
@@ -227,7 +242,7 @@ Things the owner settled by looking, which should stay as they are:
 - The rare nose is only ever called the reptile nose. It lies under facial hair; the other noses lie over it.
 - Mouths are thin lines, black except where that would not show (`mouthLine`). Mustaches tilt with a smirk.
 - The curly beard is symmetrical. No metallic hair.
-- The wand is a flat black cylinder: no taper, highlight, outline or white tip. The lantern stays dim, because a stronger glare
+- The wand is a flat black cylinder: no taper, highlight or white tip. On a dark robe (`DARK_ROBE`) it is light gray. The lantern stays dim, because a stronger glare
   drew too much attention.
 - Wand and staff go in the wizard's right hand, the lantern in the left; the other way round for the left-handed. In a treasure
   celebration the wand stays in the raised hand, and a staff or lantern is simply on the floor. In the
@@ -267,6 +282,16 @@ Check these before rewording any caption.
 - 3^33 drops of 0.05 mL is about 278 million cubic metres: a square column about 1,360 ft wide and one
   mile high, which the caption rounds to a quarter mile wide. The Freedom Tower is 1,776 ft tall on a 200 ft base, so that is about 3 times its height
   and 6 to 7 times its width.
+
+## Size and sharpness
+
+`fitStage` lays everything out on `#stage`, 900 high and as wide as the window's shape asks for (at least 1440), and scales it as one
+piece, so a small window or a chat's preview panel shows the same layout, only smaller. Narrow windows get black bars.
+Phones are left at their own size, and upright ones get the class `tall`.
+
+- In the CSS use `calc(N*var(--vw))` and `--vh`, never real `vw`, `vh` or media queries on the window. In code use `STAGE.W` and `STAGE.H`,
+  and listen for `stagefit` instead of `resize`.
+- The game canvas is still 720 units square, but has up to twice as many pixels (`RES`). `isPointInPath` needs real pixels, so multiply by `RES`.
 
 ## Debug buttons (title screen)
 
@@ -312,6 +337,8 @@ Set `W.t`, `W.cut`, door outcomes and so on from the test to jump to a moment.
 For a syntax check alone, extract the two script blocks and run `node --check`.
 
 ## Open items
+
+**The statues will be replaced by portraits**, so disregard any flaws in them. The spider and the Minotaur will be rebuilt from the ground up.
 
 **Next: the first screen of the game itself**, which the owner wants to design. Also to come: the lore paragraph, with the short story
 behind it.

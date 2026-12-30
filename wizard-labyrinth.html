@@ -6,8 +6,10 @@
 <style>
 :root{box-sizing:border-box;color-scheme:dark;--bg:#0d0a09;--ink:#eadfc8;--gold:#e8b84a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px Cinzel,Georgia,serif;display:flex;justify-content:center;align-items:center}
-#wrap{position:relative;width:min(100%,98vh);aspect-ratio:1/1}
+body{background:#000;color:var(--ink);font:16px Cinzel,Georgia,serif;overflow:hidden}
+/* Everything is laid out on a stage of a fixed size, which is then scaled to fit the window (see fitStage). --vw and --vh are hundredths of it */
+#stage{position:fixed;transform-origin:0 0;background:var(--bg);display:flex;justify-content:center;align-items:center}
+#wrap{position:relative;width:min(100%,calc(98*var(--vh)));aspect-ratio:1/1}
 canvas{display:block}#game{width:100%;height:100%;touch-action:manipulation}
 .scr{position:absolute;inset:0;background:#0d0a09;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;overflow:auto}
 #initials{background:#0d0a09f2;z-index:2}#inirows{display:grid;gap:8px;width:min(100%,380px)}#inirows.two{grid-template-columns:1fr 1fr;width:min(100%,620px)}#inirows label{display:flex;align-items:center;gap:8px;text-align:left;font-size:13px}#inirows label>span{flex:1;min-width:0}.mini{display:flex;gap:3px;margin-top:3px}.mini i{font-style:normal;font-size:11px;min-width:20px;height:20px;padding:0 3px;display:flex;align-items:center;justify-content:center;border:1px solid #8a7a66;border-radius:4px;background:#2a2521;white-space:nowrap}#inirows b{color:var(--gold);font-weight:normal}#inirows input{font:bold 24px Cinzel,Georgia,serif;width:4.6em;text-align:center;text-transform:uppercase;color:var(--gold);background:#2a201b;border:2px solid #7a6343;border-radius:8px;padding:4px}#inirows input:focus{border-color:var(--gold);outline:none;box-shadow:0 0 10px #e8b84a66}th{text-align:left;color:var(--gold);font-weight:normal;padding:3px 4px}th:last-child{text-align:right}
@@ -26,17 +28,17 @@ button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #
 #dead{background:#5c0c0c}.runs{position:absolute;left:10px;top:10px;font-size:13px}
 /* the title screen fills the window; the menu's amber is sampled from the torch flames */
 #title:not([hidden]){position:fixed;display:block;padding:0;overflow:hidden;text-align:left;background:#0a1226}#title>canvas{position:absolute}#tshade{position:absolute;inset:0;background:radial-gradient(ellipse 44% 40% at 8% 62%,#040814a8,#04081460 55%,#04081400)}
-#tmenu{--u:min(1vw,1.7778vh);position:absolute;inset:0;pointer-events:none}#tmenu button{pointer-events:auto}#title h1{position:absolute;margin:0;left:calc(3.44*var(--u));top:10.9vh;line-height:0}
-#title nav{position:absolute;left:calc(3.75*var(--u));top:45.3vh;display:flex;flex-direction:column;align-items:flex-start;gap:calc(3.3*var(--u))}#title nav button{background:none;border:0;border-radius:4px;padding:0;color:#fab229;font-size:max(19px,calc(2.82*var(--u)));line-height:1.35;font-weight:600;text-align:left;text-shadow:0 2px 4px #000b;transition:color .12s}
+#tmenu{--u:min(calc(1*var(--vw)),calc(1.7778*var(--vh)));position:absolute;inset:0;pointer-events:none}#tmenu button{pointer-events:auto}#title h1{position:absolute;margin:0;left:calc(3.44*var(--u));top:calc(10.9*var(--vh));line-height:0}
+#title nav{position:absolute;left:calc(3.75*var(--u));top:calc(45.3*var(--vh));display:flex;flex-direction:column;align-items:flex-start;gap:calc(3.3*var(--u))}#title nav button{background:none;border:0;border-radius:4px;padding:0;color:#fab229;font-size:max(19px,calc(2.82*var(--u)));line-height:1.35;font-weight:600;text-align:left;text-shadow:0 2px 4px #000b;transition:color .12s}
 #title nav button:hover,#title nav button:focus-visible{color:#ffdc94;box-shadow:none}#title nav button:focus-visible{outline:2px solid #ffdc94;outline-offset:6px}
 #tdebug{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}#tdebug button{font-size:11px;padding:4px 8px;opacity:.55}
-@media(max-aspect-ratio:1/1){#title:not([hidden]){background:#000}#title h1{left:24px;top:max(56px,7vh)}#title nav{left:24px;top:auto;bottom:max(76px,9vh);gap:max(4px,1vh)}#title nav button{font-size:clamp(21px,6.4vw,44px)}#tshade{display:none}#tdebug{left:12px;right:auto;flex-wrap:wrap}}
+#stage.tall #title:not([hidden]){background:#000}#stage.tall #title h1{left:24px;top:max(56px,calc(7*var(--vh)))}#stage.tall #title nav{left:24px;top:auto;bottom:max(76px,calc(9*var(--vh)));gap:max(4px,calc(1*var(--vh)))}#stage.tall #title nav button{font-size:clamp(21px,calc(6.4*var(--vw)),44px)}#stage.tall #tshade{display:none}#stage.tall #tdebug{left:12px;right:auto;flex-wrap:wrap}
 #title:not([hidden])~#mute{position:fixed;top:14px;right:14px}#wrap:has(#scores:not([hidden])) #title{visibility:hidden}
 #schemes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,460px)}.scheme{border:2px solid #4a3a2c;border-radius:10px;padding:12px;opacity:.6}.scheme.on{opacity:1;border-color:var(--gold);box-shadow:0 0 18px #e8b84a66;background:#2a2016}
 kbd{display:inline-block;min-width:34px;margin:6px 3px 0;padding:6px 8px;border:1px solid #8a7a66;border-bottom-width:4px;border-radius:6px;background:#2a2521;font:bold 16px Cinzel,Georgia,serif}kbd.hit{background:var(--gold);color:#1b1208}
 #panels{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#panels.one{grid-template-columns:minmax(0,360px);justify-content:center}
 .panel{border:2px solid #4a3a2c;border-radius:10px;padding:6px;min-width:0}.panel.done{border-color:var(--gold)}.panel.pending{border-color:var(--gold);animation:edge .7s ease-in-out infinite}.panel.pending .say{color:var(--gold);font-weight:bold;animation:fade .7s ease-in-out infinite}@keyframes edge{50%{border-color:#4a3a2c}}@keyframes fade{50%{opacity:.15}}.panel.flash{animation:blink .35s}.panel.pending.flash{animation:blink .35s,edge .7s ease-in-out .35s infinite}@keyframes blink{40%{background:#e8b84a99}}
-.cand{flex:1;min-width:0;border:2px solid transparent;border-radius:8px}.cand.sel{border-color:var(--gold);background:#4a3a1c}.cand canvas{width:100%;max-height:18vh;object-fit:contain}.cand small{display:block;font-size:11px;min-height:2.4em}.say{min-height:2.6em;font-size:13px}
+.cand{flex:1;min-width:0;border:2px solid transparent;border-radius:8px}.cand.sel{border-color:var(--gold);background:#4a3a1c}.cand canvas{width:100%;max-height:calc(18*var(--vh));object-fit:contain}.cand small{display:block;font-size:11px;min-height:2.4em}.say{min-height:2.6em;font-size:13px}
 .result{font-size:14px;line-height:1.4}
 table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;border-bottom:1px solid #3a2d22;text-align:left}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .pod{display:flex;align-items:flex-end;gap:6px;width:100%}.pod>div{flex:1;min-width:0}.pod canvas{width:80%;margin:auto}
@@ -44,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 .step{background:#57514c}
 #scores .bar{position:sticky;top:-16px;margin-top:-16px;padding:10px 0;background:#0d0a09;z-index:1}
 #mute{position:absolute;right:6px;top:6px;padding:4px 6px;z-index:3;line-height:0}#mute .off,#mute.muted .on{display:none}#mute.muted .off{display:inline}
-</style></head><body>
+</style></head><body><div id="stage">
 <div id="wrap">
 <canvas id="game" width="720" height="720"></canvas>
 <div class="scr" id="start" hidden><h1>Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
@@ -57,9 +59,24 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 <div id="confirmq" hidden><p>Are you sure you want to quit?</p><small>Enter to quit · Esc to keep playing</small><div class="row"><button id="qyes">Quit</button><button id="qno">Keep playing</button></div></div>
 <div class="scr" id="initials" hidden><h2>You made the high score list!</h2><div>Enter your initials</div><div id="inirows"></div><button id="iniok">OK</button></div>
 <button id="mute" aria-label="Sound on" title="Sound on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
-</div>
+</div></div>
 <script>
 const $=id=>document.getElementById(id),cv=$('game'),g=cv.getContext('2d');
+// The game has a native size, 900 high and as wide as the window's shape asks for (never narrower than 1440), and is scaled as
+// one piece to fit, so that a small window or panel shows the same layout, only smaller. Phones are the exception: they
+// would be unreadable that way, so there the stage is simply the screen.
+const STAGE={W:1600,H:900,scale:1,phone:false,tall:false};
+let RES=1; // how many real pixels the game canvas has for each of its own 720
+function fitStage(){const w=innerWidth||1600,h=innerHeight||900,S=STAGE;S.phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;S.tall=S.phone&&h>w;
+ if(S.phone){S.W=w;S.H=h;S.scale=1}else{S.H=900;S.W=Math.max(1440,900*w/h);S.scale=Math.min(w/S.W,h/900)}
+ const e=$('stage'),q=e.style;q.width=S.W+'px';q.height=S.H+'px';q.left=(w-S.W*S.scale)/2+'px';q.top=(h-S.H*S.scale)/2+'px';q.transform=`scale(${S.scale})`;q.setProperty('--vw',S.W/100+'px');q.setProperty('--vh',S.H/100+'px');e.classList.toggle('tall',S.tall);
+ // the game canvas gets as many pixels as the screen can show
+ const want=Math.max(1,Math.min(2,Math.ceil(cv.getBoundingClientRect().width*(devicePixelRatio||1)/180)/4));
+ if(want!=RES||cv.width!=720*want){RES=want;cv.width=cv.height=720*want;g.setTransform(want,0,0,want,0,0)}
+ dispatchEvent(new Event('stagefit'))}
+fitStage();addEventListener('resize',fitStage);
+// a canvas blurs its shadows in real pixels whatever its scale, so the glow of the symbols and treasure is scaled here
+{const own=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');Object.defineProperty(g,'shadowBlur',{get(){return own.get.call(this)/RES},set(v){own.set.call(this,v*RES)}})}
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const X=["Al", "Alex", "Alva", "Angel", "Arden", "Ari", "Ash", "Asher", "Ashton", "Aston", "Avery", "Bailey", "Bentley", "Benny", "Bernie", "Berry", "Beryl", "Blake", "Blaine", "Blair", "Blue", "Bryce", "Cam", "Camille", "Carey", "Kasey", "Cassidy", "Cass", "Charlie", "Cheyenne", "Chris", "Courtney", "Cecil", "Dakota", "Dallas", "Dale", "Darby", "Darcy", "Dawson", "Dell", "Devin", "Dru", "Dylan", "Ellis", "Elliot", "Ember", "Emery", "Finley", "Frankie", "Freddy", "Gene", "Gill", "Gussie", "Greer", "Haven", "Hadley", "Halsey", "Harrison", "Harper", "Hale", "Hollis", "Hunter", "Ivory", "Iggy", "Izzy", "Indigo", "Jay", "Jayden", "Jade", "Jazz", "Jean", "Jensen", "Jess", "Jo", "Joey", "Jordan", "Jude", "Justice", "Kai", "Kay", "Keegan", "Kelly", "Kendall", "Kennedy", "Kerry", "Kirby", "Kit", "Lee", "Leighton", "Lennox", "Leslie", "Les", "Lex", "Lin", "Lindy", "Linden", "Logan", "Loren", "Lou", "Maddox", "Mallory", "Marley", "Marty", "Max", "Matty", "Maverick", "McKinley", "Meade", "Mel", "Merrill", "Merry", "Mickey", "Montana", "Morgan", "Murphy", "Nevada", "Nat", "Nic", "Nova", "Opal", "Parker", "Patrice", "Pat", "Paxton", "Pepper", "Presley", "Piper", "Phoenix", "Quinn", "Raven", "Reagan", "Reed", "Riley", "Ridley", "Ripley", "River", "Rory", "Ronnie", "Rowan", "Royce", "Rudy", "Russi", "Rutherford", "Rylan", "Sage", "Sam", "Sawyer", "Skyler", "Scout", "Selby", "Shiloh", "Sid", "Storm", "Summer", "Sunny", "Taylor", "Tracy", "Vale", "Winter", "Whitney", "Wren", "Xan", "Yancy"];
 const Y=["Powerful", "Friendly", "Wise", "Damp", "Unbothered", "Magnificent", "Sleepy", "Radiant", "Lesser", "Twice-Cursed", "Uninvited", "Great", "Mildly Haunted", "Punctual", "Dreamer", "Bold", "Moderately Feared", "Afraid", "Petulant", "Comely", "Unexpected", "Onerous", "Odious", "Fragrant", "Gorgeous", "Precise", "Loud", "Quiet", "Obnoxious", "Pleasant", "Florid", "Intense", "Demure", "Sweaty", "Prescient", "Heavy", "Protector", "Healer", "Constable", "Herbalist", "Fortune Teller", "Friend", "Adversary", "Unpredictable", "Hairy", "Confused", "Focused", "Talented", "Peaceful", "Warlike", "Dangerous", "Cosmic", "Wild", "Tame", "Lovely", "Insufferable", "Likeable", "Affable", "Odd", "Normal", "Tough", "Swift", "Suspicious", "Disgraced", "Pungent", "Chatty", "Large", "Delicate", "Gentle", "Competent", "Distracted", "Young", "Old", "Average", "Exceptional", "Creepy", "Comfy", "Conqueror", "Soup Enthusiast", "Seer", "Apprentice", "Master", "Animal Lover", "Impostor", "Original", "Virtuoso", "Universe", "Maestro", "Conductor", "Tax Collector", "Beekeeper", "Accountant", "Turnip Farmer", "Cartographer", "Intern", "Judge", "Poet", "Carpenter", "Warlock", "Wizard", "Magician", "Illusionist", "Mentalist", "Beggar", "Artist", "Painter", "Dolphin", "Grasshopper", "Kangaroo", "Newt", "Peacock", "Whale", "Skunk", "Badger", "Hornet", "Bear", "Dragon", "Griffon", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Genius", "Pretender", "Deceased", "Graceful", "Butcher", "Dog", "Pilot", "Lynx", "Hybrid", "Flustered", "Charismatic", "Tea Drinker", "Brewer", "Craftsman", "Person", "Jerk", "Angel", "Pork Pie", "Advisor", "King", "Queen"];
@@ -82,7 +99,7 @@ function robeColour(){const u=Math.random()*9,i=Math.floor(u),h=Math.round(mix([
  return`hsl(${h},38%,${Math.round(light)}%)`}
 const ODD_SKINS=['#6c9c5a','#b5524b','#5a84b6','#8b69ad']; // green, red, blue and purple: 1 wizard in 20 has one of these
 // spectacle frames: a third each black, gold and some shade of gray
-function frameColour(){const k=R(3);if(!k)return'#0d0a09';if(k==1)return'#c9972f';const v=70+R(111);return`rgb(${v},${v},${v+4})`}
+function frameColour(){const k=R(3);if(!k)return'#0d0a09';if(k==1)return'#94691a';const v=42+R(64);return`rgb(${v},${v},${v+4})`}
 function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))return{...TSUUL};
  const firsts=taken.map(n=>n.split(' the ')[0]),titles=taken.map(n=>n.split(' the ')[1]);
  // skin: 1 in 3 white, otherwise a random shade (t runs light to dark); darker shades have black hair
@@ -100,6 +117,9 @@ function line(c,p,s,w){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.mo
 function glint(c,x,y,r,t,phase=0,width=1.6){const a=t*1.8+phase;for(const d of[a,a+Math.PI/2]){const dx=Math.cos(d)*r,dy=Math.sin(d)*r;line(c,[[x-dx,y-dy],[x+dx,y+dy]],'#fff',width)}}
 // The wizard. Everything is wrapped up so that its many small names cannot collide with the rest of the game.
 const wizard=(()=>{
+const OUTER=1.75,INNER=.8; // the widths of the outlines
+let pen=0,tracing=false,masking=false,sil={}; // pen: the inner line, in pixels of the picture being made, or 0 for none. tracing, masking: only the silhouette of the figure, or of one part, matters. sil: the parts drawn so far
+const edging=(c,trace,k=1)=>{if(!pen)return;c.save();trace();c.strokeStyle='#000';c.lineWidth=INNER*2*k;c.lineJoin='round';c.stroke();c.restore()}; // a line round a shape that is about to be painted over it
 const PALE='#ffffff38'; // laid over the robe colour for the bar and other lighter parts
 // circle skull + angular jaw, ears, shading, bald shine
 const HEAD_W=.85;
@@ -192,7 +212,7 @@ function crown(c,w,front,backHair){
  // seen from behind, the near side of the ring dips 5px at the centre and rises to the sides
  const drop=front?0:4,dip=x=>5*Math.max(0,1-(x/18)**2);
  const edge=front?CB:[...Array(13)].map((_,i)=>{const x=-18+i*3;return[x,2*CY-CE+dip(x)]}),wide=edge.map(([x,y])=>[x*1.1,y]);
- if(!front){c.save();clipSkin(c,front,backHair);fit(c,w);c.translate(0,drop-LIFT);
+ if(!front&&!masking){c.save();clipSkin(c,front,backHair);fit(c,w);c.translate(0,drop-LIFT);
  poly(c,[...wide,...wide.slice().reverse().map(([x,y])=>[x,y+2.6])],backHair.length?hairShade(w):SHADE);c.restore()}
  c.save();fit(c,w);if(front){fancyCrown(c,GOLD);gems(c,w);c.restore();return}
  const tips=[-19,-9.5,0,9.5,19].map(x=>[x,-84+dip(x)]),troughs=[-13.8,-4.6,4.6,13.8].map(x=>[x,-80+dip(x)]);
@@ -210,7 +230,7 @@ function pointyHat(c,w,front,backHair=[]){
  const at=(x,t)=>[x+(apex[0]-x)*t,top+(apex[1]-top)*t];
  const L=at(-tw,V),R_=at(tw,V),end=at(0,V);
  const shape=[[-W,base],[-tw,top],L,R_,[tw,top],[W,base]];
- if(!front){if(backHair.length)tone=hairShade(w);hatShadow(c,null,()=>clipSkin(c,front,backHair));tone=SHADE} // from the front it goes on layer by layer, see cast
+ if(!front&&!masking){if(backHair.length)tone=hairShade(w);hatShadow(c,null,()=>clipSkin(c,front,backHair));tone=SHADE} // from the front it goes on layer by layer, see cast
  c.save();c.translate(0,HAT_DROP);
  poly(c,shape,w.robe);oval(c,end[0],end[1],1.15,1.15,w.robe);
  c.save();path(c,shape);c.clip();
@@ -247,14 +267,16 @@ function hand(c,w,h,palm,under){c.save();handPath(c,h);c.fillStyle=w.skin;c.fill
 // lantern in the other; for the left-handed (w.left, 1 in 10) it is all the other way round, but the light stays where it is. Raised hands keep only the wand: a staff or lantern waits on the floor, and everything lies in the grass
 // when the wizard sits
 // lit from the upper right: trace(dx,dy) lays down the outline, moved by that much
-function relief(c,trace,colour,dx=1.1,dy=-1.1){c.save();trace(0,0);c.fillStyle=colour;c.fill();c.fillStyle=SHADE;c.fill();c.clip();trace(dx,dy);c.fillStyle=colour;c.fill();c.restore()}
+function relief(c,trace,colour,dx=1.1,dy=-1.1,lined){if(lined)edging(c,()=>trace(0,0));c.save();trace(0,0);c.fillStyle=colour;c.fill();c.fillStyle=SHADE;c.fill();c.clip();trace(dx,dy);c.fillStyle=colour;c.fill();c.restore()}
 const ovals=(c,list)=>(dx,dy)=>{c.beginPath();for(const[x,y,rx,ry,turn=0]of list){c.moveTo(x+dx+rx*Math.cos(turn),y+dy+rx*Math.sin(turn));c.ellipse(x+dx,y+dy,rx,ry,turn,0,Math.PI*2)}};
 // a closed outline with its corners rounded off
 const rounded=(c,p)=>(dx,dy)=>{c.beginPath();p.forEach(([x,y],i)=>{const[X,Y]=p[(i+1)%p.length],m=[(x+X)/2+dx,(y+Y)/2+dy];if(!i){const[a,b]=p.at(-1);c.moveTo((a+x)/2+dx,(b+y)/2+dy)}c.quadraticCurveTo(x+dx,y+dy,...m)});c.closePath()};
 const WAND_FIST=[[-24.6,-31.6],[-27.6,-32.4],[-30.6,-30.4],[-32.8,-27.4],[-33.4,-24.4],[-32.4,-21.8],[-29.6,-20.6],[-26.9,-21.2],[-25.6,-23],[-23.4,-23],[-23.2,-26.6],[-24,-29.4]];
 const LANTERN_FIST=[[28,-32.4],[25.6,-32.2],[24.5,-29.6],[23.4,-27],[23.2,-23.6],[24.4,-21.9],[25.6,-22.8],[27,-21.4],[30.4,-21.4],[34.2,-24],[33.2,-26.6],[30.4,-30.6]];
-// a plain black cylinder from one end to the other
-function wand(c,x1,y1,x2,y2){line(c,[[x1,y1],[x2,y2]],'#000',1.9)}
+// a plain cylinder from one end to the other: black, or light gray for a wizard whose robe is too dark to show it
+const DARK_ROBE=.2;
+function brightness(robe){const[h,p,q]=(robe.match(/[\d.]+/g)||[0,0,0]).map(Number);if(!robe.startsWith('hsl'))return 0;const l=q/100,a=p/100*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return f(0)*.3+f(8)*.59+f(4)*.11}
+function wand(c,w,x1,y1,x2,y2){const dark=brightness(w.robe)<DARK_ROBE;if(dark&&pen){const L=Math.hypot(x2-x1,y2-y1),u=INNER/L;line(c,[[x1-(x2-x1)*u,y1-(y2-y1)*u],[x2+(x2-x1)*u,y2+(y2-y1)*u]],'#000',1.9+INNER*2)}line(c,[[x1,y1],[x2,y2]],dark?'#c9c9cc':'#000',1.9)}
 // the staff stands in the viewer's left hand; its crook holds a gem
 const STAFF_SHAPE=[[-31.3,-93.2],[-33,-92],[-36.4,-90.6],[-37.8,-89.4],[-38.4,-88.4],[-39.7,-84],[-35.2,-74.4],[-34,-59.2],[-33.3,-47.2],[-32.8,-28.6],[-32.6,-20.8],[-30.2,3.8],[-29.1,5],[-28.3,5.4],[-27.7,4.6],[-27.6,1.8],[-29.3,-24],[-29.7,-33.6],[-30,-54.6],[-30.6,-72.8],[-30.2,-77.8],[-29.1,-84.6],[-32,-83.6],[-33.3,-81.6],[-34.9,-80.4],[-35.8,-82.4],[-36.6,-86.4],[-34.6,-89],[-34.1,-89.4],[-31.5,-89.2],[-31,-89.8]];
 const GRAIN=[[[-36.9,-88.2],[-38,-84],[-34.6,-76],[-33.4,-68]],[[-32.6,-77.6],[-31.9,-71],[-31.8,-62]],[[-33,-60],[-32.3,-50],[-32.2,-43]],[[-31,-52],[-30.8,-40],[-30.7,-34]],[[-31.3,-20],[-30.3,-11],[-29.6,-4]]];
@@ -263,7 +285,7 @@ const WOOD='#8a5415';
 function staff(c,w,x=0,y=0,turn=0,flip=1){c.save();c.translate(x,y);c.rotate(turn);c.scale(flip,1);
  const lx=(Math.cos(turn)-Math.sin(turn))*flip*.7071,ly=(-Math.sin(turn)-Math.cos(turn))*.7071,trace=(dx,dy)=>path(c,STAFF_SHAPE.map(([a,b])=>[a+dx,b+dy]));
  jewel(c,-32.3,-85.7,4.15,w.robe,Math.atan2(ly,lx));
- relief(c,trace,WOOD,lx*1.7,ly*1.7);
+ edging(c,()=>trace(0,0));relief(c,trace,WOOD,lx*1.7,ly*1.7);
  c.save();trace(0,0);c.clip();for(const l of GRAIN)line(c,l,'#5e370b90',.45);
  c.beginPath();c.rect(-60,-110,60,130);trace2(c,STAFF_SHAPE,-lx*.75,-ly*.75);c.fillStyle='#ffd08a40';c.fill('evenodd');c.restore(); // the lit edge
  c.restore()}
@@ -307,13 +329,12 @@ function lantern(c,w,x,y,still,swing=0){const t=still?0:performance.now()/1000+w
 function blades(c,x1,y1,x2,y2,n,seed){const at=i=>{const v=Math.sin((i+seed)*127.1)*43758.5;return v-Math.floor(v)};
  for(let i=0;i<n;i++){const u=(i+at(i))/n,x=x1+(x2-x1)*u,y=y1+(y2-y1)*u+at(i+50),h=2.6+4.2*at(i+90)**1.5,lean=(at(i+130)-.5)*3;poly(c,[[x-.55,y],[x+lean,y-h],[x+.55,y]],['#3f8a2c','#5a9f38','#8ccc55','#2f7a24'][Math.floor(at(i+170)*4)])}}
 // what has been put down: on the floor beside someone celebrating, or in the grass by someone sitting
-function putDown(c,w,sit,still){const s=w.left?-1:1;if(w.item==STAFF){
+function putDown(c,w,sit){const s=w.left?-1:1;if(w.item==STAFF){
   // the staff lies with its head to the side it was held on and its hook underneath
   c.save();c.translate((sit?12:17)*s,sit?16:21);if(!sit)c.rotate(.215*s);
-  c.save();c.translate(-.8,34.8);c.rotate(-s*Math.PI/2);c.scale(-s,1);poly(c,STAFF_SHAPE,'#0004');c.restore(); // its shadow
-  staff(c,w,0,33,-s*Math.PI/2,-s);c.restore();if(sit)blades(c,-81*s,22.5,16*s,18.4,40,3)}
- if(w.item==LANTERN){const x=(sit?63:40.5)*s,y=sit?7.5:6;oval(c,x-.8,y+.1,7.4,1.9,'#0005');lantern(c,w,x,y,still);if(sit)blades(c,x-7.5,y+1.6,x+7.5,y+1.6,11,8)}
- if(w.item==WAND&&sit){line(c,[[-80.4*s,4.9],[-52.4*s,7]],'#0004',1.9);wand(c,-52*s,5.7,-80*s,3.6);blades(c,-80*s,5.2,-50*s,7.4,14,21)}}
+  if(!tracing){c.save();c.translate(-.8,34.8);c.rotate(-s*Math.PI/2);c.scale(-s,1);poly(c,STAFF_SHAPE,'#0004');c.restore()} // its shadow
+  staff(c,w,0,33,-s*Math.PI/2,-s);c.restore();if(sit&&!tracing)blades(c,-81*s,22.5,16*s,18.4,40,3)}
+ if(w.item==WAND&&sit){if(!tracing)line(c,[[-80.4*s,4.9],[-52.4*s,7]],'#0004',1.9);wand(c,w,-52*s,5.7,-80*s,3.6);if(!tracing)blades(c,-80*s,5.2,-50*s,7.4,14,21)}}
 // ---- the feet, from the owner's sketch: a sole with a round heel, five toes, a pad that joins them, and plenty of dirt.
 // Drawn for the viewer's left; the other is its mirror image, but the light is not mirrored
 const TOES=[[-29.9,-14.1,1.75,2.35,-.5],[-29.6,-16.4,1.85,2.45,-.45],[-28.3,-18.4,1.95,2.6,-.42],[-26.1,-20.2,2.1,2.9,-.4],[-21.9,-21.3,3.45,4.55,-.42]];
@@ -338,13 +359,14 @@ function lap(c,w,floor){const p=[[-14,floor-10],[-6.5,floor-9.2],[0,floor-3.6],[
 // half-moon spectacles, low on the nose, so that the eyes look out over the top of them
 function spectacles(c,frame){const Y=-67.9,R=3.6;for(const d of[-1,1]){const x=d*5.25,half=()=>{c.beginPath();c.moveTo(x-R,Y);c.arc(x,Y,R,Math.PI,0,true);c.closePath()};
   half();c.fillStyle='#6fc3e088';c.fill();c.save();c.clip();for(const[a,b]of[[-.6,1.1],[1.9,2.4]])poly(c,[[x+a,Y],[x+b,Y],[x+b-3.3,Y+4],[x+a-3.3,Y+4]],'#ffffff80');c.restore();
-  c.beginPath();c.arc(x,Y,R,Math.PI,0,true);c.strokeStyle=frame;c.lineWidth=.42;c.stroke();line(c,[[x-R,Y],[x+R,Y]],frame,.2);line(c,[[x+d*R,Y],[d*13,Y-1.1]],frame,.42)}
- c.beginPath();c.moveTo(-1.65,Y);c.quadraticCurveTo(0,Y-1.5,1.65,Y);c.lineWidth=.42;c.strokeStyle=frame;c.stroke()}
+  c.beginPath();c.arc(x,Y,R,Math.PI,0,true);c.strokeStyle=frame;c.lineWidth=.55;c.stroke();line(c,[[x-R,Y],[x+R,Y]],frame,.2);line(c,[[x+d*R,Y],[d*13,Y-1.1]],frame,.55)}
+ c.beginPath();c.moveTo(-1.65,Y);c.quadraticCurveTo(0,Y-1.5,1.65,Y);c.lineWidth=.55;c.strokeStyle=frame;c.stroke()}
+const lanternFist=(c,w)=>relief(c,rounded(c,LANTERN_FIST.map(([x,y])=>[w.left?-x:x,y])),w.skin,1.2,-.8,true);
 // ---- the robe. Left and right are as the viewer sees them; the light comes from the upper right
 // soft light: three nested strips fading outwards from a line; a and b are the half-widths at its ends
 function glow(c,[x1,y1],[x2,y2],a,b){for(const k of[1,.65,.3])poly(c,[[x1-a*k,y1],[x1+a*k,y1],[x2+b*k,y2],[x2-b*k,y2]],'#ffffff06')}
 const SINK=8; // how far the body sinks when sitting; the hem and feet stay on the ground
-function robe(c,w,front,up,sit,still,swing){
+function robe(c,w,front,up,sit){
  const plain=w.name==TSUUL.name,half=sit?31:24,floor=sit?-SINK:0,item=w.item,holding=!sit&&(item==WAND||!up&&(item==STAFF||item==LANTERN)),s=w.left?-1:1,mir=p=>p.map(([x,y,a,b,turn])=>a===undefined?[x*s,y]:[x*s,y,a,b,(turn||0)*s]),grip=(item==LANTERN?1:-1)*(front?1:-1)*s; // grip: which hand has it
  const rise=half*2/3*Math.tan(10*Math.PI/180);
  // the hem is three equal segments, the outer two slanting up 10 degrees
@@ -358,7 +380,7 @@ function robe(c,w,front,up,sit,still,swing){
   // the hand: palm out when raised or resting, the back of it when hanging
   const h=up?{x:d*36.8,y:-95.9,dir:[d*.5,-.866],thumb:d}:sit?{x:d*41.2,y:-26.9,dir:[d*.74,.673],thumb:d}:{x:d*29.2,y:-25.4,dir:[d*.46,.888],thumb:-d};
   return{d,E,at,sleeve,h,turn:Math.atan2(u[1],u[0])}});
- if(holding&&!front){if(item==WAND)wand(c,29*s,-24.6,4*s,-7);if(item==STAFF)staff(c,w,0,0,0,-s)} // seen from behind, on the far side
+ if(holding&&!front){if(item==WAND)wand(c,w,29*s,-24.6,4*s,-7);if(item==STAFF)staff(c,w,0,0,0,-s)} // seen from behind, on the far side
  poly(c,body,w.robe);
  if(!plain){c.save();path(c,body);c.clip();
   poly(c,[[-12.4,-46],[-half*.66,floor],[-half,floor],[-half,-46]],SHADE); // left side, from the armpit down
@@ -373,7 +395,7 @@ function robe(c,w,front,up,sit,still,swing){
   if(!front&&!(has&&item==STAFF))hand(c,w,h,false,()=>open(6.2,-1,1.8));
   else if(!front)relief(c,ovals(c,mir([[32.7,-22.2,3.5,3.4,.4],[33.6,-24.4,2.2,2.6,.5]])),w.skin,.9,-.9);
   c.beginPath();open(front?up||sit?1.6:4.4:6.2);c.fillStyle=w.robe;c.fill();
-  poly(c,sleeve,w.robe);
+  if(!up)edging(c,()=>path(c,sleeve));poly(c,sleeve,w.robe);
   if(!plain){poly(c,up&&d<0?[[-16.6,-37],[-18.2,-44],at(.14,5.5),at(1,5.5),at(1,0),at(.3,0),[-12.9,-38.4]]:[at(.27,5.5),at(.4,0),at(1,0),at(1,5.5)],SHADE);
    if(d<0&&!up)poly(c,[at(.09,-5.5),at(.4,-3.7),at(1,-3.7),at(1,-5.5)],SHADE); // outside edge
    if(d>0)for(const k of[1,.65,.3])poly(c,[at(.2,-4.4-.6*k),at(1,-5.5),at(1,Math.min(0,-4.4+5.2*k)),at(.2,-4.4+.6*k)],'#ffffff07')} // soft light on the lit half only
@@ -382,23 +404,22 @@ function robe(c,w,front,up,sit,still,swing){
    poly(c,[at(.8,0),at(1.5,0),at(1.5,9),at(.8,9)],SHADE);if(d<0)poly(c,[at(.8,-9),at(1.5,-9),at(1.5,-3.7),at(.8,-3.7)],SHADE);
    else for(const k of[1,.65,.3])poly(c,[at(.8,-9),at(1.5,-9),at(1.5,Math.min(0,-4.4+5.2*k)),at(.8,Math.min(0,-4.4+4.4*k))],'#ffffff07');c.restore()}
   if(front&&!has)hand(c,w,h,up||sit);
-  if(has&&item==LANTERN){if(front)lantern(c,w,27.7*s,-3.2,still,swing);else lantern(c,w,-30.3*s,-1.1,still,swing)}
   if(has&&front){
-   if(item==LANTERN)relief(c,rounded(c,mir(LANTERN_FIST)),w.skin,1.2,-.8);
-   if(item==WAND&&!up){relief(c,rounded(c,mir(WAND_FIST)),w.skin,1.3,-1.1)} // the wand itself comes after the hood, see wizard()
+   if(item==LANTERN)lanternFist(c,w);
+   if(item==WAND&&!up){relief(c,rounded(c,mir(WAND_FIST)),w.skin,1.3,-1.1,true)} // the wand itself comes after the hood, see wizard()
    if(item==WAND&&up){ // the fingers and thumb close over it
-    relief(c,ovals(c,mir([[-35.8,-94.6,3.9,5.8,-.5]])),w.skin,.9,-1.1);wand(c,-36.2*s,-94.2,-11.9*s,-121.3);
+    relief(c,ovals(c,mir([[-35.8,-94.6,3.9,5.8,-.5]])),w.skin,.9,-1.1,true);wand(c,w,-36.2*s,-94.2,-11.9*s,-121.3);
     c.save();ovals(c,mir([[-35.8,-94.6,3.9,5.8,-.5]]))(0,0);c.clip();oval(c,-37.2*s,-97,4.6,2.8,w.skin);oval(c,-37.2*s,-97,4.6,2.8,SHADE);c.restore();
-    relief(c,ovals(c,mir([[-36.9,-98.4,4.5,2.7,-.32]])),w.skin,.5,-.6);relief(c,ovals(c,mir([[-32.3,-97,1.45,3.3,-.1]])),w.skin,.6,-.2)}
-   if(item==STAFF){relief(c,rounded(c,mir([[-31,-30.4],[-28,-30.6],[-25.4,-29.4],[-24.4,-26],[-26.6,-23.4],[-31,-22.6]])),w.skin,.3,-1.1);staff(c,w,0,0,0,s);
-    relief(c,ovals(c,mir([[-30.5,-28.8,1.75,1.3,-.5]])),w.skin,.5,-.5);relief(c,ovals(c,mir([[-32.6,-25.6,1.65,3,0]])),w.skin,.7,-.6)}}}
- if(!plain&&front&&w.hat!='hood')for(const dark of[true,false])for(const d of[-1,1]){ // pointed collar, over the bar, with its own shadow
+    relief(c,ovals(c,mir([[-36.9,-98.4,4.5,2.7,-.32]])),w.skin,.5,-.6,true);relief(c,ovals(c,mir([[-32.3,-97,1.45,3.3,-.1]])),w.skin,.6,-.2,true)}
+   if(item==STAFF){relief(c,rounded(c,mir([[-31,-30.4],[-28,-30.6],[-25.4,-29.4],[-24.4,-26],[-26.6,-23.4],[-31,-22.6]])),w.skin,.3,-1.1,true);staff(c,w,0,0,0,s);
+    relief(c,ovals(c,mir([[-30.5,-28.8,1.75,1.3,-.5]])),w.skin,.5,-.5,true);relief(c,ovals(c,mir([[-32.6,-25.6,1.65,3,0]])),w.skin,.7,-.6,true)}}}
+ if(!plain&&front&&w.hat!='hood'&&!bushy(w))for(const dark of[true,false])for(const d of[-1,1]){ // pointed collar, over the bar, with its own shadow
   const flap=[[0,-55],[d*12.5,-57],[d*13.6,-53.5],[d*10.5,-41],[0,-49.8]];
   if(dark){c.save();c.beginPath();for(let m of[body,...arms.map(a=>a.sleeve)]){ // all wound the same way, or overlaps would cancel out
     if(m.reduce((a,[x,y],i)=>{const[X,Y]=m[(i+1)%m.length];return a+x*Y-X*y},0)<0)m=m.slice().reverse();m.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()}c.clip();c.beginPath();c.rect(d<0?-60:0,-90,60,90);c.clip();poly(c,flap.map(([x,y])=>[x-1,y+1.5]),SHADE);c.restore()}
-  else{poly(c,flap,w.robe);poly(c,flap,PALE)}}}
+  else{poly(c,flap,w.robe);poly(c,flap,PALE);edging(c,()=>path(c,flap),.55)}}}
 function collarBack(c,w,up){if(w.name==TSUUL.name||w.hat=='hood')return;const p=[[-12.3,-57.6],[12.3,-57.6],[17.6,-49.4],[0,-50.6],[-17.6,-49.4]]; // out to the shoulders
- c.save();path(c,[[-9,-56.2],[9,-56.2],[14.6,-54.8],[18.8,-49.4],[17,-45],...(up?[[-14.7,-45],[-16.6,-51.5]]:[[-17,-45],[-18.8,-49.4]]),[-14.6,-54.8]]);c.clip();poly(c,p.map(([x,y])=>[x-.8,y+1.3]),SHADE);c.restore();poly(c,p,w.robe);poly(c,p,PALE)}
+ if(!masking){c.save();path(c,[[-9,-56.2],[9,-56.2],[14.6,-54.8],[18.8,-49.4],[17,-45],...(up?[[-14.7,-45],[-16.6,-51.5]]:[[-17,-45],[-18.8,-49.4]]),[-14.6,-54.8]]);c.clip();poly(c,p.map(([x,y])=>[x-.8,y+1.3]),SHADE);c.restore();}poly(c,p,w.robe);poly(c,p,PALE)}
 // ---- the hood: part of the robe, worn up, in place of the collar. The shapes are measured from the owner's sketch.
 // Layers from the front, back to front: rising sides with a dark opening between them, head and short hair,
 // long hair, face and beard, and last the brow, which overlaps the lot and curves down at the sides
@@ -609,8 +630,8 @@ function mustache(c,w){c.save();if(w.mouth==SMIRK){const[x,up]=SMIRK_SHIFT[w.fac
  if(w.face==COWBOY){poly(c,COWBOY_SHAPE,w.hair);poly(c,COWBOY_DARK,hairShade(w));for(const p of COWBOY_LIGHT)poly(c,p,hairLight(w))}
  if(w.face==PENCIL)for(const d of[-1,1])poly(c,[[.55,-59.55],[6.05,-59.1],[5.65,-57.92],[.55,-58.38]].map(([x,y])=>[x*d,y-pencilLift(w)]),hairShade(w));c.restore()}
 // x,y = feet
-function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
- s*=w.size||1;reach=pose.reach||1;c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
+function figure(c,w,front,up,pose){sil={};
+ c.save();
  c.save();if(pose.sit)c.translate(0,SINK); // the body sinks; the hem stays on the ground
  const len=w.len??2;bald=len===0;const hood=w.hat=='hood',flat=draw=>{c.save();c.scale(1/HEAD_W,1);draw();c.restore()}; // flat: at the robe's width, not the head's
  // lays the hat's or crown's shadow on whatever has just been drawn
@@ -621,11 +642,11 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  c.save();c.scale(HEAD_W,1);
  if(front&&!hood&&len>1)hair(null,BEHIND[len],BEHIND_PAINT[len],FALL_EDGE);
  c.restore();
- robe(c,w,front,up,pose.sit,pose.still,bob*.07);
+ robe(c,w,front,up,pose.sit);
  c.save();c.scale(HEAD_W,1); // head, hair, face and hat
  if(w.hat=='crown'&&!front){c.save();fit(c,w);fancyCrown(c,GOLD_FAR,FAR_SHADE,'#ffffff70',false);c.restore()} // far side of the crown, hidden by the head
  if(hood&&front)flat(()=>hoodSides(c,w,up,pose.sit));
- if(w.item==WAND&&front&&!up&&!pose.sit){const s=w.left?-1:1;flat(()=>wand(c,-26.2*s,-23.8,-4*s,-6.9))} // over the bar of a hooded robe
+ if(w.item==WAND&&front&&!up&&!pose.sit){const s=w.left?-1:1;flat(()=>wand(c,w,-26.2*s,-23.8,-4*s,-6.9))} // over the bar of a hooded robe
  if(pose.sit)flat(()=>lap(c,w,-SINK));
  c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}head(c,w,front,cast);c.restore();
  if(!front){c.save();c.scale(1/HEAD_W,1);collarBack(c,w,up);c.restore()}
@@ -653,7 +674,61 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  c.restore();
  c.restore();
  if(pose.sit){c.save();c.translate(0,4);feet(c,w);c.restore()}
- if(up||pose.sit)putDown(c,w,pose.sit,pose.still);
+ if(up||pose.sit)putDown(c,w,pose.sit);
+ c.restore()}
+// ---- outlines. A heavy line goes round the whole figure and lighter ones round each part. They are made by spreading a
+// part's silhouette outwards, so whatever a wizard is wearing gets its line by itself. That is slow, so each pose of each
+// wizard is drawn once and kept as a picture; only a lantern, which flickers, is drawn live.
+const newSheet=(W,H)=>{const q=document.createElement('canvas');q.width=W;q.height=H;return q.getContext('2d')};
+const like=c=>{const x=newSheet(c.canvas.width,c.canvas.height);x.setTransform(c.getTransform());return x};
+const solid=t=>{const x=newSheet(t.width,t.height);x.drawImage(t,0,0);for(let i=0;i<4;i++)x.drawImage(x.canvas,0,0);return x.canvas}; // no half-transparent places
+const spread=(t,r)=>{const x=newSheet(t.width,t.height),n=r>3?20:14;x.drawImage(t,0,0);for(const f of r>2.5?[.5,1]:[1])for(let i=0;i<n;i++)x.drawImage(t,Math.cos(i*Math.PI*2/n)*r*f,Math.sin(i*Math.PI*2/n)*r*f);return x.canvas};
+const carve=(x,t,how='destination-out')=>{x.globalCompositeOperation=how;x.drawImage(t,0,0);x.globalCompositeOperation='source-over'};
+// a black line of width r round a silhouette. The middle is cut out a shade too small, so that no seam shows
+function ring(t,r,hollow){const x=newSheet(t.width,t.height);x.drawImage(spread(t,r),0,0);x.globalCompositeOperation='source-in';x.fillStyle='#000';x.fillRect(0,0,t.width,t.height);x.globalCompositeOperation='source-over';
+ if(hollow){const e=newSheet(t.width,t.height);e.drawImage(t,0,0);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){e.globalCompositeOperation='destination-in';e.drawImage(t,dx,dy)}carve(x,e.canvas)}
+ return x}
+const stamp=(c,t)=>{c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(t,0,0);c.restore()};
+const mute=a=>typeof a=='function'?()=>{}:a;
+const bushy=w=>w.face==STRAIGHT||w.face==CURLY,joined=w=>bushy(w)&&w.len&&!w.brow; // a beard the colour of the hair shares one line with it
+function inked(fn,kind,weight=1){return function(c,...rest){if(!pen)return fn(c,...rest);const w=rest[0],r=pen*weight,keep=pen,x=like(c);
+ pen=0;masking=true;fn(x,...rest.map(mute));masking=false;let role=kind;
+ if(kind=='hair'){const p=rest[2];role=Object.values(BEHIND_PAINT).includes(p)?'back':p===FRINGE_PAINT||p===LONG_FRINGE_PAINT?'fringe':Object.values(HOOD_PAINT).includes(p)?'drape':'hair'}
+ let shape=solid(x.canvas);sil[role]=shape;let line;
+ if(role=='fringe'&&joined(w)){const b=like(c);b.scale(1/HEAD_W,1);plainBeard(b,w,()=>{});sil.beard=solid(b.canvas);x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(sil.beard,0,0);x.restore();shape=solid(x.canvas)}
+ pen=keep;
+ if(role=='beard'&&joined(w))return fn(c,...rest);
+ line=ring(shape,r);
+ // no line between the hair in front and the hair behind, or hanging out of a hood
+ if(role=='fringe'&&sil.back){const m=newSheet(shape.width,shape.height);m.drawImage(sil.back,0,0);for(const q of[sil.robe,sil.head])if(q)carve(m,q);if(sil.beard)carve(m,spread(sil.beard,pen*1.4));carve(line,m.canvas)}
+ if(role=='drape'&&sil.fringe)carve(line,sil.fringe);
+ // a nose has no line of its own, except where it hangs over a beard or mustache
+ if(role=='nose'){const f=['beard','mustache'].map(q=>sil[q]).filter(Boolean);if(!f.length)return fn(c,...rest);const m=newSheet(shape.width,shape.height);for(const q of f)m.drawImage(q,0,0);carve(line,spread(m.canvas,pen*.5),'destination-in')}
+ c.save();if(kind=='sides'){c.beginPath();c.rect(-40,-100,80,53);c.clip()}stamp(c,line.canvas);c.restore();return fn(c,...rest)}}
+const plainBeard=beard;
+robe=inked(robe,'robe');hand=inked(hand,'hand');head=inked(head,'head');hoodSides=inked(hoodSides,'sides');hoodBrow=inked(hoodBrow,'brow');hoodBack=inked(hoodBack,'hood');collarBack=inked(collarBack,'collar');pointyHat=inked(pointyHat,'hat');crown=inked(crown,'hat');
+paintHair=inked(paintHair,'hair');beard=inked(beard,'beard');mustache=inked(mustache,'mustache',.7);drawNose=inked(drawNose,'nose',.8);staff=inked(staff,'staff');feet=inked(feet,'feet');
+// ---- the pictures
+const kept=new WeakMap(),lanternLines=new Map();
+const tight=[-48,-138,96,152],roomy=[-94,-138,188,176]; // left, top, width and height, in the wizard's own units
+function sheetFor(k,[l,t,w,h]){const x0=Math.round(l*k),y0=Math.round(t*k),x=newSheet(Math.ceil(w*k),Math.ceil(h*k));x.setTransform(k,0,0,k,-x0,-y0);return{x,l:x0/k,t:y0/k,w:x.canvas.width/k,h:x.canvas.height/k,canvas:x.canvas}}
+function picture(w,k,front,up,pose){let mine=kept.get(w);if(!mine)kept.set(w,mine=new Map());
+ const key=[k.toFixed(2),front?1:0,up?1:0,pose.sit?1:0,pose.shut?1:0,pose.still?1:0].join();if(mine.has(key))return mine.get(key);if(mine.size>9)mine.clear();
+ const box=up||pose.sit?roomy:tight,whole=sheetFor(k,box),under=sheetFor(k,box),bare=pose.still;pen=0; // statues have no outlines
+ if(!bare){tracing=true;figure(under.x,w,front,up,pose);tracing=false;stamp(whole.x,ring(solid(under.canvas),OUTER*k).canvas);pen=INNER*k}figure(whole.x,w,front,up,pose);
+ let fist=null;if(w.item==LANTERN&&front&&!up&&!pose.sit){fist=sheetFor(k,box);lanternFist(fist.x,w)}
+ pen=0;const p={whole,fist};mine.set(key,p);return p}
+function lanternLine(k){const key=k.toFixed(2);if(!lanternLines.has(key)){if(lanternLines.size>9)lanternLines.clear();const box=[-10,-25,20,29],a=sheetFor(k,box);lantern(a.x,{name:''},0,0,true);const t=solid(a.canvas);lanternLines.set(key,[OUTER,INNER].map(v=>({...a,canvas:ring(t,v*k,true).canvas})))}return lanternLines.get(key)}
+function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
+ s*=w.size||1;reach=pose.reach||1;c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
+ let m=c.getTransform();const k=Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)),side=w.left?-1:1,p=picture(w,k,!!front,!!up,pose),paste=q=>c.drawImage(q.canvas,q.l,q.t,q.w,q.h);
+ if(!m.b&&!m.c)c.setTransform(m.a,0,0,m.d,Math.round(m.e),Math.round(m.f)); // whole pixels keep the picture crisp
+ const at=w.item!=LANTERN?null:pose.sit?[63,7.5]:up?[40.5,6]:front?[27.7,-3.2]:[-30.3,-1.1];
+ if(!at)paste(p.whole);
+ else{const lx=at[0]*side,ly=at[1],held=!up&&!pose.sit,swing=held?bob*.07:0,lines=lanternLine(k),place=q=>{c.save();c.translate(lx,ly-19.4);c.rotate(swing);c.translate(0,19.4);paste(q);c.restore()};
+  if(!held)oval(c,lx-.8,ly+.1,7.4,1.9,'#0005');
+  if(!pose.still)place(lines[0]);paste(p.whole);if(!pose.still)place(lines[1]);lantern(c,w,lx,ly,pose.still,swing);
+  if(p.fist)paste(p.fist);if(pose.sit)blades(c,lx-7.5,ly+1.6,lx+7.5,ly+1.6,11,8)}
  c.restore()}
 return wizard})();
 const SYM=['circle','triangle','square','heart','diamond','spade','club','flame','drop','gem'],COL=['#ff5a4a','#4ac8ff','#7dff6a','#ffd23e','#c77bff','#ff8ad0','#fff1d0'];
@@ -691,7 +766,7 @@ function drawRoom(rm,t,n){const b=rm.base;g.fillStyle='#090706';g.fillRect(0,0,7
  poly(g,FL,shade(b,.62));g.save();path(g,FL);g.clip();for(let y=230,r=0;y<640;y+=45,r++){line(g,[[70,y],[650,y]],'#0005',2);for(let x=70+(r%2)*30;x<650;x+=62)line(g,[[x,y],[x,y+45]],'#0005',2)}g.restore();
  WALLS.forEach((q,i)=>{wall(q,b,i==1?1:.8);const d=rm.doors[i],p=doorShape(q);poly(g,p,'#3b2414');line(g,[at(q,.5,0),at(q,.5,.8)],'#1c0f07',3);
   path(g,p);g.lineWidth=hover==i?6:4;g.strokeStyle=hover==i?'#fff2a8':'#17100b';g.shadowColor='#ffd24a';g.shadowBlur=hover==i?22:0;g.stroke();g.shadowBlur=0;
-  const[sx,sy]=at(q,.5,.45),amp=Math.min(8,8*720/cv.clientWidth);symbol(g,d.sym,d.col,sx,sy+Math.sin(t*(1.6+i*.23)+i*2.1)*amp,19)});
+  const[sx,sy]=at(q,.5,.45),amp=Math.min(8,8*720/cv.getBoundingClientRect().width);symbol(g,d.sym,d.col,sx,sy+Math.sin(t*(1.6+i*.23)+i*2.1)*amp,19)});
  poly(g,[[300,633],[420,633],[420,672],[300,672]],'#000');
  for(const e of[[[70,225],[70,520],[230,640],[300,640]],[[650,225],[650,520],[490,640],[420,640]]])line(g,e,shade(b,.9),14);
  for(const p of rm.props){
@@ -769,8 +844,8 @@ function enterLabyrinth(){$('title').hidden=true;start(newWiz(rec.list.map(e=>e.
 function rollPicks(){$('picks').innerHTML='';const taken=rec.list.map(e=>e.name);
  for(let i=0;i<7;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button'),c=document.createElement('canvas');b.className='pick';portrait(c,x=>wizard(x,w,60,160,1.3,true,false,0,{reach:.66}),w.item==LANTERN);b.append(c,w.name);b.onclick=()=>start(w);$('picks').append(b)}}
 // a small picture, drawn in a space of 120 by 170 but at the full sharpness of the screen, and again if its size changes
-function portrait(c,draw,live){let made=0;c.style.aspectRatio='120/170';new ResizeObserver(()=>{const k=Math.min(6,c.clientWidth*(window.devicePixelRatio||1)/120),wide=Math.round(120*k);
- if(!wide||wide==made)return;made=c.width=wide;c.height=Math.round(170*k);const x=c.getContext('2d');x.scale(k,k);draw(x)}).observe(c);
+function portrait(c,draw,live){let made=0;c.style.aspectRatio='120/170';const paint=()=>{if(made&&!c.isConnected)return removeEventListener('stagefit',paint);const k=Math.min(6,c.clientWidth*STAGE.scale*(window.devicePixelRatio||1)/120),wide=Math.round(120*k);
+ if(!wide||wide==made)return;made=c.width=wide;c.height=Math.round(170*k);const x=c.getContext('2d');x.scale(k,k);draw(x)};new ResizeObserver(paint).observe(c);addEventListener('stagefit',paint);
  if(live){const id=setInterval(()=>{if(!c.isConnected)return clearInterval(id);if(!made||!c.offsetParent)return;const x=c.getContext('2d');x.clearRect(0,0,120,170);draw(x)},70)}} // live: something in it moves
 // a saved wizard with a feature that no longer exists is replaced by the word "error"
 function statue(c,w){c.style.filter='grayscale(1)';portrait(c,x=>{if(drawable(w))wizard(x,w,60,160,1.3,true,false,0,{still:true});else{x.font='30px Cinzel,Georgia,serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('error',60,150)}x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,120,170);q.addColorStop(0,'#cbc8c0e8');q.addColorStop(.5,'#8b8882e8');q.addColorStop(1,'#4b4945f0');x.fillStyle=q;x.fillRect(0,0,120,170)})}
@@ -789,7 +864,7 @@ $('choose').onclick=enterLabyrinth;
 // debug: choose from seven wizards
 $('dbgpick').onclick=()=>{audio();$('title').hidden=true;rollPicks();$('start').hidden=false};
 $('home').onclick=()=>{$('start').hidden=true;$('title').hidden=false};
-function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*720/r.height;return WALLS.findIndex(q=>{path(g,doorShape(q));return g.isPointInPath(x,y)})}
+function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*720/r.height;return WALLS.findIndex(q=>{path(g,doorShape(q));return g.isPointInPath(x*RES,y*RES)})}
 cv.onpointermove=e=>{hover=W&&W.state=='room'&&W.door<0?doorAt(e):hover;cv.style.cursor=hover>=0?'pointer':''};
 cv.onpointerdown=e=>{if(!W||W.state!='room'||W.door>=0)return;const i=doorAt(e);if(i>=0){audio();W.door=hover=i;W.took=false}};
 // ---- the minotaur: just a distance behind the player (in pixels) until he is close enough to see
@@ -1620,14 +1695,14 @@ function gold(cv,rows,F,ratio,font){const k=ratio,pad=F*.16,line=F*1.045,mk=(w,h
 return{SW,SH,paint,flames,gold}})();
 // put it behind the title. The scene always covers the window: wide windows show all of it, and narrow ones keep the doors in view
 (()=>{const back=$('entry'),fire=$('fire'),word=$('gold');let k=0,later,glow;
- const fit=()=>{const w=innerWidth,h=innerHeight,{SW,SH}=entrance,tall=h>w,s=tall?w/820:Math.max(w/SW,h/SH), // upright phones: both torches in view, black above and below
-  x=tall?w/2-992*s:Math.max(w-SW*s,Math.min(0,w*.66-990*s)),y=tall?(h-SH*s)*.44:(h-SH*s)*.4,dpr=devicePixelRatio||1;
+ const fit=()=>{const{W:w,H:h,tall}=STAGE,{SW,SH}=entrance,s=tall?w/820:Math.max(w/SW,h/SH), // upright phones: both torches in view, black above and below
+  x=tall?w/2-992*s:Math.max(w-SW*s,Math.min(0,w*.66-990*s)),y=tall?(h-SH*s)*.44:(h-SH*s)*.4,dpr=(devicePixelRatio||1)*STAGE.scale;
   for(const c of[back,fire])Object.assign(c.style,{width:SW*s+'px',height:SH*s+'px',left:x+'px',top:y+'px'});
   const F=tall?Math.min(w*.152,h*.085):Math.min(w*.0672,h*.1195);glow=entrance.gold(word,['Emperor’s','Labyrinth'],F,Math.min(2,Math.max(1,dpr)),z=>`700 ${z}px Cinzel,Georgia,serif`);
   const want=Math.min(2.2,Math.max(.6,s*dpr));if(k&&want<k*1.12&&want>k*.6)return; // sharp enough as it is
   k=want;const p=entrance.paint(k);back.width=fire.width=p.width;back.height=fire.height=p.height;back.getContext('2d').drawImage(p,0,0);fire.getContext('2d').scale(k,k)};
  fit();addEventListener('load',()=>document.fonts.load('700 40px Cinzel','Emperor’s').then(fit)); // the fonts are declared further down the page, so the lettering is done again once they are in
- addEventListener('resize',()=>{clearTimeout(later);later=setTimeout(fit,120)});
+ addEventListener('stagefit',()=>{clearTimeout(later);later=setTimeout(fit,120)});
  (function burn(ms){requestAnimationFrame(burn);if($('title').hidden)return;const t=(ms||0)/1000;entrance.flames(fire.getContext('2d'),t);glow(t)})()})();
 </script>
 <!-- Embedded fonts: Cinzel (the game) and EB Garamond (the 33-treasure cutscene).
