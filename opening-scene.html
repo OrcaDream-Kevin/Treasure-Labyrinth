@@ -10,8 +10,8 @@
 // by eye against the joints of the end wall (ROWS): anything as high as the camera, however far off, lines up with the wall at y = EYE.
 const opening=(()=>{
 const W=1600,H=900,CX=800,CY=450;
-const S0=146,EYE=2.5,CAM=8,F=S0*CAM;          // S0: pixels per unit at the end wall; EYE: the camera's height; CAM: how far away that wall is
-const TILT=8.23*Math.PI/180,TC=Math.cos(TILT),TS=Math.sin(TILT); // looking down, so that the same spot of the ceiling as before touches the top of the frame
+const S0=146,EYE=2.26,CAM=8,F=S0*CAM;          // S0: pixels per unit at the end wall; EYE: the camera's height; CAM: how far away that wall is
+const TILT=Math.atan(CY/F)-Math.atan((3.95-EYE)/6.36),TC=Math.cos(TILT),TS=Math.sin(TILT); // looking down, so that the same spot of the ceiling as before touches the top of the frame
 const HALL=2.5,SPRING=2.2,RISE=1.75;          // half the hallway's width; where the arch starts; how far it rises
 const DOOR=1.23,TALL=3,THICK=.5;              // half the doorway's width, its height, the thickness of the wall
 const depth=(y,z)=>(CAM+z)*TC-(y-EYE)*TS,at=(x,y,z)=>{const s=F/depth(y,z);return[CX+x*s,CY-((y-EYE)*TC+(CAM+z)*TS)*s]},scaleAt=(z,y=EYE)=>F/depth(y,z)/S0;
@@ -37,7 +37,7 @@ function lightMap(c,deg,lit){const n=1,w=W/n,h=H/n,im=c.createImageData(w,h),a=d
    leaf.forEach((l,i)=>{if(i!==own&&crosses(p[0],p[2],tx,tz,l))ok=false});if(ok)n++}return n/7};
  // the open doorway as a soft, cold lamp
  const night=(p,N)=>{const l=[Math.max(-.7,Math.min(.7,p[0]))-p[0],1.7-p[1],-p[2]+.02],d=Math.hypot(...l);return Math.max(0,(l[0]*N[0]+l[1]*N[1]+l[2]*N[2])/d)*Math.max(0,l[2]/d)/(.35+d*d*.32)*gap};
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u0=(i*n+n/2-CX)/F,v0=-(j*n+n/2-CY)/F,fz=TC+v0*TS,u=u0/fz,v=(v0*TC-TS)/fz,k=(j*w+i)*4;let p,N,dim=1,out=false,moon=0,warm=0,own=-1,ground=false;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u0=(i*n+n/2-CX)/F,v0=-(j*n+n/2-CY)/F,fz=TC+v0*TS,u=u0/fz,v=(v0*TC-TS)/fz,k=(j*w+i)*4;let p,N,dim=1,out=false,moon=0,warm=0,own=-1,ground=false,floor=false;
   const X=u*CAM,Y=EYE+v*CAM;
   if(Math.abs(X)<=HALL&&Y>=0&&Y<=arch(X)){
    if(Math.abs(X)<DOOR&&Y<TALL){ // through the doorway: its sides, then the doors, then the open air
@@ -50,7 +50,7 @@ function lightMap(c,deg,lit){const n=1,w=W/n,h=H/n,im=c.createImageData(w,h),a=d
      function z2(){const t=v<0?-EYE/v:1e9,z=t-CAM;if(z<LAND){p=[u*t,0,z];N=[0,1,0];ground=true}else out=true}}}
    else{p=[X,Y,0];N=[0,0,-1];dim=corner(HALL-Math.abs(X))*corner(Y)*corner((arch(X)-Y)*.8)}}
   else{ // the floor, a side or the vault: whichever the line of sight meets first
-   let best=1e9;if(v<0){const t=-EYE/v,x=u*t;if(Math.abs(x)<=HALL){best=t;N=[0,1,0];p=[x,0,t-CAM];dim=corner(HALL-Math.abs(x))*corner(-(t-CAM));warm=Math.exp((t-CAM)/.7)*Math.max(0,1-Math.max(0,Math.abs(x)-.7)/.6)*gap}}
+   let best=1e9;if(v<0){const t=-EYE/v,x=u*t;if(Math.abs(x)<=HALL){best=t;N=[0,1,0];p=[x,0,t-CAM];floor=true;dim=corner(HALL-Math.abs(x))*(Math.abs(x)<DOOR?1:1-(1-corner(-(t-CAM)))*Math.min(1,(Math.abs(x)-DOOR)/.3));warm=Math.exp((t-CAM)/.7)*Math.max(0,1-Math.max(0,Math.abs(x)-.7)/.6)*gap}}
    if(best==1e9){const t=HALL/Math.abs(u),y=EYE+v*t;if(y<=SPRING&&y>=0){p=[u*t,y,t-CAM];N=[-Math.sign(u),0,0];dim=corner(y)*corner(-(t-CAM))}
     else{const A=(u/HALL)**2+(v/RISE)**2,B=2*v*(EYE-SPRING)/RISE**2,D=((EYE-SPRING)/RISE)**2-1,q=(-B+Math.sqrt(B*B-4*A*D))/2/A;p=[u*q,EYE+v*q,q-CAM];const g=[-p[0]/HALL**2,-(p[1]-SPRING)/RISE**2],l=Math.hypot(...g);N=[g[0]/l,g[1]/l,0];dim=corner(-(q-CAM));
      if(Math.abs(p[0])<HOLE.x&&p[2]<HOLE.z0&&p[2]>HOLE.z1){ // up into the hole: its far side, or one of its flanks
@@ -59,11 +59,14 @@ function lightMap(c,deg,lit){const n=1,w=W/n,h=H/n,im=c.createImageData(w,h),a=d
   if(!out){const far=Math.max(0,Math.min(1,(-p[2])/6.4)),E=p[2]<0?night(p,N)*Math.min(1,dim*1.3):moon*gap*.55;
    if(ground){ // the landing: night, a little glow from all round, and whatever fire can reach it
     let O=0,I=0;const sky=p[2]<THICK?gap*.85:.35+.65*gap;for(const t of OUTSIDE)O+=seen(p,t,-1)*Math.max(0,(t.y-p[1])/Math.hypot(t.x-p[0],t.y,t.z-p[2]))/(1+((t.x-p[0])**2+t.y**2+(t.z-p[2])**2)/9);
-    if(lit)for(const t of TORCHES)I+=seen(p,t,-1)*.36;O=1-Math.exp(-O*2.3);
-    r=34*sky+O*190+I*215;g=36*sky+O*122+I*132;b=52*sky+O*66+I*62;if(p[2]<THICK&&!lit){r+=9*gap;g+=4*gap}}
-   else if(lit){let I=0;for(const t of TORCHES)I+=lamp(p,N,t)*(p[2]>0?seen(p,t,own):1);if(own>=0)I=I*2.2+.05;I=1-Math.exp(-I*dim*2.3);const amb=(1-.62*far)*dim; // darker towards us
-    r=26*amb+I*250+E*18;g=27*amb+I*122+I*I*82+E*32;b=40*amb+I*44+I*I*62+E*62}
-   else{const amb=(1-.75*far)*dim*(.25+.75*gap);r=27*amb+E*92+warm*44;g=33*amb+E*132+warm*22;b=54*amb+E*205+warm*6}}
+    if(lit)for(const t of TORCHES)I+=seen(p,t,-1)*.36;O=1-Math.exp(-O*2.3);const S=lit?1:p[2]<THICK?1.5:1.35;
+    r=34*sky*S+O*190+I*215;g=(lit?36:40)*sky*S+O*122+I*135;b=(lit?52:62)*sky*S+O*66+I*68;if(p[2]<THICK&&!lit){r+=9*gap;g+=4*gap}}
+   else if(lit){let I=0;for(const t of TORCHES)I+=lamp(p,N,t)*(p[2]>0?seen(p,t,own):1);if(own>=0)I=I*2.2+.05;if(floor)I*=1.1+1.9*Math.exp(p[2]/1.5); // the floor by the door matches the light that crosses the landing
+    I=1-Math.exp(-I*dim*2.6);const amb=(1-.62*far)*dim; // darker towards us
+    r=26*amb+I*250+E*18;g=27*amb+I*122+I*I*82+E*32;b=40*amb+I*44+I*I*62+E*62;if(floor){const J=I*.93;r=26*amb+J*217;g=27*amb+J*139;b=40*amb+J*74}}
+   else{const amb=(1-.75*far)*dim*(.25+.75*gap);r=27*amb+E*92+warm*44;g=33*amb+E*132+warm*22;b=54*amb+E*205+warm*6;
+    if(floor){ // the night falls through the doorway in a widening cone, with a very soft edge. The torches drown it
+     const half=.95+.27*-p[2],soft=.42+.2*-p[2],e=1/(1+Math.exp((Math.abs(p[0])-half)/soft*3.6)),K=e*gap*Math.exp(p[2]/4.2)*.84;r=r*.5+K*112;g=g*.5+K*138;b=b*.5+K*186}}}
   im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=255}
  const s=document.createElement('canvas');s.width=w;s.height=h;s.getContext('2d').putImageData(im,0,0);return s}
 
@@ -94,12 +97,12 @@ function paint(k,{deg=70,lit=true}={}){
  // the paving of the landing, which runs on through the doorway. It is painted in plain stone: its light is worked out with the rest
  function pave(from,to){for(const[r0,r1,off]of[[0,THICK,-.05],[THICK,1.05,.2],[1.05,1.65,-.15],[1.65,LAND,.33]]){if(r0<from||r1>to)continue;for(let x=-2.6+off;x<2.6;x+=.62){const q=[at(x,0,r1),at(x+.62,0,r1),at(x+.62,0,r0),at(x,0,r0)];fill(q,grey(rnd(212,246)));stroke([...q,q[0]],'#1c130f',1.5)}}}
  // ---- outdoors, at the wizards' level of detail: flat shapes and black lines. Each part lines up with a joint of the end wall:
- // the peaks with the 4th from the top, and the feet of the mountains, where the forest starts
+ // the peaks halfway between the 4th from the top and the 5th, and the feet of the mountains, where the forest starts
  // to climb them, with the 5th. The stone reaches half as far again above the landing as the 2nd from the bottom
  A.fillStyle='#000';A.fillRect(0,0,W,H);
- {const hole=[at(-DOOR,TALL,THICK),at(DOOR,TALL,THICK),at(DOOR,0,THICK),at(-DOOR,0,THICK)],row=n=>at(0,ROWS[n],0)[1],PEAK=row(5),TREES=row(4),EDGE=at(0,0,LAND)[1],STONE=row(2)-(EDGE-row(2))/2,x0=600,x1=1000;within(hole,()=>{
+ {const hole=[at(-DOOR,TALL,THICK),at(DOOR,TALL,THICK),at(DOOR,0,THICK),at(-DOOR,0,THICK)],row=n=>at(0,ROWS[n],0)[1],PEAK=at(0,(ROWS[5]+ROWS[4])/2,0)[1],TREES=PEAK+at(0,ROWS[4],0)[1]-row(5),EDGE=at(0,0,LAND)[1],STONE=row(2)-(EDGE-row(2))/2,x0=600,x1=1000;within(hole,()=>{
   let g=A.createLinearGradient(0,210,0,TREES);g.addColorStop(0,'#0b1634');g.addColorStop(.5,'#1a3463');g.addColorStop(1,'#5480b4');A.fillStyle=g;A.fillRect(x0,190,400,500);
-  for(let i=0;i<102;i++){A.fillStyle=`rgba(225,235,255,${rnd(.35,.95)})`;const s=rnd()<.25?rnd(1.5,2.1):rnd(.7,1.4);A.fillRect(rnd(625,975),rnd(206,PEAK-12),s,s)}
+  for(let i=0;i<306;i++){A.fillStyle=`rgba(225,235,255,${rnd(.35,.95)})`;const s=rnd()<.13?rnd(1.4,2):rnd(.55,1.25);A.fillRect(rnd(625,975),rnd(206,PEAK-12),s,s)}
   // the mountains: sheer, angular peaks. Each has a dark side and a lit one, split along a crooked ridge
   const range=(peaks,base,dark,light,edge)=>{for(const[x,y,l,r,k]of peaks){const h=base-y,L=[[x-l,base],[x-l*.62,y+h*.63],[x-l*.5,y+h*.6],[x-l*.27,y+h*.25],[x-l*.17,y+h*.22]],R=[[x+r*.14,y+h*.2],[x+r*.25,y+h*.24],[x+r*.46,y+h*.58],[x+r*.6,y+h*.62],[x+r,base]];
     fill([...L,[x,y],...R],dark);fill([[x,y],...R,[x+k*2.1,base],[x+k*.9,y+h*.66],[x+k*1.5,y+h*.44],[x+k*.2,y+h*.27]],light);
@@ -107,7 +110,7 @@ function paint(k,{deg=70,lit=true}={}){
   range([[668,PEAK+15,92,84,9],[752,PEAK+9,70,88,-7],[850,PEAK+17,90,64,8],[928,PEAK+7,78,96,-8]],TREES+30,'#55799f','#83abd4','#3c5f8c');
   range([[600,PEAK+20,70,84,8],[694,PEAK+1,88,62,11],[738,PEAK+25,46,60,-5],[798,PEAK+10,50,60,8],[872,PEAK-2,60,58,-9],[914,PEAK+22,46,60,7],[976,PEAK+3,72,70,8]],TREES+34,'#36598a','#648fc0','#182c50');
   // the forest. Pines stand in ranks, smaller, closer and plainer with distance, until they are one dark mass. It climbs the feet of the mountains, high up the gullies and low on the spurs
-  const tone=(a,b,u)=>rgbs(mix(a,b,u)),rgbs=a=>`rgb(${a.map(Math.round)})`,NEAR=[14,29,55],FAR=[40,69,108],near=46;
+  const tone=(a,b,u)=>rgbs(mix(a,b,u)),rgbs=a=>`rgb(${a.map(Math.round)})`,NEAR=[14,29,55],FAR=[40,69,108],near=40;
   // how high the forest climbs at each place: broad swells, smaller ones, and a ragged edge
   const swell=(n,a)=>{const q=[...Array(n+2)].map(()=>rnd(-a,a));return x=>{const u=(x-x0)/(x1-x0)*n,i=Math.max(0,Math.min(n,u|0)),f=u-i,e=f*f*(3-2*f);return q[i]+(q[i+1]-q[i])*e}},s1=swell(9,8),s2=swell(27,6),s3=swell(80,3.5),climb=x=>Math.max(2,15+s1(x)+s2(x)+s3(x));
   g=A.createLinearGradient(0,TREES-2,0,STONE);g.addColorStop(0,rgbs(FAR));g.addColorStop(.3,rgbs(mix(FAR,NEAR,.62)));g.addColorStop(1,'#0a1428');A.fillStyle=g;A.fillRect(x0,TREES-1,400,STONE-TREES+60);
@@ -120,15 +123,15 @@ function paint(k,{deg=70,lit=true}={}){
   for(let y=TREES+1;y<STONE+near*.95;){const u=Math.min(1,(y-TREES)/(STONE+near*.6-TREES)),h=2.6+(near-2.6)*Math.pow(u,1.12),near01=Math.pow(u,.55);
    for(let x=x0+rnd(0,h*.4);x<x1;x+=h*rnd(.3,.46)){const s=h*rnd(.84,1.16),v=rnd(-.09,.09);pine(x,y+rnd(-.13,.13)*h,s,tone(FAR,NEAR,Math.min(1,near01+v)),tone(FAR,[32,60,102],Math.min(1,near01+v)),h>15?`rgba(4,8,18,${Math.min(1,(h-15)/12)})`:0)}
    y+=Math.max(.9,h*.2)}
-  // the flat stone at the foot of the stairs, bare, with a broken far edge. The torches light it less the further it goes. Nothing on it has an outline but pebbles
+  // the flat stone at the foot of the stairs, bare, with a broken far edge. Gray, to set it apart from the landing. Nothing on it has an outline but pebbles
   const zEdge=(()=>{let a=4,b=60;for(let i=0;i<50;i++){const m=(a+b)/2;at(0,GROUND,m)[1]>STONE?a=m:b=m}return a})(),rim=[];
   for(let i=0;i<=70;i++){const x=600+i*400/70;rim.push([x,STONE+Math.sin(i*.47)*2.6+Math.sin(i*.21+1)*3+rnd(-1.6,1.6)])}
-  const slab=[...rim,[1000,EDGE+20],[600,EDGE+20]];g=A.createLinearGradient(0,STONE,0,EDGE);g.addColorStop(0,'#4a4354');g.addColorStop(.45,'#6d5251');g.addColorStop(1,'#a87148');fill(slab,g);within(slab,()=>{
-   for(let i=0;i<34;i++){const u=rnd(),y=STONE+(EDGE-STONE)*u;A.beginPath();A.ellipse(rnd(610,990),y,rnd(10,34)*(.5+u),rnd(1.6,4.5)*(.5+u),rnd(-.06,.06),0,7);A.fillStyle=rnd()<.5?'#ffd0a014':'#120a1420';A.fill()}
-   for(let i=0;i<150;i++){const u=rnd(),y=STONE+(EDGE-STONE)*u,s=rnd(.8,2)*(.5+u*.7);A.fillStyle=rnd()<.55?'#160c1055':'#ffd9b038';A.fillRect(rnd(610,990),y,s*1.7,s)}});
-  stroke(rim.map(([x,y])=>[x,y+1.8]),'#8f7a80',1.2);stroke(rim,'#07050a',2.4);
+  const slab=[...rim,[1000,EDGE+20],[600,EDGE+20]];g=A.createLinearGradient(0,STONE,0,EDGE);g.addColorStop(0,'#454854');g.addColorStop(.5,'#5d5f68');g.addColorStop(1,'#7c7b7e');fill(slab,g);within(slab,()=>{
+   for(let i=0;i<34;i++){const u=rnd(),y=STONE+(EDGE-STONE)*u;A.beginPath();A.ellipse(rnd(610,990),y,rnd(10,34)*(.5+u),rnd(1.6,4.5)*(.5+u),rnd(-.06,.06),0,7);A.fillStyle=rnd()<.5?'#e8ecff12':'#0c0c1822';A.fill()}
+   for(let i=0;i<150;i++){const u=rnd(),y=STONE+(EDGE-STONE)*u,s=rnd(.8,2)*(.5+u*.7);A.fillStyle=rnd()<.55?'#0c0c1450':'#e6e8f030';A.fillRect(rnd(610,990),y,s*1.7,s)}});
+  stroke(rim.map(([x,y])=>[x,y+1.8]),'#8d92a3',1.2);stroke(rim,'#07050a',2.4);
   for(const[u,x,s]of[[.2,742,3.2],[.27,856,3.8],[.34,790,3],[.45,719,5],[.5,734,3.2],[.55,872,5.4],[.62,812,3.6],[.74,760,5.6],[.8,886,4],[.86,838,6.4],[.9,722,4.4]]){const a=x,b=STONE+(EDGE-STONE)*u,q=[[a-s,b],[a-s*.7,b-s*.7],[a+s*.1,b-s],[a+s*.9,b-s*.5],[a+s,b]];
-   A.beginPath();A.ellipse(a,b+.6,s*1.4,s*.3,0,0,7);A.fillStyle='#120a1455';A.fill();fill(q,'#4d3d48');fill([q[1],q[2],q[3],[a+s*.1,b-s*.35]],rgbs(mix([128,104,104],[192,134,92],u)));stroke([...q,q[0]],'#07050a',1.3)} // pebbles
+   A.beginPath();A.ellipse(a,b+.6,s*1.4,s*.3,0,0,7);A.fillStyle='#120a1455';A.fill();fill(q,'#3d3f4b');fill([q[1],q[2],q[3],[a+s*.1,b-s*.35]],rgbs(mix([120,123,136],[168,164,162],u)));stroke([...q,q[0]],'#07050a',1.3)} // pebbles
   // the landing, warm from the torches outside; past its edge the stairs drop out of sight
   const z=LAND;pave(THICK,LAND);
   stroke([at(-3,0,z),at(3,0,z)],'#07050a',3);stroke([at(-3,0,z-.05),at(3,0,z-.05)],'#ffc98a',1.6);
@@ -165,11 +168,34 @@ const glints=[];for(const d of[-1,1]){const h=d*DOOR,fx=d*(DOOR-DOOR*Math.cos(a)
   for(const d of[-1,1])wood([at(d*DOOR,TALL,0),at(d*J,TALL,0),at(d*J,0,0),at(d*DOOR,0,0)],'#9c6348',1);wood([at(-J,TALL,0),at(-J,3.2,0),at(J,3.2,0),at(J,TALL,0)],'#a86c4c');
   for(const d of[-1,1])for(const y of[.4,1.1,1.8,2.5,3.1]){const[x,z]=at(d*(DOOR+.1),y,0);A.beginPath();A.arc(x+1,z+1.6,3.4,0,7);A.fillStyle='#000000b0';A.fill();A.beginPath();A.arc(x,z,2.9,0,7);A.fillStyle='#b98a68';A.fill();A.beginPath();A.arc(x-.8,z-1,1.1,0,7);A.fillStyle='#ffd9a8';A.fill()}
   A.restore();stroke([...o,o[0]],'#070404',2.4)}
+ // ---- the runner. An inch is INCH; its fringed end lies a few inches from the doorway and it runs on out of the picture
+ function runner(){const G=lit?['#d9a540','#b98328','#f0c35c','#8a5f1c']:['#eba556','#bd7d45','#f6bd7c','#875636']; // under the blue of the night plain gold would turn green
+  const INCH=1/66,X=.8,end=-4*INCH,cloth=end-8*INCH,NZ=-5.2,wob=z=>Math.sin(z*1.7)*.005+Math.sin(z*4.3+1)*.0025,side=(d,x,from,to)=>[...Array(41)].map((_,i)=>{const z=from+(to-from)*i/40;return at(d*x+wob(z+d),0,z)});
+  const body=[...side(-1,X,cloth,NZ),...side(1,X,cloth,NZ).reverse()];
+  fill(body.map(([x,y])=>[x,y+2.5]),'#0a060880'); // it lies on the stone
+  // the fringe: cords of gold, a little unruly
+  fill([at(-X,0,cloth),at(X,0,cloth),at(X,0,end+1.5*INCH),at(-X,0,end+1.5*INCH)],'#3a260c');
+  for(let i=0;i<=84;i++){const x=-X+2*X*i/84,l=rnd(.82,1.08),a=at(x,0,cloth),b=at(x+rnd(-.012,.012),0,cloth+(end-cloth)*l);stroke([a,b],'#1c1206',2.4);stroke([a,b],[G[0],G[1],G[2]][rnd(0,3)|0],1.35)}
+  fill(body,'#9c1a22');within(body,()=>{
+   for(let i=0;i<420;i++){const z=-Math.pow(rnd(),1.6)*4.4-.2,x=rnd(-X,X),q=scaleAt(z,0);stroke([at(x,0,z),at(x+rnd(-.004,.004),0,z-rnd(.04,.16))],rnd()<.5?'#5a0a1238':'#d8404626',rnd(.8,2)*q)} // the nap
+   for(const d of[-1,1])for(const[x,w,c]of[[X-.1,.05,G[0]],[X-.17,.014,G[1]]])fill([...side(d,x+w/2,cloth,NZ),...side(d,x-w/2,cloth,NZ).reverse()],c);
+   for(const[a,b,c]of[[3,6.2,G[0]],[7.6,8.5,G[1]]])fill([at(-X+.1,0,cloth-a*INCH),at(X-.1,0,cloth-a*INCH),at(X-.1,0,cloth-b*INCH),at(-X+.1,0,cloth-b*INCH)],c)});
+  stroke([at(-X,0,cloth),at(X,0,cloth)],'#0b0507',2);for(const d of[-1,1])stroke(side(d,X,cloth,NZ),'#0b0507',2.6);
+  // creases that stand up across it. The light comes from the doorway, so the slope towards us is in shade and the crest is bright
+  const crease=(x0,x1,z,tall,wide,open)=>{const n=30,P=f=>[...Array(n+1)].map((_,i)=>{const u=i/n,x=x0+(x1-x0)*u,h=open?Math.sin(Math.min(1,u*1.25)*Math.PI/2)**1.5:Math.sin(u*Math.PI)**1.2,zz=z+Math.sin(u*4+1)*wide*.16;return f(x,h,zz)});
+   const back=P((x,h,z)=>at(x,0,z+wide*.5*h)),top=P((x,h,z)=>at(x,tall*h,z)),foot=P((x,h,z)=>at(x,0,z-wide*.42*h)),cast=P((x,h,z)=>at(x,0,z-wide*(.42+.95)*h)),q=scaleAt(z,0);
+   if(open)fill([...foot,...cast.reverse()],'#2a040a70');else for(const f of[.3,.55,.8,1.1])fill([...top,...P((x,h,z)=>at(x,0,z-wide*(.42+.95*f)*h)).reverse()],'#2a040a26');
+   fill([...back,...top.slice().reverse()],open?'#c9323a':'#c02a3270');fill([...top,...foot.slice().reverse()],open?'#560a13':'#6a0d1760');
+   const cross=(x,w,c)=>{if(x<Math.min(x0,x1)||x>Math.max(x0,x1))return;const u=(x-x0)/(x1-x0),i=Math.round(u*n),j=Math.min(n,Math.round((x+w-x0)/(x1-x0)*n)),s=(a,b)=>[a[i],a[j],b[j],b[i]];fill(s(back,top),c[0]);fill(s(top,foot),c[1])}; // the gold stripe rides over it
+   if(open)cross(X-.125,.05,[G[2],G[3]]);
+   stroke(top.slice(2,-1),'#ea6a62'+(open?'d0':'80'),1.3*q);if(open)stroke(foot.slice(3),'#12040a',1.5*q);if(open)stroke([back[n],top[n],foot[n]],'#0b0507',2.4*q)};
+  crease(.18,X,cloth-12*INCH,2*INCH,.12,true);crease(-.66,.46,-2.72,1.5*INCH,.17,false)}
  // ---- the hallway itself
  const NEAR=-6.9,ends=[];{let z=0;while(z>NEAR){ends.push(z);z-=rnd(.72,.95)}ends.push(NEAR)}
  A.save();{const e=[];for(let i=0;i<=40;i++){const x=-HALL+HALL*2*i/40;e.push(at(x,arch(x),0))}A.beginPath();A.rect(0,0,W,H);[...e,at(HALL,0,0),at(-HALL,0,0)].forEach((q,i)=>i?A.lineTo(...q):A.moveTo(...q));A.closePath();A.clip('evenodd');A.fillStyle=MORTAR;A.fillRect(0,0,W,H);
   // the floor: flagstones, in rows across
   for(let i=0;i+1<ends.length;i++)course((x,z)=>[x,0,z],-HALL,HALL,ends[i+1],ends[i],.95,scaleAt((ends[i]+ends[i+1])/2),{gap:.016,shine:false});
+  runner();
   // the sides: five courses, the lowest a plinth
   const S=[0,.46,.9,1.32,1.76,SPRING];
   for(const d of[-1,1])for(let r=0;r<5;r++)course((z,y)=>[d*HALL,y,z],NEAR,0,S[r],S[r+1],r?1.05:1.5,z=>scaleAt(z),r?{}:{v:184});
@@ -191,7 +217,7 @@ const glints=[];for(const d of[-1,1]){const h=d*DOOR,fx=d*(DOOR-DOOR*Math.cos(a)
  // ---- colour and light together, as on the title screen
  A.save();A.setTransform(1,0,0,1,0,0);A.globalCompositeOperation='multiply';A.imageSmoothingQuality='high';A.drawImage(lightMap(A,deg,lit),0,0,cv.width,cv.height);A.restore();
  A.globalCompositeOperation='screen';A.fillStyle='#080a14';A.fillRect(0,0,W,H);A.globalCompositeOperation='source-over';
- for(const l of glints)stroke(l,'#6f8dbd',1.3); // the night catches the far edge of each door
+ for(const l of glints)stroke(l,'#07050a',2.6);
  for(const t of TORCHES){const[x,y]=at(t.x,t.y,t.z);bracket(x,y,scaleAt(t.z,t.y)*.92)}
  function bracket(x,y,s){const p=(l,c)=>fill(l.map(([a,b])=>[x+a*s,y+b*s]),c),st=(l,c,w)=>stroke(l.map(([a,b])=>[x+a*s,y+b*s]),c,w*s),[D,I,Hi,back,glow]=lit?['#2c1a12','#6e4630','#e59a55','#241611','#f59a3a']:[[16,13,20],[41,38,51],[74,74,98],[13,11,16],[10,8,12]].map(c=>`#${c.map(v=>Math.round(v*(.3+.7*Math.min(1,(1-Math.cos(deg*Math.PI/180))*1.5))).toString(16).padStart(2,'0')).join('')}`);
   p([[-20,40],[20,40],[20,124],[-20,124]],back);st([[-20,40],[-20,124]],I,3);st([[20,40],[20,124]],I,3);p([[-6,56],[6,56],[6,110],[0,116],[-6,110]],D);p([[-4,56],[4,56],[4,108],[-4,108]],I);st([[-3,58],[-3,106]],Hi,1.4);p([[-20,57],[20,57],[20,69],[-20,69]],D);st([[-19,58.5],[19,58.5]],Hi,1.5);
