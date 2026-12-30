@@ -184,10 +184,12 @@ of its own colour. Both mustaches tilt 10 degrees with a smirk
 and move up a little so its corner shows (`SMIRK_SHIFT`). The pencil mustache moves up to clear the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
 of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
 Held items (`w.item`), from the owner's sketch, four equal options: `EMPTY` 0, `WAND` 1, `STAFF` 2, `LANTERN` 3; a rare orb is to
-come. Wand and staff are in the hand on the viewer's left from the front, the lantern in the other. The wand stays in the raised hand
+come. Wand and staff are in the hand on the viewer's left from the front, the lantern in the other;
+1 wizard in 10 is left-handed (`w.left`) and has everything the other way round, lit from the same side. The wand is a flat black cylinder:
+no taper, highlight or outline (a white tip, like a stage magician's, is under consideration). It stays in the raised hand
 during a treasure celebration; staff and lantern are simply on the floor, with no animation (`putDown`). In the meadow
-all three lie in the grass, and treasure lands clear of them (`covers`). The staff's gem (`jewel`) takes the robe's colour. The
-lantern flickers by the clock, so the choosing screens redraw any portrait that has one; statues get it unlit
+all three lie in the grass, and treasure lands clear of them (`covers`). The staff's gem (`jewel`) takes the robe's colour; the owner
+loves the gems and the wood grain. The lantern's glare nearly hides its pattern on purpose. It flickers by the clock, so the choosing screens redraw any portrait that has one; statues get it unlit
 (`pose.still`). Wizards saved before this have no `item` and are empty-handed. Merlin has a staff, Tsuul nothing (both Claude's choice).
 Half-moon spectacles (`w.specs`, 1 wizard in 8, the odds being Claude's choice) began as an experiment of the owner's.
 Feet (`feet`) are also from the sketch, seen only when sitting; the robe's front then ends in a point over the dark `lap`, and
