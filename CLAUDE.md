@@ -221,8 +221,11 @@ they are rebuilt.
   shape. Leave cast shadows out of the silhouette by checking `masking`, or they get a line of their own.
 - No line between front and back hair, or between a beard and hair of the same colour (`joined`). The beard's line follows the nose
   where the nose hangs over it. A joined beard has no line at its top corners, but where long hair hangs beside it, out of a hood,
-  its line fades in at the jaw (`JAW`, `tapered`).
-- From behind, a hood has no line below the neck, and the sleeves' lines start partway down, so that it all reads as one robe.
+  its line starts at the jaw (`JAW`, `lineFrom`).
+- From behind, a hood has no line below the neck, and the sleeves' lines (with or without a hood) start partway down, so that it
+  all reads as one robe.
+- **An outline keeps one thickness along its whole length.** Where one has to stop, it ends round; it never tapers.
+- A thin line runs all round each eye (`eyeLine`), but not round the lids of sleepy eyes.
 - Statues have no outlines (`pose.still`).
 
 ### How wizards are drawn
@@ -242,9 +245,11 @@ Things the owner settled by looking, which should stay as they are:
   pinches it at the brim (`pinch`). A bald skull is as tall as a head of hair, and its curve is halfway
   between the squarer first version and a perfect half circle (`SCALP`).
 - No shading around the eyes, except the fold between angry brows and the lids of sleepy eyes. No clown noses.
+- The two corners of a reptile eye are level (`REPTILE`), and its pupil is upright.
 - The rare nose is only ever called the reptile nose. It lies under facial hair; the other noses lie over it.
 - Mouths are thin lines, black except where that would not show (`mouthLine`). Mustaches tilt with a smirk.
   The soul patch is a sharp triangle. With the fangs, it and the pencil mustache move apart: the mustache clears the teeth, and skin shows between the mouth and the patch.
+  The reptile nose moves up then too, so that the mustache does not touch it.
 - The curly beard is symmetrical. No metallic hair.
 - The wand is a flat black cylinder: no taper, highlight or white tip. On a dark robe (`DARK_ROBE`) it is light gray. The lantern stays dim, because a stronger glare
   drew too much attention.
@@ -348,8 +353,6 @@ The rooms, hallways and treasure are also still in their raw first form. The tit
 **Next: a brief, skippable cutscene** that plays on "Enter Labyrinth" and again when the player starts over after losing. Then the
 first screen of the game itself, which the owner wants to design. Also to come: the lore paragraph, with the short story
 behind it.
-
-**Waiting for the owner's choice:** thin black outlines all round the eyes (whites and pupil, not the lids), shown as a mockup.
 
 Wizards, a to-do list from the owner, who is stepping away from character design for a while:
 
