@@ -1,4 +1,4 @@
-# Treasure Labyrinth: project notes
+# The Emperor's Labyrinth: project notes
 
 Read this first. It records what the code cannot tell you: what the game is for, what the owner
 wants, and where the traps are. **Check it against every change before pushing, and update it when
@@ -15,6 +15,12 @@ octagonal rooms. Each room has three doors marked with random coloured symbols:
 | go | continue |
 | gold | take a treasure, then continue |
 | doom | a giant spider |
+
+**The story**, from the owner, who is an author: the Emperor is looking for a royal fortune teller, and this maze is how he
+weeds out the pretenders. The owner will write a brief paragraph of lore for the game, with the option to read a full
+short story.
+
+"The Emperor's Labyrinth" is the title everywhere on screen. The repository and the files keep their older names.
 
 The game takes its premise at face value. The owner asked at the start not to have scepticism about
 ESP's plausibility interjected.
@@ -77,9 +83,9 @@ This has worked better than any description:
 The file is dense and lightly commented. A commenting and reorganising pass for human readers is
 planned once features settle. Search by function name; line numbers move.
 
-There are two `<script>` blocks sharing one global scope. The first holds shared art, sound, records
+There are three `<script>` blocks sharing one global scope. The first holds shared art, sound, records
 and single player. The second holds local multiplayer, the key setup, the keyboard handler for both
-modes and the debug bots.
+modes and the debug bots. The third is the title screen's scene, wrapped up in `entrance` so that nothing leaks out.
 
 **The split is not clean.** All the hallway code (`buildHalls`, `runGroup`, `stepHalls`, `swing`,
 `drawHalls`, `drawHallScene`) is in the second block, and single player depends on it, so a change
@@ -97,6 +103,7 @@ loaded.
 | Single player | `menu`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
 | Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
+| Title screen | `entrance` (`paint`, `flames`); the menu itself is HTML and CSS (`#title`, `#tmenu`) |
 | Records | `rec` (localStorage key `wizlab`), `score`, `askInitials`, `showScores`, `statue` |
 | Meadow ending | `startMeadow`, `meadow`, `paintMeadow`, `happyTune` |
 | 33-treasure cutscene | `LINES`, `layout`, `say`, `startCut`, `cutscene`, `paintCity`, `paintEarth`, `waterColumn`, `treasureChest` |
@@ -228,6 +235,20 @@ Things the owner settled by looking, which should stay as they are:
 
 The lantern flickers by the clock, so `portrait` keeps redrawing any wizard who has one. Do the same for the orb.
 
+## The title screen
+
+The entrance to the labyrinth: stone blocks jutting from a rocky mountainside at night. Its angle and structure were measured
+from a picture the owner had made with another AI. The style they asked for is old NES cartridge art: less
+detailed than that picture, more detailed than the wizards. They called the result very beautiful.
+
+- `paint(k)` draws the scene once, on a stage of 1672x941, as two pictures: the colour of each surface and the light falling on it
+  (`light(shape, moon, fire)`), multiplied together at the end. To relight something, change its last two numbers.
+- `flames` redraws only the fire, every frame. The random numbers are seeded, so the painting is always the same; adding or
+  removing something shifts every random detail painted after it.
+- The scene fills the window. Narrow windows keep the doors in view.
+- The buttons' amber (#fab229) is sampled from a flame in the owner's picture, and lightens on hover.
+- Still being designed: the title's own font, which the owner will choose, and some special treatment for it (stone, gold, vines).
+
 ## The figures behind the cutscene
 
 Check these before rewording any caption.
@@ -265,8 +286,6 @@ single-player choosing screen, which re-rolls the three wizards but not the laby
   the fallback, also used for the arrow symbols. Long lines there are the font data; don't print them.
 - **Sound has never been checked by ear** by Claude. Ask the owner.
 - A `git push` notice saying the repository moved is only a capitalisation difference and harmless.
-- **Two names on screen.** The title screen says "Treasure Labyrinth", but the single-player choosing screen is headed
-  "The Wizard's Labyrinth". Ask the owner which it should be.
 - Leftovers safe to delete in the clean-up: `drawHall` (singular), the global `parts`, `W.took`, and
   the `from=='hall'` branch of the chase.
 
@@ -285,7 +304,7 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 
 ## Open items
 
-**Next: designing the title screen.** It is plain text and buttons so far.
+**Now: the title screen**, above all the lettering of the title. Then the lore paragraph and the short story behind it.
 
 Wizards, a to-do list from the owner, who is stepping away from character design for a while:
 
@@ -308,4 +327,4 @@ Everything else raised by the owner and not yet built:
 - Changes to the oak tree.
 - Devlogs or video of progress.
 - Commenting and organising the code for open-source readers; adding a licence.
-- Cinzel is on trial as the game's font; the owner likes it on the title screen but has not settled it.
+- Cinzel is on trial as the game's font. The title will get a different one.
