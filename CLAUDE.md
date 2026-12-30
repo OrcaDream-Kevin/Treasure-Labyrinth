@@ -244,7 +244,7 @@ Things the owner settled by looking, which should stay as they are:
 - No shading around the eyes, except the fold between angry brows and the lids of sleepy eyes. No clown noses.
 - The rare nose is only ever called the reptile nose. It lies under facial hair; the other noses lie over it.
 - Mouths are thin lines, black except where that would not show (`mouthLine`). Mustaches tilt with a smirk.
-  The soul patch is a sharp triangle. With the fangs, it and the pencil mustache move apart to leave skin above and below the mouth.
+  The soul patch is a sharp triangle. With the fangs, it and the pencil mustache move apart: the mustache clears the teeth, and skin shows between the mouth and the patch.
 - The curly beard is symmetrical. No metallic hair.
 - The wand is a flat black cylinder: no taper, highlight or white tip. On a dark robe (`DARK_ROBE`) it is light gray. The lantern stays dim, because a stronger glare
   drew too much attention.
