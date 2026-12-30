@@ -313,9 +313,14 @@ paints it with the doors open to any angle and the hallway's torches on or off, 
 - Settled by the owner: the torches flank the door; the wizard's scale; flames plainer than the title screen's (three flat shapes).
 - The camera is high and tilted down (`EYE`, `TILT`). The tilt is worked out so that the top of the frame touches the same spot of the
   ceiling as in the first version, which was level with the middle of the doors. The hole is there, 2/3 as wide as the doorway and partly out of frame.
-- The owner placed the view by the joints of the end wall (`ROWS`), counting from the top of the arch: peaks at the 4th, the forest's far edge
-  lost in mist at the 5th, and the far edge of the stone ground at the 2nd from the bottom. No road and no moon. The forest goes from
-  single pines to one mass, and the haze leaves the outlines of the mountains showing.
+- The owner placed the view by the joints of the end wall (`ROWS`), counting from the top of the arch: peaks at the 4th, and the feet of the
+  mountains at the 5th. The far edge of the stone was at the 2nd from the bottom, then half as far again above the landing. No road, moon or
+  mist: single pines merge into dense forest, which climbs the feet of the mountains along a ragged, irregular line (`climb`).
+- The stone ground has no lines across it; only its pebbles are outlined. The stars are scattered, not real constellations.
+- Light on the landing and doors is worked out with real shadows (`seen`). The doors shade it from the torches outside (`OUTSIDE`, out
+  of sight on the title screen's piers). Each inside torch lights the nearer half of the opposite door, and where the two beams cross there is a
+  slightly brighter triangle at the near side of the landing. All of it moves as the doors open.
+- The owner likes the level of light with the torches on and off.
 - Still to do: speed. Everything, light included, is painted afresh for each angle, which takes too long to do every frame. The landscape does not
   change, so paint it once.
 
