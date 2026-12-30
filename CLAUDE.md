@@ -26,7 +26,7 @@ The game takes its premise at face value. The owner asked at the start not to ha
 ESP's plausibility interjected.
 
 **Invariant: every outcome is fixed before the player chooses.** `newRooms()` builds the whole run
-when the wizard-selection screen loads (single player) or when the match starts (multiplayer). Never
+while the title screen is up, before the player enters (single player) or when the match starts (multiplayer). Never
 decide or re-roll an outcome at or after the moment of choice.
 
 The owner writes the specifications; Claude writes all the code. The intent is to release it as open
@@ -100,7 +100,7 @@ loaded.
 | Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)` (x,y = feet; `up` = arms raised; `pose` may have `sit`, `shut` (eyes) and `still` (statues); its parts are private to it), `minotaur`, `axe`, `spider` |
 | Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
-| Single player | `menu`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
+| Single player | `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
 | Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
 | Title screen | `entrance` (`paint`, `flames`, `gold`); the menu itself is HTML and CSS (`#title`, `#tmenu`) |
@@ -199,12 +199,13 @@ mouth for sad eyes, say). The only pairing is brows with eyes, at the owner's re
   1 in 20. The pointed hat, the crown's middle gem and the staff's gem match it.
 - Spectacles 1 in 8; `w.specs` is the frame's colour, a third each black, gold and a random gray.
 - Left-handed (`w.left`) 1 in 10.
+- Size (`w.size`): anywhere from 5% smaller to 5% larger.
 - No first name or title is repeated on screen or on the high score list.
 - 1 in 1000 is Tsuul the Observer, a fixed character: flat black robe with no bar, empty-handed. Merlin is fixed too.
 
 **Saved wizards.** The high score list keeps each wizard's features by number, so the gaps in the numbering are retired
 styles: never reuse one. A saved wizard with a retired feature fails `drawable` and gets the word "error" for a
-statue, as the owner asked. Newer fields may be missing: no `item` is empty-handed, no `left` is right-handed, and `specs` of
+statue, as the owner asked. Newer fields may be missing: no `item` is empty-handed, no `left` is right-handed, no `size` is the standard size, and `specs` of
 `true` is a black frame. Add any new option to `drawable`. Retired art is in the commit history (the horns up to 0aee6cc).
 
 ### How wizards are drawn
@@ -250,10 +251,11 @@ detailed than that picture, more detailed than the wizards. They called the resu
   is clear of the title.
 - Verticals lean with the perspective (about -2.6 degrees at the left pier, +1 at the middle of the doors, +5 at the far right), and
   the emblem over the door lies in the plane of its plaque, which tilts 15 degrees.
+- **Enter Labyrinth** goes straight into the first room with a random wizard. The owner dropped the wizard-selection screen; it
+  survives as a debug button. (Multiplayer still has its own.)
 - The buttons' amber (#fab229) is sampled from a flame in the owner's picture, and lightens on hover.
-- `gold` draws the title: chiselled gold letters, lit by the torch from the lower right and the sky from the upper left. It
-  flickers, and firelight runs across it every seven seconds. **On trial:** the owner may drop it for another treatment (carved stone,
-  stone with gold inlay). The title's own font is also still to be chosen; for now it is Cinzel.
+- `gold` draws the title: chiselled gold letters in Cinzel at its heaviest (900), lit by the torch from the lower right and the sky
+  from the upper left. It flickers, and firelight runs across it every seven seconds. The owner likes both the gold and the letters.
 - The fonts are declared after this script, so the lettering is drawn again once the page has loaded.
 
 ## The figures behind the cutscene
@@ -272,11 +274,11 @@ Check these before rewording any caption.
 |---|---|
 | Debug: 14 bots | Full multiplayer match played by bots |
 | Debug: floor 33 | Last room with 15 treasures, to reach the meadow (the spider can still win) |
+| Debug: choose from 7 wizards | The old selection screen. Its Reload button re-rolls the wizards but not the labyrinth (`rollPicks`) |
 | Debug: 33 treasure scene | Jumps into the cutscene |
 
-All three record real runs and scores, on the owner's wishes for the bots and the floor-33 button.
-"Reset all records" clears them. Remove or hide these before a public release. The same goes for the "Reload" button on the
-single-player choosing screen, which re-rolls the three wizards but not the labyrinth (`rollPicks`): it is temporary.
+All of them record real runs and scores, on the owner's wishes for the bots and the floor-33 button.
+"Reset all records" clears them. Remove or hide these before a public release.
 
 ## Traps
 
@@ -311,7 +313,8 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 
 ## Open items
 
-**Now: the title screen**, above all the lettering of the title. Then the lore paragraph and the short story behind it.
+**Next: the first screen of the game itself**, which the owner wants to design. Also to come: the lore paragraph, with the short story
+behind it.
 
 Wizards, a to-do list from the owner, who is stepping away from character design for a while:
 
@@ -334,4 +337,4 @@ Everything else raised by the owner and not yet built:
 - Changes to the oak tree.
 - Devlogs or video of progress.
 - Commenting and organising the code for open-source readers; adding a licence.
-- Cinzel is on trial as the game's font. The title will get a different one.
+- Cinzel is on trial as the game's font, but settled for the title.

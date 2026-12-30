@@ -22,7 +22,7 @@ canvas{display:block}#game{width:100%;height:100%;touch-action:manipulation}
 button{font:inherit;color:var(--ink);background:#2a201b;border:1px solid #7a6343;border-radius:6px;padding:8px 14px;cursor:pointer}
 button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #e8b84a66}
 .row{display:flex;gap:8px;justify-content:center;width:100%}
-.pick{flex:1;padding:6px;font-size:14px}.pick canvas{width:100%}
+#picks{flex-wrap:wrap;justify-content:center}.pick{flex:0 1 calc(25% - 8px);min-width:104px;padding:6px;font-size:14px}.pick canvas{width:100%}
 #dead{background:#5c0c0c}.runs{position:absolute;left:10px;top:10px;font-size:13px}
 /* the title screen fills the window; the menu's amber is sampled from the torch flames */
 #title:not([hidden]){position:fixed;display:block;padding:0;overflow:hidden;text-align:left;background:#0a1226}#title>canvas{position:absolute}#tshade{position:absolute;inset:0;background:radial-gradient(ellipse 44% 40% at 8% 62%,#040814a8,#04081460 55%,#04081400)}
@@ -47,8 +47,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 </style></head><body>
 <div id="wrap">
 <canvas id="game" width="720" height="720"></canvas>
-<div class="scr" id="start"><h1>Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
-<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Single Player</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
+<div class="scr" id="start" hidden><h1>Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
+<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Enter Labyrinth</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgpick">Debug: choose from 7 wizards</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
 <div class="scr" id="dead" hidden></div>
 <div class="scr" id="lobby" hidden><h2>Each player, choose your control buttons.</h2><div id="schemes"></div><p>Press Enter When Ready.</p><button id="lback">Back</button><small>Tip: For a large number of players, a single computer can accommodate multiple keyboards.</small></div>
 <div class="scr" id="setup" hidden><h2 id="stitle"></h2><h3 id="sprompt"></h3><div id="ssub"></div><small>Adjacent Keys Recommended</small><div class="row" id="squares"></div><div id="serr"></div><div class="row"><button id="sok">OK</button><button id="scancel">Cancel</button></div></div>
@@ -91,7 +91,7 @@ function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))ret
  // rare hair is rolled before the length, so a wizard who then turns out bald simply has ordinary colouring. Eyebrows and
  // facial hair do not share the rare colour: they keep the ordinary one that was rolled, as w.brow
  const rare=Math.random()<.05,len=pick(LENGTHS),brow=rare&&len?hair:undefined;if(rare&&len)hair=pick(RARE_HAIR);
- return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:Math.random()<.05?RARE_EYES:pick(EYE_KINDS),nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:Math.random()<.5?NO_BEARD:pick(BEARDS),specs:Math.random()<1/8&&frameColour(),left:Math.random()<.1,item:pick(ITEMS),len,skin,hair,brow}}
+ return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:Math.random()<.05?RARE_EYES:pick(EYE_KINDS),nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:Math.random()<.5?NO_BEARD:pick(BEARDS),size:Math.round(950+Math.random()*100)/1000,specs:Math.random()<1/8&&frameColour(),left:Math.random()<.1,item:pick(ITEMS),len,skin,hair,brow}}
 function path(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
 function poly(c,p,f){path(c,p);c.fillStyle=f;c.fill()}
 function oval(c,x,y,a,b,f){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill()}
@@ -281,10 +281,10 @@ function jewel(c,x,y,r,robe,sun){const[h,s,l]=(robe.match(/[\d.]+/g)||[]).map(Nu
  c.save();path(c,T);c.clip();const ux=Math.cos(sun),uy=Math.sin(sun);poly(c,[[x+ux*r*.1-uy*r,y+uy*r*.1+ux*r],[x+ux*r-uy*r,y+uy*r+ux*r],[x+ux*r+uy*r,y+uy*r-ux*r],[x+ux*r*.32+uy*r,y+uy*r*.32-ux*r]],'#ffffff30');c.restore(); // a reflection on the top
  const X=x+ux*r*.6,Y=y+uy*r*.6;poly(c,[[X-uy*r*.24,Y+ux*r*.24],[X+ux*r*.09,Y+uy*r*.09],[X+uy*r*.24,Y-ux*r*.24],[X-ux*r*.07,Y-uy*r*.07]],'#fff')}
 // (x,y) is the middle of its foot. It is clear glass with a candle flame inside; `still` leaves out the light, for statues
-const IRON='#626262';
+const IRON='#626262';let reach=1; // how far the glow spreads, set by wizard(): less on the small cards, whose edges would cut it off
 function lantern(c,w,x,y,still,swing=0){const t=still?0:performance.now()/1000+w.name.length*1.7,f=still?0:.5*Math.sin(t*9.1)+.3*Math.sin(t*14.7+1)+.2*Math.sin(t*23.3+2),sway=still?0:Math.sin(t*5.3)*.35+Math.sin(t*12.1)*.2;
  c.save();c.translate(x,y);if(swing){c.translate(0,-19.4);c.rotate(swing);c.translate(0,19.4)}
- const bloom=(R,a,b)=>{R*=1+.08*f;c.save();c.globalCompositeOperation='lighter';const q=c.createRadialGradient(0,-7,1,0,-7,R);q.addColorStop(0,`rgba(255,190,80,${a*(1+.2*f)})`);q.addColorStop(.4,`rgba(255,160,50,${b*(1+.2*f)})`);q.addColorStop(1,'rgba(255,130,30,0)');c.fillStyle=q;c.fillRect(-R,-7-R,R*2,R*2);c.restore()};
+ const bloom=(R,a,b)=>{R*=reach*(1+.08*f);c.save();c.globalCompositeOperation='lighter';const q=c.createRadialGradient(0,-7,1,0,-7,R);q.addColorStop(0,`rgba(255,190,80,${a*(1+.2*f)})`);q.addColorStop(.4,`rgba(255,160,50,${b*(1+.2*f)})`);q.addColorStop(1,'rgba(255,130,30,0)');c.fillStyle=q;c.fillRect(-R,-7-R,R*2,R*2);c.restore()};
  if(!still)bloom(23,.5,.17);
  const glass=[[-5.1,-2],[5.1,-2],[5.1,-13],[-5.1,-13]];
  if(!still){poly(c,glass,`rgba(255,214,120,${.2+.05*f})`);c.save();path(c,glass);c.clip();const q=c.createRadialGradient(0,-6.6,.5,0,-6.6,8);q.addColorStop(0,`rgba(255,226,130,${.75+.15*f})`);q.addColorStop(1,'rgba(255,170,60,.08)');c.fillStyle=q;c.fillRect(-6,-14,12,13);c.restore()}
@@ -610,7 +610,7 @@ function mustache(c,w){c.save();if(w.mouth==SMIRK){const[x,up]=SMIRK_SHIFT[w.fac
  if(w.face==PENCIL)for(const d of[-1,1])poly(c,[[.55,-59.55],[6.05,-59.1],[5.65,-57.92],[.55,-58.38]].map(([x,y])=>[x*d,y-pencilLift(w)]),hairShade(w));c.restore()}
 // x,y = feet
 function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
- c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
+ s*=w.size||1;reach=pose.reach||1;c.save();c.translate(x,y);c.scale(s,s);oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
  c.save();if(pose.sit)c.translate(0,SINK); // the body sinks; the hem stays on the ground
  const len=w.len??2;bald=len===0;const hood=w.hat=='hood',flat=draw=>{c.save();c.scale(1/HEAD_W,1);draw();c.restore()}; // flat: at the robe's width, not the head's
  // lays the hat's or crown's shadow on whatever has just been drawn
@@ -757,15 +757,17 @@ function finish(res,skipped){$('confirmq').hidden=true;W.state='end';const s=sco
  const story=`They made it ${rooms} into the labyrinth`+(W.k?`, collecting ${many(W.k,'piece','pieces')} of treasure.`:'. But they did not find any of the treasure!');
  const head=res=='dead'?`${W.w.name} has fallen!`:res=='gold'?`${W.w.name} found every single treasure!`:`${W.w.name} has escaped the labyrinth, one of the greatest wizards that has ever lived!`;
  const d=$('dead');d.style.background=res=='dead'?'':'#3d3010';
- d.innerHTML=`<div class="runs">${runs(rec.plays,'Single Player')} Total</div><h1>${head}</h1><p>${story}</p>${low&&s<10?'':`<h2>This is a 1 in ${s.toLocaleString()} performance${low?'.':'!'}</h2>`}<button id="again">Choose a new wizard</button><button id="see">High Scores</button><button id="quit">Main menu</button>`;
- d.hidden=false;$('again').onclick=menu;$('see').onclick=showScores;$('quit').onclick=toTitle;
+ d.innerHTML=`<div class="runs">${runs(rec.plays,'Single Player')} Total</div><h1>${head}</h1><p>${story}</p>${low&&s<10?'':`<h2>This is a 1 in ${s.toLocaleString()} performance${low?'.':'!'}</h2>`}<button id="again">Enter again</button><button id="see">High Scores</button><button id="quit">Main menu</button>`;
+ d.hidden=false;$('again').onclick=()=>{menu();enterLabyrinth()};$('see').onclick=showScores;$('quit').onclick=toTitle;
  // after any initials, a winner who made the table gets to see it, once the news has sunk in
  const run=W;askInitials([mine],()=>{if(skipped)showScores();else if(res!='dead'&&rec.list.includes(mine))setTimeout(()=>{if(W===run&&!d.hidden)showScores()},6000)})}
 let pending;
-function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=false;pending=newRooms();rollPicks()}
-// three wizards to choose from. The temporary Reload button calls this again; the labyrinth itself stays the same
+function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=true;pending=newRooms()}
+// begin a run with whichever wizard turns up
+function enterLabyrinth(){$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)))}
+// the debug screen of wizards to choose from. Its Reload button calls this again; the labyrinth itself stays the same
 function rollPicks(){$('picks').innerHTML='';const taken=rec.list.map(e=>e.name);
- for(let i=0;i<3;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button'),c=document.createElement('canvas');b.className='pick';portrait(c,x=>wizard(x,w,60,160,1.3,true),w.item==LANTERN);b.append(c,w.name);b.onclick=()=>start(w);$('picks').append(b)}}
+ for(let i=0;i<7;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button'),c=document.createElement('canvas');b.className='pick';portrait(c,x=>wizard(x,w,60,160,1.3,true,false,0,{reach:.66}),w.item==LANTERN);b.append(c,w.name);b.onclick=()=>start(w);$('picks').append(b)}}
 // a small picture, drawn in a space of 120 by 170 but at the full sharpness of the screen, and again if its size changes
 function portrait(c,draw,live){let made=0;c.style.aspectRatio='120/170';new ResizeObserver(()=>{const k=Math.min(6,c.clientWidth*(window.devicePixelRatio||1)/120),wide=Math.round(120*k);
  if(!wide||wide==made)return;made=c.width=wide;c.height=Math.round(170*k);const x=c.getContext('2d');x.scale(k,k);draw(x)}).observe(c);
@@ -783,8 +785,10 @@ $('hsb').onclick=()=>{audio();showScores()};
 // debug: a random wizard on the last floor with 15 treasures (counts as a real run)
 $('dbg33').onclick=()=>{$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)));W.n=32;W.k=15;W.hoard=[...Array(15)].map(()=>R(4))};
 $('dbgcut').onclick=()=>{$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)));W.n=33;W.k=33;startCut()};
-$('choose').onclick=()=>{audio();$('title').hidden=true};
-$('home').onclick=()=>$('title').hidden=false;
+$('choose').onclick=enterLabyrinth;
+// debug: choose from seven wizards
+$('dbgpick').onclick=()=>{audio();$('title').hidden=true;rollPicks();$('start').hidden=false};
+$('home').onclick=()=>{$('start').hidden=true;$('title').hidden=false};
 function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*720/r.height;return WALLS.findIndex(q=>{path(g,doorShape(q));return g.isPointInPath(x,y)})}
 cv.onpointermove=e=>{hover=W&&W.state=='room'&&W.door<0?doorAt(e):hover;cv.style.cursor=hover>=0?'pointer':''};
 cv.onpointerdown=e=>{if(!W||W.state!='room'||W.door>=0)return;const i=doorAt(e);if(i>=0){audio();W.door=hover=i;W.took=false}};
@@ -1202,7 +1206,7 @@ function openPick(players){hideAll();$('mpick').hidden=false;const taken=rec.lis
  picking=players.map(id=>({id,sel:-1,done:false,trio:[0,1,2].map(()=>{const w=newWiz(taken);taken.push(w.name);return w})}));
  const box=$('panels');box.innerHTML='';const n=picking.length;box.className=n==1?'one':n>6?'c4':n>4?'c3':'';
  for(const p of picking){const d=document.createElement('div');d.className='panel';d.innerHTML=`<b>Player ${p.id+1}</b><div class="row"></div><div class="say"></div>`;
-  p.trio.forEach((w,k)=>{const f=document.createElement('div');f.className='cand';const c=document.createElement('canvas');portrait(c,x=>wizard(x,w,60,160,1.3,true),w.item==LANTERN);
+  p.trio.forEach((w,k)=>{const f=document.createElement('div');f.className='cand';const c=document.createElement('canvas');portrait(c,x=>wizard(x,w,60,160,1.3,true,false,0,{reach:.66}),w.item==LANTERN);
    f.append(c);f.insertAdjacentHTML('beforeend',`<small>${w.name}</small><kbd>${SCHEMES[p.id].labels[k]}</kbd>`);d.children[1].append(f)});p.el=d;box.append(d)}}
 function pickKey(id,k){const p=picking.find(q=>q.id==id);if(!p||p.done)return;
  if(p.sel===k){p.done=true;tone(660,.25,'triangle',.12)}else{p.sel=k;tone(440,.15,'triangle',.1)}
@@ -1619,10 +1623,10 @@ return{SW,SH,paint,flames,gold}})();
  const fit=()=>{const w=innerWidth,h=innerHeight,{SW,SH}=entrance,tall=h>w,s=tall?w/820:Math.max(w/SW,h/SH), // upright phones: both torches in view, black above and below
   x=tall?w/2-992*s:Math.max(w-SW*s,Math.min(0,w*.66-990*s)),y=tall?(h-SH*s)*.44:(h-SH*s)*.4,dpr=devicePixelRatio||1;
   for(const c of[back,fire])Object.assign(c.style,{width:SW*s+'px',height:SH*s+'px',left:x+'px',top:y+'px'});
-  const F=tall?Math.min(w*.152,h*.085):Math.min(w*.0672,h*.1195);glow=entrance.gold(word,['Emperor’s','Labyrinth'],F,Math.min(2,Math.max(1,dpr)),z=>`700 ${z}px Cinzel,Georgia,serif`);
+  const F=tall?Math.min(w*.152,h*.085):Math.min(w*.0672,h*.1195);glow=entrance.gold(word,['Emperor’s','Labyrinth'],F,Math.min(2,Math.max(1,dpr)),z=>`900 ${z}px Cinzel,Georgia,serif`);
   const want=Math.min(2.2,Math.max(.6,s*dpr));if(k&&want<k*1.12&&want>k*.6)return; // sharp enough as it is
   k=want;const p=entrance.paint(k);back.width=fire.width=p.width;back.height=fire.height=p.height;back.getContext('2d').drawImage(p,0,0);fire.getContext('2d').scale(k,k)};
- fit();addEventListener('load',()=>document.fonts.load('700 40px Cinzel','Emperor’s').then(fit)); // the fonts are declared further down the page, so the lettering is done again once they are in
+ fit();addEventListener('load',()=>document.fonts.load('900 40px Cinzel','Emperor’s').then(fit)); // the fonts are declared further down the page, so the lettering is done again once they are in
  addEventListener('resize',()=>{clearTimeout(later);later=setTimeout(fit,120)});
  (function burn(ms){requestAnimationFrame(burn);if($('title').hidden)return;const t=(ms||0)/1000;entrance.flames(fire.getContext('2d'),t);glow(t)})()})();
 </script>

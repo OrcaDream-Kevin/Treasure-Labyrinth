@@ -23,7 +23,7 @@ def check(name, condition):
 def single_player(b):
     g = fresh(b)
     g.click('#choose')
-    g.click('.pick >> nth=0')
+    check('Enter Labyrinth goes straight into the first room', g.evaluate("W.state=='room' && W.n==0 && $('start').hidden"))
     g.evaluate("W.rooms[0].doors[1].out='gold'")
     g.keyboard.press('ArrowDown')  # middle door
     g.wait_for_function("W.state=='room'&&W.n==1", timeout=20000)
@@ -93,12 +93,12 @@ def high_scores(b):
 
 def reload_wizards(b):
     g = fresh(b)
-    g.click('#choose')
+    g.click('#dbgpick')
     names = "[...document.querySelectorAll('.pick')].map(b=>b.textContent).join()"
     before, rooms = g.evaluate(names), g.evaluate("JSON.stringify(pending)")
     g.click('#reload')
-    check('Reload brings three new wizards and keeps the labyrinth', g.evaluate(names) != before and
-          g.evaluate("document.querySelectorAll('.pick').length") == 3 and g.evaluate("JSON.stringify(pending)") == rooms)
+    check('Reload brings seven new wizards and keeps the labyrinth', g.evaluate(names) != before and
+          g.evaluate("document.querySelectorAll('.pick').length") == 7 and g.evaluate("JSON.stringify(pending)") == rooms)
     g.click('.pick')
     check('a reloaded wizard can be chosen', g.evaluate("W.state=='room'"))
 
