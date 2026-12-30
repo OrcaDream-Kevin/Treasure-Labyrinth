@@ -74,6 +74,8 @@ function robeColour(){const u=Math.random()*9,i=Math.floor(u),h=Math.round(mix([
  const light=k<.04?5:k<.08?98:k<.13?54+20*v:15+34*v**1.2; // black, white, pastel, everything else
  return`hsl(${h},38%,${Math.round(light)}%)`}
 const ODD_SKINS=['#6c9c5a','#b5524b','#5a84b6','#8b69ad']; // green, red, blue and purple: 1 wizard in 20 has one of these
+// spectacle frames: a third each black, gold and some shade of gray
+function frameColour(){const k=R(3);if(!k)return'#0d0a09';if(k==1)return'#c9972f';const v=70+R(111);return`rgb(${v},${v},${v+4})`}
 function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))return{...TSUUL};
  const firsts=taken.map(n=>n.split(' the ')[0]),titles=taken.map(n=>n.split(' the ')[1]);
  // skin: 1 in 3 white, otherwise a random shade (t runs light to dark); darker shades have black hair
@@ -82,7 +84,7 @@ function newWiz(taken=[]){if(Math.random()<.001&&!taken.includes(TSUUL.name))ret
  // rare hair is rolled before the length, so a wizard who then turns out bald simply has ordinary colouring. Eyebrows and
  // facial hair do not share the rare colour: they keep the ordinary one that was rolled, as w.brow
  const rare=Math.random()<.05,len=pick(LENGTHS),brow=rare&&len?hair:undefined;if(rare&&len)hair=pick(RARE_HAIR);
- return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:Math.random()<.05?RARE_EYES:pick(EYE_KINDS),nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:Math.random()<.5?NO_BEARD:pick(BEARDS),specs:Math.random()<1/8,left:Math.random()<.1,item:pick(ITEMS),len,skin,hair,brow}}
+ return{name:fresh(X,firsts)+' the '+fresh(Y,titles),robe:robeColour(),hat:Math.random()<.05?RARE_HAT:pick(HATS),eyes:Math.random()<.05?RARE_EYES:pick(EYE_KINDS),nose:Math.random()<.05?RARE_NOSE:pick(NOSES),mouth:Math.random()<.05?RARE_MOUTH:pick(MOUTHS),face:Math.random()<.5?NO_BEARD:pick(BEARDS),specs:Math.random()<1/8&&frameColour(),left:Math.random()<.1,item:pick(ITEMS),len,skin,hair,brow}}
 function path(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
 function poly(c,p,f){path(c,p);c.fillStyle=f;c.fill()}
 function oval(c,x,y,a,b,f){c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=f;c.fill()}
@@ -292,10 +294,7 @@ function lantern(c,w,x,y,still,swing=0){const t=still?0:performance.now()/1000+w
  relief(c,(dx,dy)=>{c.beginPath();c.moveTo(-5.5+dx,dy);c.quadraticCurveTo(-6.3+dx,-1+dy,-5.4+dx,-2.1+dy);c.lineTo(5.4+dx,-2.1+dy);c.quadraticCurveTo(6.3+dx,-1+dy,5.5+dx,dy);c.closePath()},IRON,1,-.6);
  for(const k of[1,.55])poly(c,[[2.2-k,-16.2],[2.2+k,-15.9],[3.6+k,-13.6],[3.4-k,-13.6]],'#ffffff18');
  line(c,[[1,-1.75],[5.2,-1.75]],'#ffffff40',.3);
- // the glare in front, which all but hides the pattern. It falls away smoothly, and 'screen' cannot burn out into a flat disc
- if(!still){const R=24*(1+.05*f);c.save();c.globalCompositeOperation='screen';const q=c.createRadialGradient(0,-7,0,0,-7,R);
-  for(let i=0;i<=16;i++){const u=i/16,m=Math.min(1,u*1.9),e=Math.exp(-u*u*4.2)*(1-u**4);q.addColorStop(u,`rgba(255,${Math.round(246-96*m)},${Math.round(205-165*m)},${Math.min(1,1.25*(1+.07*f)*e)})`)}
-  c.fillStyle=q;c.fillRect(-R,-7-R,R*2,R*2);c.restore()}
+ if(!still)bloom(11,.2,.08);
  c.restore()}
 // blades of grass standing in front of something lying in the meadow, in the meadow's own greens
 function blades(c,x1,y1,x2,y2,n,seed){const at=i=>{const v=Math.sin((i+seed)*127.1)*43758.5;return v-Math.floor(v)};
@@ -330,10 +329,10 @@ function feet(c,w){for(const d of[1,-1]){const m=p=>p.map(([x,y])=>[x*d,y]),soli
 // the lap: below the point where the front of the robe ends, you look into the dark underneath
 function lap(c,w,floor){const p=[[-14,floor-10],[-6.5,floor-9.2],[0,floor-3.6],[6.5,floor-9.2],[14,floor-10],[22,floor-3.6],[10,floor],[-10,floor],[-22,floor-3.6]];poly(c,p,w.robe);poly(c,p,'#00000093')}
 // half-moon spectacles, low on the nose, so that the eyes look out over the top of them
-function spectacles(c){const Y=-67.9,R=3.6;for(const d of[-1,1]){const x=d*5.25,half=()=>{c.beginPath();c.moveTo(x-R,Y);c.arc(x,Y,R,Math.PI,0,true);c.closePath()};
+function spectacles(c,frame){const Y=-67.9,R=3.6;for(const d of[-1,1]){const x=d*5.25,half=()=>{c.beginPath();c.moveTo(x-R,Y);c.arc(x,Y,R,Math.PI,0,true);c.closePath()};
   half();c.fillStyle='#6fc3e088';c.fill();c.save();c.clip();for(const[a,b]of[[-.6,1.1],[1.9,2.4]])poly(c,[[x+a,Y],[x+b,Y],[x+b-3.3,Y+4],[x+a-3.3,Y+4]],'#ffffff80');c.restore();
-  c.beginPath();c.arc(x,Y,R,Math.PI,0,true);c.strokeStyle='#0d0a09';c.lineWidth=.42;c.stroke();line(c,[[x-R,Y],[x+R,Y]],'#0d0a09',.2);line(c,[[x+d*R,Y],[d*13,Y-1.1]],'#0d0a09',.42)}
- c.beginPath();c.moveTo(-1.65,Y);c.quadraticCurveTo(0,Y-1.5,1.65,Y);c.lineWidth=.42;c.strokeStyle='#0d0a09';c.stroke()}
+  c.beginPath();c.arc(x,Y,R,Math.PI,0,true);c.strokeStyle=frame;c.lineWidth=.42;c.stroke();line(c,[[x-R,Y],[x+R,Y]],frame,.2);line(c,[[x+d*R,Y],[d*13,Y-1.1]],frame,.42)}
+ c.beginPath();c.moveTo(-1.65,Y);c.quadraticCurveTo(0,Y-1.5,1.65,Y);c.lineWidth=.42;c.strokeStyle=frame;c.stroke()}
 // ---- the robe. Left and right are as the viewer sees them; the light comes from the upper right
 // soft light: three nested strips fading outwards from a line; a and b are the half-widths at its ends
 function glow(c,[x1,y1],[x2,y2],a,b){for(const k of[1,.65,.3])poly(c,[[x1-a*k,y1],[x1+a*k,y1],[x2+b*k,y2],[x2-b*k,y2]],'#ffffff06')}
@@ -639,7 +638,7 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
   flat(()=>beard(c,own,wide));
   flat(()=>{drawMouth(c,own);mustache(c,own)});
   drawNose(c,w); // in front of beards and mustaches, except the reptile's
-  if(w.specs)flat(()=>spectacles(c));
+  if(w.specs)flat(()=>spectacles(c,w.specs===true?'#0d0a09':w.specs));
  }
  if(w.hat=='pointy')pointyHat(c,w,front,backHair);
  if(hood)flat(()=>front?hoodBrow(c,w):hoodBack(c,w,up));

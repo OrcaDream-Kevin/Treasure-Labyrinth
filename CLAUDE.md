@@ -186,12 +186,13 @@ of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired
 Held items (`w.item`), from the owner's sketch, four equal options: `EMPTY` 0, `WAND` 1, `STAFF` 2, `LANTERN` 3; a rare orb is to
 come. Wand and staff are in the hand on the viewer's left from the front, the lantern in the other;
 1 wizard in 10 is left-handed (`w.left`) and has everything the other way round, lit from the same side. The wand is a flat black cylinder:
-no taper, highlight or outline (a white tip, like a stage magician's, is under consideration). It stays in the raised hand
+no taper, highlight, outline or white tip (the owner saw a version with one). It stays in the raised hand
 during a treasure celebration; staff and lantern are simply on the floor, with no animation (`putDown`). In the meadow
 all three lie in the grass, and treasure lands clear of them (`covers`). The staff's gem (`jewel`) takes the robe's colour; the owner
-loves the gems and the wood grain. The lantern's glare nearly hides its pattern on purpose. It flickers by the clock, so the choosing screens redraw any portrait that has one; statues get it unlit
+loves the gems and the wood grain. The lantern stays dim: a stronger glare was tried and drew too much attention. It flickers by the clock, so the choosing screens redraw any portrait that has one; statues get it unlit
 (`pose.still`). Wizards saved before this have no `item` and are empty-handed. Merlin has a staff, Tsuul nothing (both Claude's choice).
 Half-moon spectacles (`w.specs`, 1 wizard in 8, the odds being Claude's choice) began as an experiment of the owner's.
+`w.specs` is the colour of the frame: a third each black, gold and a random gray (`frameColour`); `true`, from older saves, is black.
 Feet (`feet`) are also from the sketch, seen only when sitting; the robe's front then ends in a point over the dark `lap`, and
 `SINK` is how far the body sinks (less means a longer torso).
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
@@ -260,16 +261,27 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 
 ## Open items
 
-Raised by the owner, not yet built:
+**Next: designing the title screen.**
+
+Wizards, a to-do list from the owner, who is stepping away from character design for a while:
+
+- Wand glint effects.
+- Robe styles.
+- Lantern styles.
+- Crown styles.
+- Facets for the crown's jewels (the staff's `jewel` is the standard to match).
+- Afro hairstyles for darker-skinned wizards: short natural hair, neat thin braids, dreadlocks, none big enough to interfere with hats.
+- A pulsing orb of energy in the hand, as the 1 in 20 held item.
+- Many more titles (`Y`). The owner curates the list.
+- A fourth ordinary hat, which the owner is still thinking of.
+
+Everything else raised by the owner and not yet built:
 
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread wide on purpose. Still to come: a pulsing orb of
-  energy to hold, as the 1 in 20.
-- Under consideration: hairstyles for darker-skinned wizards (short natural hair, neat thin braids, dreadlocks), none big
-  enough to interfere with hats.
+  sketch) serves every pose; the sitting arms are spread wide on purpose.
 - The owner will probably scale the wizards up during play, to read their faces better.
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
