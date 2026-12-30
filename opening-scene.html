@@ -97,31 +97,31 @@ function paint(k,{deg=70,lit=true}={}){
  // the paving of the landing, which runs on through the doorway. It is painted in plain stone: its light is worked out with the rest
  function pave(from,to){for(const[r0,r1,off]of[[0,THICK,-.05],[THICK,1.05,.2],[1.05,1.65,-.15],[1.65,LAND,.33]]){if(r0<from||r1>to)continue;for(let x=-2.6+off;x<2.6;x+=.62){const q=[at(x,0,r1),at(x+.62,0,r1),at(x+.62,0,r0),at(x,0,r0)];fill(q,grey(rnd(212,246)));stroke([...q,q[0]],'#1c130f',1.5)}}}
  // ---- outdoors, at the wizards' level of detail: flat shapes and black lines. Each part lines up with a joint of the end wall:
- // the peaks halfway between the 4th from the top and the 5th, and the feet of the mountains, where the forest starts
- // to climb them, with the 5th. The stone reaches half as far again above the landing as the 2nd from the bottom
+ // the peaks halfway between the 4th from the top and the 5th, and the feet of the mountains as far below them as the 5th is below the 4th. The stone reaches half as far again above the landing as the 2nd from the bottom
  A.fillStyle='#000';A.fillRect(0,0,W,H);
  {const hole=[at(-DOOR,TALL,THICK),at(DOOR,TALL,THICK),at(DOOR,0,THICK),at(-DOOR,0,THICK)],row=n=>at(0,ROWS[n],0)[1],PEAK=at(0,(ROWS[5]+ROWS[4])/2,0)[1],TREES=PEAK+at(0,ROWS[4],0)[1]-row(5),EDGE=at(0,0,LAND)[1],STONE=row(2)-(EDGE-row(2))/2,x0=600,x1=1000;within(hole,()=>{
   let g=A.createLinearGradient(0,210,0,TREES);g.addColorStop(0,'#0b1634');g.addColorStop(.5,'#1a3463');g.addColorStop(1,'#5480b4');A.fillStyle=g;A.fillRect(x0,190,400,500);
-  for(let i=0;i<306;i++){A.fillStyle=`rgba(225,235,255,${rnd(.35,.95)})`;const s=rnd()<.13?rnd(1.4,2):rnd(.55,1.25);A.fillRect(rnd(625,975),rnd(206,PEAK-12),s,s)}
+  // stars enough to give the sky a texture, as it has far from any town: most of them small, a good many bright. They gather a little along a slanting band
+  for(let i=0;i<920;){const x=rnd(625,975),y=rnd(206,PEAK+34),d=(x-800)*.5+(y-285)*.86;if(rnd()>.42+.58*Math.exp(-((d/34)**2)))continue;i++;
+   const m=Math.pow(rnd(),6.2),s=rnd(.55,.95)+m*1.15,low=Math.max(.45,Math.min(1,(PEAK+44-y)/90));A.fillStyle=`rgba(${['225,235,255','205,222,255','255,240,222'][rnd(0,3)|0]},${Math.min(1,rnd(.55,.98)+m*.6)*low})`;A.fillRect(x,y,s,s)}
   // the mountains: sheer, angular peaks. Each has a dark side and a lit one, split along a crooked ridge
   const range=(peaks,base,dark,light,edge)=>{for(const[x,y,l,r,k]of peaks){const h=base-y,L=[[x-l,base],[x-l*.62,y+h*.63],[x-l*.5,y+h*.6],[x-l*.27,y+h*.25],[x-l*.17,y+h*.22]],R=[[x+r*.14,y+h*.2],[x+r*.25,y+h*.24],[x+r*.46,y+h*.58],[x+r*.6,y+h*.62],[x+r,base]];
     fill([...L,[x,y],...R],dark);fill([[x,y],...R,[x+k*2.1,base],[x+k*.9,y+h*.66],[x+k*1.5,y+h*.44],[x+k*.2,y+h*.27]],light);
     fill([[x-l*.17,y+h*.22],[x-l*.05,y+h*.46],[x-l*.3,y+h*.8],[x-l*.27,y+h*.25]],light+'70');stroke([...L,[x,y],...R],edge,1.3)}};
   range([[668,PEAK+15,92,84,9],[752,PEAK+9,70,88,-7],[850,PEAK+17,90,64,8],[928,PEAK+7,78,96,-8]],TREES+30,'#55799f','#83abd4','#3c5f8c');
-  range([[600,PEAK+20,70,84,8],[694,PEAK+1,88,62,11],[738,PEAK+25,46,60,-5],[798,PEAK+10,50,60,8],[872,PEAK-2,60,58,-9],[914,PEAK+22,46,60,7],[976,PEAK+3,72,70,8]],TREES+34,'#36598a','#648fc0','#182c50');
-  // the forest. Pines stand in ranks, smaller, closer and plainer with distance, until they are one dark mass. It climbs the feet of the mountains, high up the gullies and low on the spurs
+  const FRONT=[[600,PEAK+20,70,84,8],[694,PEAK+1,88,62,11],[738,PEAK+25,46,60,-5],[798,PEAK+10,50,60,8],[872,PEAK-2,60,58,-9],[914,PEAK+22,46,60,7],[976,PEAK+3,72,70,8]];
+  range(FRONT,TREES+34,'#36598a','#648fc0','#182c50');
+  // the forest. Pines stand in ranks, smaller, closer and plainer with distance, until they are one dark mass. It stops at the stone of the mountains
   const tone=(a,b,u)=>rgbs(mix(a,b,u)),rgbs=a=>`rgb(${a.map(Math.round)})`,NEAR=[14,29,55],FAR=[40,69,108],near=40;
-  // how high the forest climbs at each place: broad swells, smaller ones, and a ragged edge
-  const swell=(n,a)=>{const q=[...Array(n+2)].map(()=>rnd(-a,a));return x=>{const u=(x-x0)/(x1-x0)*n,i=Math.max(0,Math.min(n,u|0)),f=u-i,e=f*f*(3-2*f);return q[i]+(q[i+1]-q[i])*e}},s1=swell(9,8),s2=swell(27,6),s3=swell(80,3.5),climb=x=>Math.max(2,15+s1(x)+s2(x)+s3(x));
-  g=A.createLinearGradient(0,TREES-2,0,STONE);g.addColorStop(0,rgbs(FAR));g.addColorStop(.3,rgbs(mix(FAR,NEAR,.62)));g.addColorStop(1,'#0a1428');A.fillStyle=g;A.fillRect(x0,TREES-1,400,STONE-TREES+60);
+  // where the forest meets the stone. The spurs of each mountain run down into the trees, and the trees reach up only into the gaps between. Up is positive
+  const jag=[];for(let x=x0-12;x<x1+24;x+=rnd(3,9))jag.push([x,rnd(-5,5)]);
+  const meet=x=>{const i=Math.max(0,jag.findIndex(q=>q[0]>x)-1),[a,m]=jag[i],[b,n]=jag[i+1],spur=Math.max(0,...FRONT.map(([p,,l,r])=>1-Math.abs(x-p)/((x<p?l:r)*.78)));return 8-25*Math.pow(spur,1.25)+m+(n-m)*(x-a)/(b-a)};
+  {const e=[];for(let x=x0;x<=x1;x+=1.5)e.push([x,TREES-meet(x)]);g=A.createLinearGradient(0,TREES-8,0,STONE);g.addColorStop(0,rgbs(FAR));g.addColorStop(.35,rgbs(mix(FAR,NEAR,.62)));g.addColorStop(1,'#0a1428');fill([...e,[x1,STONE+60],[x0,STONE+60]],g)}
   const pine=(x,y,h,c,hi,line)=>{if(h<7){fill([[x,y-h],[x+h*.3,y],[x-h*.3,y]],c);return}
    const n=h>20?5:h>12?4:3,L=[];for(let i=0;i<n;i++){const v=(i+1)/n,q=h*.28*Math.pow(v,.85);L.push([q*rnd(.92,1.08),y-h+h*.94*v],[q*.52,y-h+h*.94*v-h*.035])}
    const p=[[x,y-h],...L.map(([a,b])=>[x+a,b]),...L.slice().reverse().map(([a,b])=>[x-a,b])];fill(p,c);within(p,()=>fill([[x+h*.02,y-h],[x+h*.4,y],[x+h*.12,y],[x+h*.07,y-h*.5]],hi));if(line)stroke([...p,p[0]],line,Math.min(1.3,h/30))};
-  {const e=[];for(let x=x0;x<=x1;x+=2)e.push([x,TREES-climb(x)]);fill([...e,[x1,TREES+2],[x0,TREES+2]],rgbs(FAR))}
-  for(let y=TREES-42;y<TREES+1;y+=.9)for(let x=x0+rnd(0,1.6);x<x1;x+=rnd(1,1.7)){const up=TREES-y,c=climb(x);if(up<c||up<c+5&&rnd()<.1)pine(x,y+1.2,rnd(2.2,3.4),tone([53,85,126],FAR,Math.min(1,1-up/34+rnd(-.3,.3))),0,0)}
-  for(let i=0;i<13;i++){const x=rnd(x0,x1),y=TREES-climb(x)-rnd(3,11),w=rnd(4,11);for(let j=0;j<w*2.2;j++)pine(x+rnd(-w,w),y+rnd(-1.6,1.6),rnd(2,3),tone([53,85,126],FAR,rnd(.1,.6)),0,0)} // stray stands, higher up
-  for(let y=TREES+1;y<STONE+near*.95;){const u=Math.min(1,(y-TREES)/(STONE+near*.6-TREES)),h=2.6+(near-2.6)*Math.pow(u,1.12),near01=Math.pow(u,.55);
-   for(let x=x0+rnd(0,h*.4);x<x1;x+=h*rnd(.3,.46)){const s=h*rnd(.84,1.16),v=rnd(-.09,.09);pine(x,y+rnd(-.13,.13)*h,s,tone(FAR,NEAR,Math.min(1,near01+v)),tone(FAR,[32,60,102],Math.min(1,near01+v)),h>15?`rgba(4,8,18,${Math.min(1,(h-15)/12)})`:0)}
+  for(let y=TREES-9;y<STONE+near*.95;){const u=Math.max(0,Math.min(1,(y-TREES)/(STONE+near*.6-TREES))),h=2.6+(near-2.6)*Math.pow(u,1.12),near01=Math.pow(u,.55);
+   for(let x=x0+rnd(0,h*.4);x<x1;x+=h*rnd(.3,.46)){const s=h*rnd(.84,1.16),v=rnd(-.09,.09);if(TREES-y>meet(x)-1)continue;pine(x,y+rnd(-.13,.13)*h,s,tone(FAR,NEAR,Math.min(1,near01+v)),tone(FAR,[32,60,102],Math.min(1,near01+v)),h>15?`rgba(4,8,18,${Math.min(1,(h-15)/12)})`:0)}
    y+=Math.max(.9,h*.2)}
   // the flat stone at the foot of the stairs, bare, with a broken far edge. Gray, to set it apart from the landing. Nothing on it has an outline but pebbles
   const zEdge=(()=>{let a=4,b=60;for(let i=0;i<50;i++){const m=(a+b)/2;at(0,GROUND,m)[1]>STONE?a=m:b=m}return a})(),rim=[];
@@ -130,8 +130,14 @@ function paint(k,{deg=70,lit=true}={}){
    for(let i=0;i<34;i++){const u=rnd(),y=STONE+(EDGE-STONE)*u;A.beginPath();A.ellipse(rnd(610,990),y,rnd(10,34)*(.5+u),rnd(1.6,4.5)*(.5+u),rnd(-.06,.06),0,7);A.fillStyle=rnd()<.5?'#e8ecff12':'#0c0c1822';A.fill()}
    for(let i=0;i<150;i++){const u=rnd(),y=STONE+(EDGE-STONE)*u,s=rnd(.8,2)*(.5+u*.7);A.fillStyle=rnd()<.55?'#0c0c1450':'#e6e8f030';A.fillRect(rnd(610,990),y,s*1.7,s)}});
   stroke(rim.map(([x,y])=>[x,y+1.8]),'#8d92a3',1.2);stroke(rim,'#07050a',2.4);
-  for(const[u,x,s]of[[.2,742,3.2],[.27,856,3.8],[.34,790,3],[.45,719,5],[.5,734,3.2],[.55,872,5.4],[.62,812,3.6],[.74,760,5.6],[.8,886,4],[.86,838,6.4],[.9,722,4.4]]){const a=x,b=STONE+(EDGE-STONE)*u,q=[[a-s,b],[a-s*.7,b-s*.7],[a+s*.1,b-s],[a+s*.9,b-s*.5],[a+s,b]];
-   A.beginPath();A.ellipse(a,b+.6,s*1.4,s*.3,0,0,7);A.fillStyle='#120a1455';A.fill();fill(q,'#3d3f4b');fill([q[1],q[2],q[3],[a+s*.1,b-s*.35]],rgbs(mix([120,123,136],[168,164,162],u)));stroke([...q,q[0]],'#07050a',1.3)} // pebbles
+  for(const[u,x,s]of[[.2,742,3.2],[.27,856,3.8],[.34,790,3],[.5,734,3.2],[.55,872,5.4],[.62,812,3.6],[.74,760,5.6],[.8,886,4],[.86,838,6.4],[.9,722,4.4]].map(([u,x,s])=>[u,x,s*.62])){const a=x,b=STONE+(EDGE-STONE)*u,q=[[a-s,b],[a-s*.7,b-s*.7],[a+s*.1,b-s],[a+s*.9,b-s*.5],[a+s,b]];
+   A.beginPath();A.ellipse(a,b+.6,s*1.4,s*.3,0,0,7);A.fillStyle='#120a1455';A.fill();fill(q,'#3d3f4b');fill([q[1],q[2],q[3],[a+s*.1,b-s*.35]],rgbs(mix([120,123,136],[168,164,162],u)));stroke([...q,q[0]],'#07050a',1.1)} // pebbles
+  // two stones by the right-hand door, and on the left the end of a boulder sunk in the ground, half hidden by the door. Each is a few flat faces
+  const stone=(x,y,s,out,faces,w)=>{const P=l=>l.map(([a,b])=>[x+a*s,y+b*s]),o=P(out),[a,,b]=box(o);A.beginPath();A.ellipse((a+b)/2+s*.06,y+s*.03,(b-a)*.6,s*.13,0,0,7);A.fillStyle='#0c0c1866';A.fill();for(const[l,c]of faces)fill(P(l),c);stroke([...o,o[0]],'#07050a',w)};
+  const small=[[-.5,0],[-.56,-.3],[-.24,-.66],[.2,-.7],[.52,-.36],[.5,0],[.1,.08]],planes=[[small,'#4a4d59'],[[[-.24,-.66],[.2,-.7],[.52,-.36],[.08,-.34],[-.3,-.38]],'#a3a5ab'],[[[.08,-.34],[.52,-.36],[.5,0],[.1,.08]],'#6d707b']];
+  stone(869,STONE+(EDGE-STONE)*.83,11,small,planes,1.4);stone(857,STONE+(EDGE-STONE)*.71,8,small.map(([a,b])=>[-a,b*.9]),planes.map(([l,c])=>[l.map(([a,b])=>[-a,b*.9]),c==='#4a4d59'?c:c==='#a3a5ab'?c:'#5b5e69']),1.3);
+  stone(712,STONE+(EDGE-STONE)*.62,30,[[-1,.06],[-1,-.55],[-.42,-.74],[.1,-.62],[.52,-.3],[.74,-.02],[.4,.1],[-.2,.13]],[
+   [[[-1,.06],[-1,-.55],[-.42,-.74],[.1,-.62],[.52,-.3],[.74,-.02],[.4,.1],[-.2,.13]],'#50535f'],[[[-1,-.55],[-.42,-.74],[.1,-.62],[-.12,-.4],[-1,-.34]],'#a9abb1'],[[[.1,-.62],[.52,-.3],[.26,-.2],[-.12,-.4]],'#8b8e98'],[[[.52,-.3],[.74,-.02],[.4,.1],[.26,-.2]],'#6a6d79'],[[[-1,-.34],[-.12,-.4],[-.02,.02],[-.2,.13],[-1,.06]],'#444753']],1.9);
   // the landing, warm from the torches outside; past its edge the stairs drop out of sight
   const z=LAND;pave(THICK,LAND);
   stroke([at(-3,0,z),at(3,0,z)],'#07050a',3);stroke([at(-3,0,z-.05),at(3,0,z-.05)],'#ffc98a',1.6);

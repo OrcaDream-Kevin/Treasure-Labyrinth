@@ -75,7 +75,7 @@ This has worked better than any description:
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
 | `opening-scene.html` | **Draft** set for the opening cutscene, not in the game yet (see The opening cutscene) |
 | `tests/smoke.py` | Headless browser check (see Testing) |
-| `tools/draw.py` | Draws random wizards, or one wizard in every pose, as a large PNG |
+| `tools/draw.py` | Draws random wizards, one wizard in every pose, or the crown close up, as a large PNG |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
 | `CLAUDE.md` | These notes |
 
@@ -315,8 +315,11 @@ paints it with the doors open to any angle and the hallway's torches on or off, 
   ceiling as in the first version, which was level with the middle of the doors. The hole is there, 2/3 as wide as the doorway and partly out of frame.
 - The owner placed the view by the joints of the end wall (`ROWS`), counting from the top of the arch: peaks halfway between the 4th and the 5th,
   set by lowering the camera, because the forest took up too much of the picture. The far edge of the stone was at the 2nd from the bottom, then half as far again above the landing. No road, moon or
-  mist: single pines merge into dense forest, which climbs the feet of the mountains along a ragged, irregular line (`climb`).
-- The stone ground is gray, to set it apart from the landing, and has no lines across it; only its pebbles are outlined. The stars are scattered, not real constellations.
+  mist: single pines merge into dense forest. No tree grows on the mountains, which are bare stone: their spurs run down into the forest, and the
+  forest reaches up only into the gaps between them, along a ragged line (`meet`).
+- The stone ground is gray, to set it apart from the landing, and has no lines across it; only its pebbles are outlined. A boulder sunk in the ground
+  shows its end from behind the left door, and two stones lie near the right one. The stars are scattered, not real constellations, and so many that the
+  sky looks textured, as the owner remembers it from Mount Shasta (about half that density). Many are bright: they asked not to lean on faint ones.
 - Light on the landing and doors is worked out with real shadows (`seen`). The doors shade it from the torches outside (`OUTSIDE`, out
   of sight on the title screen's piers). Each inside torch lights the nearer half of the opposite door, and where the two beams cross there is a
   slightly brighter triangle at the near side of the landing. All of it moves as the doors open.

@@ -6,6 +6,10 @@
 
 "poses" is the template to give the owner. It is drawn at 10 pixels per unit, with the feet of the
 figures at x = 500, 1500, 2800 and 4100 and y = 1330; tools/measure.py needs those numbers.
+  python3 tools/draw.py crown out.png                the crown close up, front and back, to sketch over
+
+"crown" is drawn at 40 pixels per unit, with the feet of the two figures at x = 1000 and 3000 and y = 4440 (far
+below the picture). These numbers are for tools/measure.py too.
 Needs Python with Playwright and Chromium, like the tests.
 """
 import base64, pathlib, sys
@@ -22,6 +26,10 @@ const w={name:'A the B',hat:'none',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,hai
 [[true,false,{}],[false,false,{}],[true,true,{}],[true,false,{sit:true}]].forEach(([front,up,pose],i)=>wizard(g,w,[500,1500,2800,4100][i],1330,10,front,up,0,pose));
 return cv.toDataURL()}"""
 
+CROWN="""()=>{cv.width=4000;cv.height=1900;g.fillStyle='#4b4446';g.fillRect(0,0,4000,1900);
+const w={name:'A the B',hat:'crown',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,hair:'#6b4423',skin:'#dfbb93',robe:'hsl(225,38%,30%)',item:EMPTY};
+[true,false].forEach((front,i)=>{g.save();g.beginPath();g.rect(i*2000,0,2000,1900);g.clip();wizard(g,w,1000+i*2000,4440,40,front);g.restore()});return cv.toDataURL()}"""
+
 def draw(script, argument, out):
     with sync_playwright() as p:
         browser = p.chromium.launch(); page = browser.new_page()
@@ -35,4 +43,5 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if len(a) == 3 and a[0] == 'random': draw(RANDOM, int(a[1]), a[2])
     elif len(a) in (2, 3) and a[0] == 'poses': draw(POSES, a[2] if len(a) == 3 else '{}', a[1])
+    elif len(a) == 2 and a[0] == 'crown': draw(CROWN, None, a[1])
     else: sys.exit(__doc__)
