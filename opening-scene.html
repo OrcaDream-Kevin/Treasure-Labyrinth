@@ -104,25 +104,43 @@ function paint(k,{deg=70,lit=true}={}){
   // stars enough to give the sky a texture, as it has far from any town: most of them small, a good many bright. They gather a little along a slanting band
   for(let i=0;i<920;){const x=rnd(625,975),y=rnd(206,PEAK+34),d=(x-800)*.5+(y-285)*.86;if(rnd()>.42+.58*Math.exp(-((d/34)**2)))continue;i++;
    const m=Math.pow(rnd(),6.2),s=rnd(.55,.95)+m*1.15,low=Math.max(.45,Math.min(1,(PEAK+44-y)/90));A.fillStyle=`rgba(${['225,235,255','205,222,255','255,240,222'][rnd(0,3)|0]},${Math.min(1,rnd(.55,.98)+m*.6)*low})`;A.fillRect(x,y,s,s)}
-  // the mountains: sheer, angular peaks. Each has a dark side and a lit one, split along a crooked ridge
-  const range=(peaks,base,dark,light,edge)=>{for(const[x,y,l,r,k]of peaks){const h=base-y,L=[[x-l,base],[x-l*.62,y+h*.63],[x-l*.5,y+h*.6],[x-l*.27,y+h*.25],[x-l*.17,y+h*.22]],R=[[x+r*.14,y+h*.2],[x+r*.25,y+h*.24],[x+r*.46,y+h*.58],[x+r*.6,y+h*.62],[x+r,base]];
-    fill([...L,[x,y],...R],dark);fill([[x,y],...R,[x+k*2.1,base],[x+k*.9,y+h*.66],[x+k*1.5,y+h*.44],[x+k*.2,y+h*.27]],light);
-    fill([[x-l*.17,y+h*.22],[x-l*.05,y+h*.46],[x-l*.3,y+h*.8],[x-l*.27,y+h*.25]],light+'70');stroke([...L,[x,y],...R],edge,1.3)}};
-  range([[668,PEAK+15,92,84,9],[752,PEAK+9,70,88,-7],[850,PEAK+17,90,64,8],[928,PEAK+7,78,96,-8]],TREES+30,'#55799f','#83abd4','#3c5f8c');
-  const FRONT=[[600,PEAK+20,70,84,8],[694,PEAK+1,88,62,11],[738,PEAK+25,46,60,-5],[798,PEAK+10,50,60,8],[872,PEAK-2,60,58,-9],[914,PEAK+22,46,60,7],[976,PEAK+3,72,70,8]];
-  range(FRONT,TREES+34,'#36598a','#648fc0','#182c50');
+  // the mountains: sheer, angular and no two alike. Each is drawn by hand, as [x, how far below PEAK]: its outline, the number of its
+  // highest point, the crooked ridge that runs down from there (right of it is lit), and more faces, each with a tone. They spread into wide feet
+  const mountain=(out,top,ridge,faces,c,edge)=>{const P=l=>l.map(([x,d])=>[x,PEAK+d]),o=P(out);fill(o,c[0]);fill(P([out[top],...out.slice(top+1),...ridge.slice().reverse()]),c[1]);for(const[l,k]of faces)fill(P(l),c[k]);stroke(o,edge,1.3)};
+  const PALE=['#55799f','#83abd4','#6a90b8','#9bbfe2'],NEARER=['#36598a','#648fc0','#4a71a5','#7aa3d1'];
+  // far: a wide massif with two summits, and a lower one with a long shoulder; the outer two only show when the doors stand wide
+  mountain([[560,122],[590,92],[612,64],[622,58],[636,38],[648,50],[664,62],[682,90],[700,122]],4,[[634,56],[642,78],[634,122]],[],PALE,'#3c5f8c');
+  mountain([[668,122],[690,92],[700,66],[711,58],[719,38],[729,29],[737,35],[744,24],[751,18],[758,31],[768,35],[777,53],[790,62],[801,84],[822,104],[836,122]],8,[[748,34],[754,48],[745,63],[752,82],[744,100],[750,122]],
+   [[[[729,29],[737,35],[735,48],[727,60],[730,44]],3],[[[719,38],[724,54],[712,76],[716,98],[700,110],[700,66],[711,58]],2],[[[768,35],[766,54],[776,74],[772,96],[790,112],[784,80],[777,53]],2]],PALE,'#3c5f8c');
+  mountain([[790,122],[818,98],[834,72],[846,62],[856,60],[864,46],[871,42],[878,54],[886,58],[900,80],[924,102],[944,122]],6,[[868,58],[874,72],[864,90],[870,122]],[[[[846,62],[852,78],[840,100],[828,110],[834,72]],2]],PALE,'#3c5f8c');
+  mountain([[900,122],[926,88],[940,54],[950,44],[964,60],[986,80],[1010,122]],3,[[948,64],[956,86],[950,122]],[],PALE,'#3c5f8c');
+  // near: a slab leaning over to the right; a low broken tooth; a great horn, steep on one side; and a block with a long, stepped crest
+  const HORN=[[700,132],[728,108],[752,94],[766,80],[774,62],[788,46],[793,27],[802,10],[808,-13],[814,-7],[819,12],[831,25],[836,42],[852,57],[864,76],[888,92],[912,108],[940,132]];
+  mountain([[820,132],[842,106],[860,90],[868,70],[876,50],[884,45],[887,33],[898,28],[910,33],[916,48],[930,54],[938,78],[956,100],[980,132]],7,[[894,46],[900,62],[889,80],[894,100],[884,132]],
+   [[[[876,50],[881,66],[874,86],[878,108],[850,126],[842,106],[860,90],[868,70]],2],[[[916,48],[912,68],[922,90],[918,132],[980,132],[956,100],[938,78],[930,54]],2]],NEARER,'#182c50');
+  mountain([[600,132],[632,104],[650,84],[660,58],[676,40],[684,16],[697,5],[707,3],[713,12],[712,30],[722,46],[728,66],[746,82],[772,98],[806,132]],7,[[703,22],[706,40],[697,58],[704,78],[696,100],[704,132]],
+   [[[[712,30],[708,48],[715,70],[710,92],[722,132],[806,132],[772,98],[746,82],[728,66],[722,46]],2],[[[728,66],[726,84],[740,104],[748,132],[806,132],[772,98],[746,82]],3]],NEARER,'#182c50');
+  mountain(HORN,8,[[804,10],[810,28],[801,46],[811,64],[802,84],[812,104],[804,132]],
+   [[[[793,27],[798,42],[787,60],[790,80],[772,98],[748,120],[728,108],[752,94],[766,80],[774,62],[788,46]],2],[[[819,12],[822,36],[817,54],[830,74],[828,96],[846,132],[880,132],[860,102],[846,78],[836,42],[831,25]],2],[[[852,57],[850,74],[868,96],[884,120],[912,132],[940,132],[912,108],[888,92],[864,76]],3]],NEARER,'#182c50');
+  mountain([[692,132],[714,106],[728,90],[736,76],[742,72],[747,58],[751,66],[756,63],[762,79],[772,82],[784,94],[804,108],[826,132]],5,[[745,74],[750,88],[743,104],[750,132]],[[[[756,63],[755,80],[762,98],[758,114],[776,132],[790,112],[772,82],[762,79]],2]],NEARER,'#182c50');
+  // their feet: low broken stone, all the way along, before the first tree
+  {const crest=[[600,101],[622,94],[640,99],[655,91],[673,97],[688,95],[699,87],[715,96],[727,92],[744,99],[757,90],[764,92],[781,100],[799,96],[812,88],[825,97],[841,94],[851,99],[866,89],[874,91],[889,98],[904,92],[926,99],[948,93],[972,100],[1000,95]],P=l=>l.map(([x,d])=>[x,PEAK+d]);
+   fill(P([...crest,[1000,140],[600,140]]),'#3b5f91');
+   crest.forEach(([x,d],i)=>{const n=crest[i+1],b=crest[i-1];if(!n||!b||d>b[1]||d>n[1])return;const far=crest[i+2]&&crest[i+2][1]>n[1]?crest[i+2]:n;fill(P([[x,d],n,far,[far[0]+6,140],[x+5,140],[x-3,d+22],[x+3,d+10]]),'#5b86b8');fill(P([n,far,[far[0]+6,140],[x+13,140],[n[0]-2,d+20]]),'#4a71a5')});
+   stroke(P(crest),'#182c50',1.3)}
   // the forest. Pines stand in ranks, smaller, closer and plainer with distance, until they are one dark mass. It stops at the stone of the mountains
-  const tone=(a,b,u)=>rgbs(mix(a,b,u)),rgbs=a=>`rgb(${a.map(Math.round)})`,NEAR=[14,29,55],FAR=[40,69,108],near=40;
+  const tone=(a,b,u)=>rgbs(mix(a,b,u)),rgbs=a=>`rgb(${a.map(Math.round)})`,NEAR=[14,29,55],FAR=[40,69,108],near=27;
   // where the forest meets the stone. The spurs of each mountain run down into the trees, and the trees reach up only into the gaps between. Up is positive
   const jag=[];for(let x=x0-12;x<x1+24;x+=rnd(3,9))jag.push([x,rnd(-5,5)]);
-  const meet=x=>{const i=Math.max(0,jag.findIndex(q=>q[0]>x)-1),[a,m]=jag[i],[b,n]=jag[i+1],spur=Math.max(0,...FRONT.map(([p,,l,r])=>1-Math.abs(x-p)/((x<p?l:r)*.78)));return 8-25*Math.pow(spur,1.25)+m+(n-m)*(x-a)/(b-a)};
-  {const e=[];for(let x=x0;x<=x1;x+=1.5)e.push([x,TREES-meet(x)]);g=A.createLinearGradient(0,TREES-8,0,STONE);g.addColorStop(0,rgbs(FAR));g.addColorStop(.35,rgbs(mix(FAR,NEAR,.62)));g.addColorStop(1,'#0a1428');fill([...e,[x1,STONE+60],[x0,STONE+60]],g)}
+  const meet=x=>{const i=Math.max(0,jag.findIndex(q=>q[0]>x)-1),[a,m]=jag[i],[b,n]=jag[i+1],spur=Math.max(0,...[[706,46,44],[747,24,30],[808,34,48],[893,34,50]].map(([p,l,r])=>1-Math.abs(x-p)/(x<p?l:r)));return -32-9*Math.pow(spur,1.25)+m*.8+(n-m)*(x-a)/(b-a)};
+  {const e=[];for(let x=x0;x<=x1;x+=1.5)e.push([x,TREES-meet(x)]);g=A.createLinearGradient(0,TREES+28,0,STONE);g.addColorStop(0,rgbs(FAR));g.addColorStop(.5,rgbs(mix(FAR,NEAR,.62)));g.addColorStop(1,'#0a1428');fill([...e,[x1,STONE+60],[x0,STONE+60]],g)}
   const pine=(x,y,h,c,hi,line)=>{if(h<7){fill([[x,y-h],[x+h*.3,y],[x-h*.3,y]],c);return}
    const n=h>20?5:h>12?4:3,L=[];for(let i=0;i<n;i++){const v=(i+1)/n,q=h*.28*Math.pow(v,.85);L.push([q*rnd(.92,1.08),y-h+h*.94*v],[q*.52,y-h+h*.94*v-h*.035])}
    const p=[[x,y-h],...L.map(([a,b])=>[x+a,b]),...L.slice().reverse().map(([a,b])=>[x-a,b])];fill(p,c);within(p,()=>fill([[x+h*.02,y-h],[x+h*.4,y],[x+h*.12,y],[x+h*.07,y-h*.5]],hi));if(line)stroke([...p,p[0]],line,Math.min(1.3,h/30))};
-  for(let y=TREES-9;y<STONE+near*.95;){const u=Math.max(0,Math.min(1,(y-TREES)/(STONE+near*.6-TREES))),h=2.6+(near-2.6)*Math.pow(u,1.12),near01=Math.pow(u,.55);
+  for(let y=TREES+20;y<STONE+near*.95;){const u=Math.max(0,Math.min(1,(y-TREES-30)/(STONE+near*.6-TREES-30))),h=2.6+(near-2.6)*Math.pow(u,1.12),near01=Math.pow(u,.55);
    for(let x=x0+rnd(0,h*.4);x<x1;x+=h*rnd(.3,.46)){const s=h*rnd(.84,1.16),v=rnd(-.09,.09);if(TREES-y>meet(x)-1)continue;pine(x,y+rnd(-.13,.13)*h,s,tone(FAR,NEAR,Math.min(1,near01+v)),tone(FAR,[32,60,102],Math.min(1,near01+v)),h>15?`rgba(4,8,18,${Math.min(1,(h-15)/12)})`:0)}
    y+=Math.max(.9,h*.2)}
+  seed=1559111073; // so that the ground and the hallway stay as they are whatever changes in the view beyond
   // the flat stone at the foot of the stairs, bare, with a broken far edge. Gray, to set it apart from the landing. Nothing on it has an outline but pebbles
   const zEdge=(()=>{let a=4,b=60;for(let i=0;i<50;i++){const m=(a+b)/2;at(0,GROUND,m)[1]>STONE?a=m:b=m}return a})(),rim=[];
   for(let i=0;i<=70;i++){const x=600+i*400/70;rim.push([x,STONE+Math.sin(i*.47)*2.6+Math.sin(i*.21+1)*3+rnd(-1.6,1.6)])}

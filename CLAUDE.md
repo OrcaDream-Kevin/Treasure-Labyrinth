@@ -198,6 +198,7 @@ mouth for sad eyes, say). The only pairing is brows with eyes, at the owner's re
   mustaches, stubble and the soul patch keep the ordinary colour that was rolled (`w.brow`).
 - Robe (`robeColour`): nine muted hues with equal shares, dark more often than bright; black and white 1 in 25 each, pastels
   1 in 20. The pointed hat, the crown's middle gem and the staff's gem match it.
+  (The crown's gem sits low, with as much gold below it as beside it. It and the two red ovals have dark settings.)
 - Spectacles 1 in 8; `w.specs` is the frame's colour, a third each black, dark gold and a random dark gray (pale frames vanished against the face).
 - Left-handed (`w.left`) 1 in 10.
 - Size (`w.size`): anywhere from 5% smaller to 5% larger.
@@ -315,8 +316,9 @@ paints it with the doors open to any angle and the hallway's torches on or off, 
   ceiling as in the first version, which was level with the middle of the doors. The hole is there, 2/3 as wide as the doorway and partly out of frame.
 - The owner placed the view by the joints of the end wall (`ROWS`), counting from the top of the arch: peaks halfway between the 4th and the 5th,
   set by lowering the camera, because the forest took up too much of the picture. The far edge of the stone was at the 2nd from the bottom, then half as far again above the landing. No road, moon or
-  mist: single pines merge into dense forest. No tree grows on the mountains, which are bare stone: their spurs run down into the forest, and the
-  forest reaches up only into the gaps between them, along a ragged line (`meet`).
+  mist: single pines merge into dense forest. No tree grows on the mountains, which are bare stone. **The mountains are the main dish and the
+  trees are the mashed potatoes:** each mountain has its own hand-drawn shape and height (`mountain`), with wide feet and low broken stone before the
+  first tree, and the forest is a low band with a ragged top (`meet`).
 - The stone ground is gray, to set it apart from the landing, and has no lines across it; only its pebbles are outlined. A boulder sunk in the ground
   shows its end from behind the left door, and two stones lie near the right one. The stars are scattered, not real constellations, and so many that the
   sky looks textured, as the owner remembers it from Mount Shasta (about half that density). Many are bright: they asked not to lean on faint ones.

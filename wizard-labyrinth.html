@@ -181,7 +181,7 @@ function fancyCrown(c,colour,shade=GOLD_SHADE,streak='#ffffffb0',front=true){
  ornament(c,colour,front&&shade);
  glints(c,balled.map(i=>tips[i]));ornamentGlints(c)}
 // lit from the upper right, like everything else
-function gem(c,x,y,rx,ry,colour){
+function gem(c,x,y,rx,ry,colour){oval(c,x,y,rx+.36,ry+.4,'#4a3510'); // its setting
  oval(c,x,y,rx,ry,'#00000055');c.save();c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=colour;c.fill();c.clip();
  c.fillStyle='#00000055';c.fill();oval(c,x+rx*.3,y-ry*.25,rx,ry,colour); // its own shadow, lower left
  oval(c,x+rx*.3,y-ry*.35,rx*.5,ry*.45,'#ffffff45');c.restore();
@@ -197,12 +197,12 @@ function diamond(c,x,y){const p=rhombus(x,y,...DIA),facet=(i,f)=>poly(c,[[x,y],p
 function onLitGold(c,draw){c.save();c.beginPath();c.moveTo(-7.8/1.1,-120);c.lineTo(30,-120);c.lineTo(18,CE-1.8);c.lineTo(6,CY-1.8);c.lineTo(-6,CY-1.8);c.lineTo(-7.8/1.1,CY-1.7);c.closePath();c.clip();draw();c.restore()}
 function onLitOrnament(c,draw){c.save();for(const[dx,dy]of[[0,0],[1,-1]]){c.beginPath();for(const[x,y,r]of ORNAMENT){c.moveTo(x+dx+r,y+dy);c.arc(x+dx,y+dy,r,0,Math.PI*2)}c.clip()}draw();c.restore()}
 // the big gem in the middle: the staff's jewel, upright and stretched to an oval, in a dark setting
-const BIG=[3.5,4.6],octagon=(x,y,rx,ry)=>[...Array(8)].map((_,i)=>{const a=(i+.5)*Math.PI/4;return[x+Math.cos(a)*rx,y+Math.sin(a)*ry]});
+const BIG=[3.15,4.14],octagon=(x,y,rx,ry)=>[...Array(8)].map((_,i)=>{const a=(i+.5)*Math.PI/4;return[x+Math.cos(a)*rx,y+Math.sin(a)*ry]});
 function bigGem(c,x,y,robe){const[rx,ry]=BIG;poly(c,octagon(x,y,rx+.42,ry+.46),'#4a3510');
  c.save();c.translate(x,y);c.scale(rx/4.15,ry/4.15);poly(c,octagon(0,0,4.15,4.15),'#1b1712');jewel(c,0,0,4.15,robe,-Math.PI/4,.5);c.restore()}
 function gems(c,w){c.save();c.translate(0,-LIFT);c.scale(1.1,1);const y=CY-5,top=-97.8;
- const mid=y-2.64,ovals=[-1,1].map(d=>[d*9.5,y,1.65/1.1,1.65,RED]),side=[-15.7,15.7];
- onLitGold(c,()=>{poly(c,octagon(-.6,mid+.7,BIG[0]+.42,BIG[1]+.46),SHADE);for(const[x,yy,rx,ry]of ovals)oval(c,x-.5,yy+.5,rx,ry,SHADE);for(const x of side)poly(c,rhombus(x-.3,y+.8,...SETTING),SHADE)});
+ const mid=y-1.3,ovals=[-1,1].map(d=>[d*9.5,y,1.65/1.1,1.65,RED]),side=[-15.7,15.7];
+ onLitGold(c,()=>{poly(c,octagon(-.6,mid+.7,BIG[0]+.42,BIG[1]+.46),SHADE);for(const[x,yy,rx,ry]of ovals)oval(c,x-.5,yy+.55,rx+.36,ry+.4,SHADE);for(const x of side)poly(c,rhombus(x-.3,y+.8,...SETTING),SHADE)});
  onLitOrnament(c,()=>poly(c,rhombus(-.3,top+.3,...SETTING),SHADE));
  bigGem(c,0,mid,w.robe);for(const o of ovals)gem(c,...o);for(const x of side)diamond(c,x,y+.5);diamond(c,0,top);c.restore()}
 // a bald head is narrower than one with hair, so the crown shrinks towards the middle of its bottom edge,
