@@ -7,5 +7,6 @@ A simple psi-training game. Pick one of three doors, find treasure, and stay ahe
 - `nyc-skyline.html`: the skyline illustration used in one of the endings
 - `CLAUDE.md`: project notes (design intent, code map, rules, open items)
 - `tests/smoke.py`: headless browser check
+- `tools/draw.py`, `tools/measure.py`: draw wizards as large pictures, and turn sketches into coordinates
 
 Open any of the `.html` files in a browser. Earlier versions of each are in the commit history.

@@ -1,0 +1,38 @@
+"""Draw wizards from the game as a large PNG, to look at or to sketch over.
+
+  python3 tools/draw.py random 60 out.png            60 wizards rolled exactly as the game rolls them
+  python3 tools/draw.py poses out.png                one plain wizard: front, back, arms raised, sitting
+  python3 tools/draw.py poses out.png "{hat:'hood',item:LANTERN}"    the same with other looks (JavaScript)
+
+"poses" is the template to give the owner. It is drawn at 10 pixels per unit, with the feet of the
+figures at x = 500, 1500, 2800 and 4100 and y = 1330; tools/measure.py needs those numbers.
+Needs Python with Playwright and Chromium, like the tests.
+"""
+import base64, pathlib, sys
+from playwright.sync_api import sync_playwright
+GAME = pathlib.Path(__file__).resolve().parent.parent / 'wizard-labyrinth.html'
+
+RANDOM = """n=>{const W=330,H=460,C=10;cv.width=W*Math.min(n,C);cv.height=H*Math.ceil(n/C);const names=[];
+for(let i=0;i<n;i++){const w=newWiz(names),x=i%C*W,y=(i/C|0)*H;names.push(w.name);
+ g.save();g.beginPath();g.rect(x+3,y+3,W-6,H-6);g.clip();g.fillStyle='#4b4446';g.fillRect(x,y,W,H);wizard(g,w,x+W/2,y+H-52,3.1,true);
+ g.fillStyle='#fff';g.textAlign='center';g.font='21px Cinzel';g.fillText(w.name,x+W/2,y+H-14,W-16);g.restore()}
+return cv.toDataURL()}"""
+POSES = """looks=>{cv.width=5000;cv.height=1700;g.fillStyle='#4b4446';g.fillRect(0,0,5000,1700);
+const w={name:'A the B',hat:'none',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,hair:'#6b4423',skin:'#dfbb93',robe:'hsl(225,38%,30%)',item:EMPTY,...eval('('+looks+')')};
+[[true,false,{}],[false,false,{}],[true,true,{}],[true,false,{sit:true}]].forEach(([front,up,pose],i)=>wizard(g,w,[500,1500,2800,4100][i],1330,10,front,up,0,pose));
+return cv.toDataURL()}"""
+
+def draw(script, argument, out):
+    with sync_playwright() as p:
+        browser = p.chromium.launch(); page = browser.new_page()
+        page.on('pageerror', lambda e: print('page error:', e))
+        page.goto(GAME.as_uri()); page.wait_for_timeout(500)
+        page.evaluate("()=>{window.requestAnimationFrame=()=>0}")  # stop the game drawing over the picture
+        data = page.evaluate(script, argument); browser.close()
+    pathlib.Path(out).write_bytes(base64.b64decode(data.split(',')[1])); print('wrote', out)
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if len(a) == 3 and a[0] == 'random': draw(RANDOM, int(a[1]), a[2])
+    elif len(a) in (2, 3) and a[0] == 'poses': draw(POSES, a[2] if len(a) == 3 else '{}', a[1])
+    else: sys.exit(__doc__)
