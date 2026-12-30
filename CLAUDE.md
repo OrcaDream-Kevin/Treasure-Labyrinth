@@ -183,6 +183,15 @@ the same outline on both sides, with sideburns that shrink to a point, so it doe
 of its own colour. Both mustaches tilt 10 degrees with a smirk
 and move up a little so its corner shows (`SMIRK_SHIFT`). The pencil mustache moves up to clear the fangs. Mustaches are drawn over the mouth; the owner wants to see how much
 of the mouth the cowboy one hides before adjusting it. 0, 1, 2 and 4 are retired numbers.
+Held items (`w.item`), from the owner's sketch, four equal options: `EMPTY` 0, `WAND` 1, `STAFF` 2, `LANTERN` 3; a rare orb is to
+come. Wand and staff are in the hand on the viewer's left from the front, the lantern in the other. The wand stays in the raised hand
+during a treasure celebration; staff and lantern are simply on the floor, with no animation (`putDown`). In the meadow
+all three lie in the grass, and treasure lands clear of them (`covers`). The staff's gem (`jewel`) takes the robe's colour. The
+lantern flickers by the clock, so the choosing screens redraw any portrait that has one; statues get it unlit
+(`pose.still`). Wizards saved before this have no `item` and are empty-handed. Merlin has a staff, Tsuul nothing (both Claude's choice).
+Half-moon spectacles (`w.specs`, 1 wizard in 8, the odds being Claude's choice) began as an experiment of the owner's.
+Feet (`feet`) are also from the sketch, seen only when sitting; the robe's front then ends in a point over the dark `lap`, and
+`SINK` is how far the body sinks (less means a longer torso).
 **Every feature is rolled separately.** The owner never wants one facial feature to correspond with another (a
 sad mouth for sad eyes, say). The brows go with the eyes because the owner asked for that pairing.
 The owner curates the name and title lists; don't prune them. Text calls a wizard "they".
@@ -251,13 +260,12 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 
 Raised by the owner, not yet built:
 
-- Refine the feet (the owner knows they are huge).
 - Bring the rest of the wizard up to the detail of the pointed hat and crown (lit from the
   upper right, with cast shadows). **Shadows never stack:** no shadow falls on another shadow or on an
   area already drawn as shaded, and none spills off what it lands on. The robe and
   hood are in, with the owner still refining. `hand` (three ovals, from another
-  sketch) serves every pose; the sitting arms are spread wide on purpose. Still to come: an object in the hand, which the owner
-  is drawing: wand, staff, lantern or empty hand, and a pulsing orb of energy as the 1 in 20.
+  sketch) serves every pose; the sitting arms are spread wide on purpose. Still to come: a pulsing orb of
+  energy to hold, as the 1 in 20.
 - Under consideration: hairstyles for darker-skinned wizards (short natural hair, neat thin braids, dreadlocks), none big
   enough to interfere with hats.
 - The owner will probably scale the wizards up during play, to read their faces better.
