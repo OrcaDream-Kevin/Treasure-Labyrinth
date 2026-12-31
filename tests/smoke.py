@@ -99,7 +99,10 @@ def meadow_and_initials(b):
     g = fresh(b)
     g.click('#dbg33')
     g.evaluate("W.rooms[32].doors.forEach(d=>d.out='go')")
-    g.mouse.click(360, 185)
+    g.wait_for_timeout(300)
+    # a click on the middle tunnel
+    g.mouse.click(*g.evaluate("(()=>{const r=cv.getBoundingClientRect(),[x,y]=caves.geo(W.rooms[32]).mouths[1].sign;return[r.left+(x-view.L)*r.width/view.W,r.top+y*r.height/720]})()"))
+    check('a click on a tunnel chooses it', g.evaluate("W.door==1"))
     g.wait_for_function("W.state=='end'", timeout=40000)
     g.wait_for_timeout(300)
     g.keyboard.type('abcd')
@@ -148,6 +151,18 @@ def cutscene(b):
     check('cutscene plays through and advances on a key', g.evaluate("W.state=='end'"))
 
 
+def every_shape(b):
+    """Rooms and hallways on screens of different shapes, with every style of hallway."""
+    g = fresh(b)
+    for w, h in [(1440, 900), (1600, 900), (844, 390), (2560, 1080)]:
+        g.set_viewport_size({'width': w, 'height': h})
+        g.wait_for_timeout(50)
+        ok = g.evaluate("""()=>newRooms().slice(0,8).every((rm,i)=>{rm.halls.forEach((h,j)=>h.kind=(i+j)%4);caves.room(rm);caves.halls(rm);
+            const m=caves.geo(rm).mouths,xs=m.flatMap(q=>q.shape.map(p=>p[0]));
+            return Math.min(...xs)>view.L&&Math.max(...xs)<view.L+view.W&&m[0].x+100<m[1].x&&m[1].x+100<m[2].x})""")
+        check(f'tunnels are on screen and apart at {w}x{h}', ok)
+
+
 def bots(b):
     g = fresh(b)
     g.click('#dbg')
@@ -157,7 +172,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, opening_cutscene, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, bots]:
+    for test in [single_player, opening_cutscene, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, every_shape, bots]:
         test(browser)
     browser.close()
 

@@ -7,10 +7,10 @@ it has gone out of date.**
 ## What this is
 
 A small 2D browser game for training and testing ESP, built as a "right brain" experience: stories
-and consequences instead of timers and dashboards. A wizard crosses a subterranean labyrinth of
-octagonal rooms. Each room has three doors marked with random coloured symbols:
+and consequences instead of timers and dashboards. A wizard crosses a labyrinth of natural caves. Each
+room has three tunnels marked with random coloured symbols (the code still calls them doors):
 
-| Door | Result |
+| Tunnel | Result |
 |---|---|
 | go | continue |
 | gold | take a treasure, then continue |
@@ -90,7 +90,7 @@ and single player. The second holds local multiplayer, the key setup, the keyboa
 modes and the debug bots. The third is the opening cutscene: its set (`opening`),
 its Minotaur (`bull`) and what happens there (`intro`). The fourth is the title screen's scene. These last two are wrapped up so that nothing else leaks out.
 
-**The split is not clean.** All the hallway code (`buildHalls`, `runGroup`, `stepHalls`, `swing`,
+**The split is not clean.** All the hallway code (`buildHalls`, `runGroup`, `stepHalls`,
 `drawHalls`, `drawHallScene`) is in the second block, and single player depends on it, so a change
 made for multiplayer can break single player. The first block also uses `esc`, `toTitle`, `debug`
 and `mloop` from the second. This works only because none of them is called before both blocks have
@@ -99,10 +99,10 @@ loaded.
 | Area | Main names |
 |---|---|
 | Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
-| Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the 720x720 canvas context `g` |
+| Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the game canvas's context `g` |
 | Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)` (x,y = feet; `up` = arms raised; `pose` may have `sit`, `shut` (eyes) and `still` (statues), `day` (no glow from the gem), `noShadow` and `light` (the opening cutscene); its parts are private to it), `minotaur`, `axe`, `spider` |
-| Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
-| Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
+| Rooms and halls | `newRooms`, `caves` (`geo`, `paintRoom`, `hallGeo`, `paintHalls`, `wall`, `cells`, `boulder`, `prepare`), `drawRoom`, `drawProps`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
+| Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls` |
 | Sounds with an echo | `cave` (`step`: bare feet on stone or grass, `stomp`: the Minotaur), used by the rooms and the opening cutscene; the older ones are `tone`, `thud`, `fanfare`, `dadum` |
 | Single player | `hud`, `bust`, `heap`, `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
@@ -182,6 +182,21 @@ cutscene's skip prompt, by contrast, pauses.
 
 **Saved records.** Players already have records in their browsers. If the `wizlab` format or a saved
 name changes, migrate the old data, as was done for Merlin.
+
+## The caves
+
+The owner's design: not a building but a natural or semi-natural cave system. They have many more ideas for random variety, so expect to add to it. `caves` draws it, for both modes.
+
+- **One floor, larger than any screen** (`paintFloor`), painted once in gray. Each room takes a random part of it, turned either way, in the colour of its own stone. The walls are painted over it, so any shape of wall can stand on it.
+- **The room** fills the width of the screen. The far wall is an arc in three parts, and in each the tunnel lies in one of three places (`rm.spots`, `SPOTS`), so the distances between tunnels vary. There
+  are no doors. The symbol floats in the mouth of the tunnel, and light shines from within when it is hovered over. Dark rock fills the two near corners.
+- **The hallways** are the same stone, in four styles (`KINDS`), each of which may be flipped left to right (`rm.halls`). `hallX` says where the middle is at any height; everyone walks along it.
+- **Only a hallway that someone walks through has torches.** The others are dim (`DARK`) but visible, so that a missed spider looms in the darkness (its eyes shine) and a missed treasure can be made out.
+- A wall is a line along its foot covered in stones, which are the cells of a Voronoi diagram (`cells`). Half of the points are left out, so the stones vary in size; before that it looked like cobblestones.
+  Each stone has its own shade and a side lit by the nearest torch (`lightAt`), with ink between the stones, some of it thick, some thin, some missing.
+- Everything is rolled with the rooms, before the run begins, and looks give nothing away: `newRooms` rolls them separately from the outcomes.
+- Rooms and hallways are painted once each, in small slices ahead of time (`prepare`), and kept. The flames, symbols, props and characters are drawn live.
+- Claude's own choices, not singled out by the owner: the rug with the number was kept, torches stand between the tunnels, and the old effect of three dark strips swinging from the doors to the hallways was dropped.
 
 ## Wizards
 
@@ -392,7 +407,9 @@ Phones are left at their own size, and upright ones get the class `tall`.
 
 - In the CSS use `calc(N*var(--vw))` and `--vh`, never real `vw`, `vh` or media queries on the window. In code use `STAGE.W` and `STAGE.H`,
   and listen for `stagefit` instead of `resize`.
-- The game canvas is still 720 units square, but has up to twice as many pixels (`RES`). `isPointInPath` needs real pixels, so multiply by `RES`.
+- The game canvas fills the screen: 720 units high and `view.W` wide (1280 at 16:9, between 1152 and 1720), with 360 always in the middle, so its left edge is `view.L`, which is negative.
+  It has up to twice as many pixels (`RES`). `isPointInPath` needs real pixels.
+- The meadow and the 33-treasure cutscene are still drawn in the square from 0 to 720, with black on both sides.
 
 ## Debug buttons (title screen)
 
@@ -440,12 +457,10 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 ## Open items
 
 **The statues will be replaced by portraits**, so disregard any flaws in them. The spider and the Minotaur will be rebuilt from the ground up.
-The rooms, hallways and treasure are also still in their raw first form. The title screen and the wizards are close to final, and set the standard.
+The treasure, the pedestal, the rug and the bones and other props are also still in their raw first form. The title screen and the wizards are close to final, and set the standard.
 
-**Next:** the owner's sketch of the opening cutscene's mountains. Then, before any rooms or hallways are designed, **every screen gets the title screen's
-proportions** (16:9, filling the window). The rooms, hallways, meadow and 33-treasure cutscene are still drawn on a square canvas, 720 by 720. After that the
-first screen of the game itself, which the owner wants to design. Also to come: the lore paragraph, with the short story
-behind it.
+**Now:** the caves, shown to the owner in a first version and to be adjusted by eye, with more random variety to come. Also open: the meadow and the 33-treasure cutscene do not have the title screen's
+proportions yet, the owner's sketch of the opening cutscene's mountains, and the lore paragraph, with the short story behind it.
 
 Wizards, a to-do list from the owner, who is stepping away from character design for a while:
 
@@ -463,8 +478,7 @@ Everything else raised by the owner and not yet built:
 
 - Toward the end of the project, all sound effects and music are rebuilt from the ground up (except the voice in the opening cutscene). Claude is to build a tool
   first, with which the owner can try out sounds quickly.
-- The owner will probably scale the wizards up during play, to read their faces better. (The game canvas is a fixed 720x720,
-  so drawing it at the screen's own sharpness would go well with that.)
+- The owner will probably scale the wizards up during play, to read their faces better. 
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
