@@ -123,10 +123,41 @@ function line(c,p,s,w){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.mo
 // a four-point sparkle: r is its current size, t the clock (it always turns at the same speed)
 function glint(c,x,y,r,t,phase=0,width=1.6){const a=t*1.8+phase;for(const d of[a,a+Math.PI/2]){const dx=Math.cos(d)*r,dy=Math.sin(d)*r;line(c,[[x-dx,y-dy],[x+dx,y+dy]],'#fff',width)}}
 // The wizard. Everything is wrapped up so that its many small names cannot collide with the rest of the game.
+const flicker=w=>{const t=performance.now()/1000+w.name.length*1.7;return .5*Math.sin(t*9.1)+.3*Math.sin(t*14.7+1)+.2*Math.sin(t*23.3+2)};
+// the light of a lantern on the floor, centred on (0,0), out to a radius of 1. It brightens what is there, so the stones and their joints show through
+function pool(c,w,a){const f=flicker(w);for(const[how,col]of[['color-dodge','112,86,42'],['screen','150,88,32']]){const q=c.createRadialGradient(0,0,0,0,0,1);
+  for(const[r,v]of[[0,1],[.4,.8],[.72,.44],[.9,.13],[1,0]])q.addColorStop(r,`rgba(${col},${v*a*(1+.07*f)})`);c.globalCompositeOperation=how;c.fillStyle=q;c.fill()}c.globalCompositeOperation='source-over'}
+// the same for someone in a room or hallway, to be drawn before anyone standing there. `up`: celebrating, with the lantern set down
+function lanternLight(c,w,x,y,front,up){if(w.item!=LANTERN)return;const s=w.size||1,d=w.left?-1:1;c.save();c.translate(x+(up?40.5:front?27.7:-30.3)*d*s,y+(up?5:-1)*s);c.scale(66*s,31*s);c.beginPath();c.arc(0,0,1,0,7);pool(c,w,.9);c.restore()}
 const wizard=(()=>{
 const OUTER=1.75,INNER=.8; // the widths of the outlines
+let gemSheet=null; // while a picture is made: where the staff's gem goes a second time, by itself, because it glows
 let pen=0,tracing=false,masking=false,sil={}; // pen: the inner line, in pixels of the picture being made, or 0 for none. tracing, masking: only the silhouette of the figure, or of one part, matters. sil: the parts drawn so far
 const edging=(c,trace,k=1)=>{if(!pen)return;c.save();trace();c.strokeStyle='#000';c.lineWidth=INNER*2*k;c.lineJoin='round';c.stroke();c.restore()}; // a line round a shape that is about to be painted over it
+// ---- the shadows that the lantern throws on whoever carries it, for the opening cutscene. Nobody draws them: as the figure is painted, part by
+// part from the back to the front, `shadeOn` lays the same parts on a second sheet, `shading.x`, which holds nothing but shadow. Each part first
+// throws its shadow on what is there already (its silhouette, enlarged away from the flame), then wipes its own place clean, and then is
+// dark wherever its silhouette, moved towards the flame, no longer covers it. So a new hat or beard gets its shadows by itself, for either hand
+let shading=null;
+// for each part: roughly its middle, how much of it is lit (the less, the further round the dark comes), and how far it stands out from what is behind it
+const FORM={back:[0,-55,7,0],'robe body':[0,-30,17,0],sleeve:[0,-38,5,.05],flap:[0,-50,2.2,.05],hand:[0,-22,2.6,0],sides:[0,-55,9,0],head:[0,-70,11.5,0],hair:[0,-80,6,.02],fringe:[0,-80,6,.03],drape:[0,-60,3,.05],
+ beard:[0,-14,6.5,.03],mustache:[0,-45,1,.02],brow:[0,-80,9,0],hat:[0,-92,3.5,0]};
+const NOSE_WIDE=[5.6,2.7,5.2,0,3.4]; // how far each nose reaches to the side
+const darkOn=(shape,f=1)=>{const{x,X,Y}=shading;x.setTransform(f,0,0,f,X*(1-f),Y*(1-f));x.drawImage(shape,0,0);x.setTransform(1,0,0,1,0,0)};
+function shadeOn(role,shape,mx,w){if(role=='robe')return; // its body and sleeves come one by one, see robe()
+ if(role=='nose')return shadeNose(shape,w);if(role=='hat'&&w.hat=='pointy')return shadeHat(shape);
+ const[cx,cy,deep,lift]=FORM[role]||FORM.hair,{x,k,X,Y,m}=shading,dx=X-(m.a*(mx??cx)+m.e),dy=Y-(m.d*cy+m.f),l=Math.hypot(dx,dy)/deep/k;
+ if(lift)darkOn(shape,1+lift);
+ if(role=='sides'){x.save();x.beginPath();x.rect(0,0,shape.width,m.d*-47+m.f);x.clip()} // the front of a hooded robe is shaded with the rest of the robe
+ carve(x,shape);const q=newSheet(shape.width,shape.height);q.drawImage(shape,0,0);q.globalCompositeOperation='destination-out';q.drawImage(shape,dx/l,dy/l);x.drawImage(q.canvas,0,0);if(role=='sides')x.restore()}
+// a nose is lit on one side only, and throws a wedge up the cheek beside it
+function shadeNose(shape,w){const{x,m,side}=shading,W=NOSE_WIDE[w.nose]||3,at=([a,b])=>[m.a*a*side+m.e,m.d*b+m.f],dark=[[-.2,-70.5],[-2.4,-71.6],[-W-3.4,-68.6],[-W-1.6,-65],[-W*.75,-61.6],[-.2,-62]].map(at);
+ x.fillStyle='#000';path(x,dark);x.fill();carve(x,shape);const q=newSheet(shape.width,shape.height);q.drawImage(shape,0,0);q.globalCompositeOperation='destination-in';path(q,[[-20,-80],[-W*.12,-80],[-W*.12,-63.5],[W*.2,-50],[-20,-50]].map(at));q.fill();x.drawImage(q.canvas,0,0)}
+// the brim of a pointed hat takes the light from below, on the lantern's side, and keeps it from the cone, but for a rim of light down one edge
+function shadeHat(shape){const{x,k,m,side}=shading,Y=m.d*BRIM+m.f,q=newSheet(shape.width,shape.height);carve(x,shape);
+ for(const[dx,y,h,how]of[[-3.2,0,Y,'destination-in'],[24,Y,shape.height,'destination-out']]){q.globalCompositeOperation='copy';q.drawImage(shape,0,0);q.globalCompositeOperation=how;q.drawImage(shape,dx*side*k,0);x.save();x.beginPath();x.rect(0,y,shape.width,h);x.clip();x.drawImage(q.canvas,0,0);x.restore()}}
+const BRIM=-76.8; // where the cone meets the brim
+const outlined=(c,p)=>{const q=like(c);path(q,p);q.fill();return q.canvas},part=(c,role,p,mx)=>{if(shading&&!masking)shadeOn(role,outlined(c,p),mx)};
 const PALE='#ffffff38'; // laid over the robe colour for the bar and other lighter parts
 // circle skull + angular jaw, ears, shading, bald shine
 const HEAD_W=.85;
@@ -301,6 +332,8 @@ const WOOD='#8a5415';
 function staff(c,w,x=0,y=0,turn=0,flip=1){c.save();c.translate(x,y);c.rotate(turn);c.scale(flip,1);
  const lx=(Math.cos(turn)-Math.sin(turn))*flip*.7071,ly=(-Math.sin(turn)-Math.cos(turn))*.7071,trace=(dx,dy)=>path(c,STAFF_SHAPE.map(([a,b])=>[a+dx,b+dy]));
  jewel(c,-32.3,-85.7,4.15,w.robe,Math.atan2(ly,lx));
+ if(gemSheet&&!masking&&!tracing){const x=gemSheet.x,m=c.getTransform(),n=x.getTransform();x.setTransform(m);jewel(x,-32.3,-85.7,4.15,w.robe,Math.atan2(ly,lx));x.globalCompositeOperation='destination-out';path(x,STAFF_SHAPE);x.lineWidth=INNER*2;x.stroke();x.fill();
+  gemSheet.at=[(m.a*-32.3+m.c*-85.7+m.e-n.e)/n.a,(m.b*-32.3+m.d*-85.7+m.f-n.f)/n.d]}
  edging(c,()=>trace(0,0));relief(c,trace,WOOD,lx*1.7,ly*1.7);
  c.save();trace(0,0);c.clip();for(const l of GRAIN)line(c,l,'#5e370b90',.45);
  c.beginPath();c.rect(-60,-110,60,130);trace2(c,STAFF_SHAPE,-lx*.75,-ly*.75);c.fillStyle='#ffd08a40';c.fill('evenodd');c.restore(); // the lit edge
@@ -320,7 +353,7 @@ function jewel(c,x,y,r,robe,sun,turn=.25){const[h,s,l]=(robe.match(/[\d.]+/g)||[
  const X=x+ux*r*.6,Y=y+uy*r*.6;poly(c,[[X-uy*r*.24,Y+ux*r*.24],[X+ux*r*.09,Y+uy*r*.09],[X+uy*r*.24,Y-ux*r*.24],[X-ux*r*.07,Y-uy*r*.07]],'#fff')}
 // (x,y) is the middle of its foot. It is clear glass with a candle flame inside; `still` leaves out the light, for statues
 const IRON='#626262';let reach=1; // how far the glow spreads, set by wizard(): less on the small cards, whose edges would cut it off
-function lantern(c,w,x,y,still,swing=0){const t=still?0:performance.now()/1000+w.name.length*1.7,f=still?0:.5*Math.sin(t*9.1)+.3*Math.sin(t*14.7+1)+.2*Math.sin(t*23.3+2),sway=still?0:Math.sin(t*5.3)*.35+Math.sin(t*12.1)*.2;
+function lantern(c,w,x,y,still,swing=0){const t=still?0:performance.now()/1000+w.name.length*1.7,f=still?0:flicker(w),sway=still?0:Math.sin(t*5.3)*.35+Math.sin(t*12.1)*.2;
  c.save();c.translate(x,y);if(swing){c.translate(0,-19.4);c.rotate(swing);c.translate(0,19.4)}
  const bloom=(R,a,b)=>{R*=reach*(1+.08*f);c.save();c.globalCompositeOperation='lighter';const q=c.createRadialGradient(0,-7,1,0,-7,R);q.addColorStop(0,`rgba(255,190,80,${a*(1+.2*f)})`);q.addColorStop(.4,`rgba(255,160,50,${b*(1+.2*f)})`);q.addColorStop(1,'rgba(255,130,30,0)');c.fillStyle=q;c.fillRect(-R,-7-R,R*2,R*2);c.restore()};
  if(!still)bloom(23,.5,.17);
@@ -397,7 +430,7 @@ function robe(c,w,front,up,sit){
   const h=up?{x:d*36.8,y:-95.9,dir:[d*.5,-.866],thumb:d}:sit?{x:d*41.2,y:-26.9,dir:[d*.74,.673],thumb:d}:{x:d*29.2,y:-25.4,dir:[d*.46,.888],thumb:-d};
   return{d,E,at,sleeve,h,turn:Math.atan2(u[1],u[0])}});
  if(holding&&!front){if(item==WAND)wand(c,w,29*s,-24.6,4*s,-7);if(item==STAFF)staff(c,w,0,0,0,-s)} // seen from behind, on the far side
- poly(c,body,w.robe);
+ part(c,'robe body',body);poly(c,body,w.robe);
  if(!plain){c.save();path(c,body);c.clip();
   poly(c,[[-12.4,-46],[-half*.66,floor],[-half,floor],[-half,-46]],SHADE); // left side, from the armpit down
   glow(c,[12.6,-43],[half*.76,floor],.8,half*.38);
@@ -412,7 +445,7 @@ function robe(c,w,front,up,sit){
   else if(!front)relief(c,ovals(c,mir([[32.7,-22.2,3.5,3.4,.4],[33.6,-24.4,2.2,2.6,.5]])),w.skin,.9,-.9);
   c.beginPath();open(front?up||sit?1.6:4.4:6.2);c.fillStyle=w.robe;c.fill();
   if(!up&&!front){if(pen){c.save();c.lineCap='round';line(c,[at(.36,5.5+INNER/2),at(1,5.5+INNER/2)],'#000',INNER);c.restore()}} // from behind the line starts partway down, so that the shoulders flow into the robe
-  else if(!up)edging(c,()=>path(c,sleeve));
+  else if(!up){edging(c,()=>path(c,sleeve));part(c,'sleeve',sleeve,d*20)}
   poly(c,sleeve,w.robe);
   if(!plain){poly(c,up&&d<0?[[-16.6,-37],[-18.2,-44],at(.14,5.5),at(1,5.5),at(1,0),at(.3,0),[-12.9,-38.4]]:[at(.27,5.5),at(.4,0),at(1,0),at(1,5.5)],SHADE);
    if(d<0&&!up)poly(c,[at(.09,-5.5),at(.4,-3.7),at(1,-3.7),at(1,-5.5)],SHADE); // outside edge
@@ -435,7 +468,7 @@ function robe(c,w,front,up,sit){
   const flap=[[0,-55],[d*12.5,-57],[d*13.6,-53.5],[d*10.5,-41],[0,-49.8]];
   if(dark){c.save();c.beginPath();for(let m of[body,...arms.map(a=>a.sleeve)]){ // all wound the same way, or overlaps would cancel out
     if(m.reduce((a,[x,y],i)=>{const[X,Y]=m[(i+1)%m.length];return a+x*Y-X*y},0)<0)m=m.slice().reverse();m.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()}c.clip();c.beginPath();c.rect(d<0?-60:0,-90,60,90);c.clip();poly(c,flap.map(([x,y])=>[x-1,y+1.5]),SHADE);c.restore()}
-  else{poly(c,flap,w.robe);poly(c,flap,PALE);edging(c,()=>path(c,flap),.55)}}}
+  else{part(c,'flap',flap,d*8);poly(c,flap,w.robe);poly(c,flap,PALE);edging(c,()=>path(c,flap),.55)}}}
 function collarBack(c,w,up){if(w.name==TSUUL.name||w.hat=='hood')return;const p=[[-12.3,-57.6],[12.3,-57.6],[17.6,-49.4],[0,-50.6],[-17.6,-49.4]]; // out to the shoulders
  if(!masking){c.save();path(c,[[-9,-56.2],[9,-56.2],[14.6,-54.8],[18.8,-49.4],[17,-45],...(up?[[-14.7,-45],[-16.6,-51.5]]:[[-17,-45],[-18.8,-49.4]]),[-14.6,-54.8]]);c.clip();poly(c,p.map(([x,y])=>[x-.8,y+1.3]),SHADE);c.restore();}poly(c,p,w.robe);poly(c,p,PALE)}
 // ---- the hood: part of the robe, worn up, in place of the collar. The shapes are measured from the owner's sketch.
@@ -685,7 +718,8 @@ function figure(c,w,front,up,pose){sil={};
  if(front){
   const wide=clip=>{c.save();c.scale(HEAD_W,1);cast(clip);c.restore()}; // cast works in head units
   if(pose.shut)for(const d of[-6,6])line(c,[[d-3.5,-72],[d,-69.5],[d+3.5,-72]],'#111',1.6);
-  flat(()=>{if(w.eyes==3&&!pose.shut)skinShade(c,w,FROWN_LINE);if(!pose.shut)for(const d of[-1,1])eye(c,w,d,wide);brows(c,w,pose.shut&&w.eyes!=RARE_EYES?0:w.eyes,wide)});
+  flat(()=>{if(w.eyes==3&&!pose.shut)skinShade(c,w,FROWN_LINE);if(!pose.shut)for(const d of[-1,1])eye(c,w,d,wide);brows(c,w,pose.shut&&w.eyes!=RARE_EYES?0:w.eyes,wide);
+   if(shading&&w.eyes!=RARE_EYES)for(const h of BROWS[w.eyes]){const u=w.left?1:-1,e=h.mid,up=e.map(([x,y],i)=>[x+u*1.5,y-1-2.1*Math.sin(Math.PI*(.12+.76*i/(e.length-1)))]);darkOn(outlined(c,[...e.map(([x,y])=>[x,y]),...up.reverse()]))}});
   const own=w.brow&&!bushy(w)?{...w,hair:w.brow}:w; // with rare hair, a long beard matches it; mustaches and stubble take the eyebrows' colour
   if(w.nose==RARE_NOSE)flat(()=>reptileNose(c,w));
   flat(()=>beard(c,own,wide));
@@ -723,7 +757,7 @@ const bushy=w=>w.face==STRAIGHT||w.face==CURLY,joined=w=>bushy(w)&&w.len,JAW=-62
 function inked(fn,kind,weight=1){return function(c,...rest){if(!pen)return fn(c,...rest);const w=rest[0],r=pen*weight,keep=pen,x=like(c);
  pen=0;masking=true;fn(x,...rest.map(mute));masking=false;let role=kind;
  if(kind=='hair'){const p=rest[2];role=Object.values(BEHIND_PAINT).includes(p)?'back':p===FRINGE_PAINT||p===LONG_FRINGE_PAINT?'fringe':Object.values(HOOD_PAINT).includes(p)?'drape':'hair'}
- let shape=solid(x.canvas);sil[role]=shape;let line;
+ let shape=solid(x.canvas);sil[role]=shape;let line;if(shading)shadeOn(role,shape,role=='hand'?rest[1].x:undefined,w);
  if(role=='fringe'&&joined(w)){const b=like(c);b.scale(1/HEAD_W,1);plainBeard(b,w,()=>{});sil.beard=solid(b.canvas);x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(sil.beard,0,0);x.restore();shape=solid(x.canvas)}
  pen=keep;
  // the soul patch draws its own line, with sharp corners
@@ -747,19 +781,32 @@ const kept=new WeakMap(),lanternLines=new Map();
 const tight=[-48,-138,96,152],roomy=[-94,-138,188,176]; // left, top, width and height, in the wizard's own units
 function sheetFor(k,[l,t,w,h]){const x0=Math.round(l*k),y0=Math.round(t*k),x=newSheet(Math.ceil(w*k),Math.ceil(h*k));x.setTransform(k,0,0,k,-x0,-y0);return{x,l:x0/k,t:y0/k,w:x.canvas.width/k,h:x.canvas.height/k,canvas:x.canvas}}
 function picture(w,k,front,up,pose){let mine=kept.get(w);if(!mine)kept.set(w,mine=new Map());
- const key=[k.toFixed(2),front?1:0,up?1:0,pose.sit?1:0,pose.shut?1:0,pose.still?1:0].join();if(mine.has(key))return mine.get(key);if(mine.size>9)mine.clear();
+ const key=[k.toFixed(2),front?1:0,up?1:0,pose.sit?1:0,pose.shut?1:0,pose.still?1:0,pose.light?1:0].join();if(mine.has(key))return mine.get(key);if(mine.size>9)mine.clear();
  const box=up||pose.sit?roomy:tight,whole=sheetFor(k,box),under=sheetFor(k,box),bare=pose.still;pen=0; // statues have no outlines
- if(!bare){tracing=true;figure(under.x,w,front,up,pose);tracing=false;stamp(whole.x,ring(solid(under.canvas),OUTER*k).canvas);pen=INNER*k}figure(whole.x,w,front,up,pose);
- let fist=null;if(w.item==LANTERN&&front&&!up&&!pose.sit){fist=sheetFor(k,box);lanternFist(fist.x,w)}
- pen=0;const p={whole,fist};mine.set(key,p);return p}
+ const held=w.item==LANTERN&&front&&!up&&!pose.sit;let shade=null;gemSheet=w.item==STAFF&&!bare?sheetFor(k,box):null;
+ if(!bare){tracing=true;figure(under.x,w,front,up,pose);tracing=false;stamp(whole.x,ring(solid(under.canvas),OUTER*k).canvas);pen=INNER*k}
+ if(held&&pose.light){shade=sheetFor(k,box);const m=shade.x.getTransform();shade.x.setTransform(1,0,0,1,0,0);shading={x:shade.x,k,m,side:w.left?-1:1,X:m.a*(w.left?-1:1)*27.7+m.e,Y:m.d*-10+m.f}}
+ figure(whole.x,w,front,up,pose);
+ let fist=null;if(held){fist=sheetFor(k,box);lanternFist(fist.x,w)}
+ if(shading){shadeOn('hand',solid(fist.canvas),w.left?-29:29,w);carve(shade.x,solid(under.canvas),'destination-in');shading=null}
+ pen=0;const p={whole,fist,shade,gem:gemSheet&&gemSheet.at?gemSheet:null};gemSheet=null;mine.set(key,p);return p}
 function lanternLine(k){const key=k.toFixed(2);if(!lanternLines.has(key)){if(lanternLines.size>9)lanternLines.clear();const box=[-10,-25,20,29],a=sheetFor(k,box);lantern(a.x,{name:''},0,0,true);const t=solid(a.canvas);lanternLines.set(key,[OUTER,INNER].map(v=>({...a,canvas:ring(t,v*k,true).canvas})))}return lanternLines.get(key)}
+// a picture in the colour of the light that falls on it, or only the part of it that `mask` covers
+const tint=newSheet(1,1);
+function lit(q,[r,g,b],mask){const x=tint,{width:W,height:H}=q.canvas;if(x.canvas.width!=W||x.canvas.height!=H){x.canvas.width=W;x.canvas.height=H}
+ x.globalCompositeOperation='copy';x.drawImage(q.canvas,0,0);x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${r*255|0},${g*255|0},${b*255|0})`;x.fillRect(0,0,W,H);carve(x,q.canvas,'destination-in');if(mask)carve(x,mask.canvas,'destination-in');return{...q,canvas:x.canvas}}
+// the staff's gem gives off light, but casts none
+function gemGlow(c,w,p,dark){const[x,y]=p.gem.at,[h,s,l]=(w.robe.match(/[\d.]+/g)||[]).map(Number),plain=!w.robe.startsWith('hsl')||l<10||l>90,col=a=>`hsla(${plain?215:h},${plain?35:95}%,${plain?78:62}%,${a})`,R=(dark?21:19)*reach;
+ if(dark)c.drawImage(p.gem.canvas,p.gem.l,p.gem.t,p.gem.w,p.gem.h);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.45;c.drawImage(p.gem.canvas,p.gem.l,p.gem.t,p.gem.w,p.gem.h);c.globalAlpha=1;
+ const q=c.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,col(.62));q.addColorStop(.25,col(.36));q.addColorStop(.6,col(.1));q.addColorStop(1,col(0));c.fillStyle=q;c.fillRect(x-R,y-R,R*2,R*2);c.restore()}
+// pose.light, in the opening cutscene: {base, lamp}, the colour of the light all round, and what it is where the wizard's own lantern reaches them
 function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  s*=w.size||1;reach=pose.reach||1;c.save();c.translate(x,y);c.scale(s,s);if(!pose.noShadow)oval(c,0,0,26,9,'#0007');c.translate(0,-Math.abs(bob)*4);
- let m=c.getTransform();const k=Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)),side=w.left?-1:1,p=picture(w,k,!!front,!!up,pose),paste=q=>c.drawImage(q.canvas,q.l,q.t,q.w,q.h);
+ let m=c.getTransform();const k=Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)),side=w.left?-1:1,p=picture(w,k,!!front,!!up,pose),put=q=>c.drawImage(q.canvas,q.l,q.t,q.w,q.h),L=pose.light,paste=q=>{if(!L)return put(q);put(lit(q,p.shade?L.lamp:L.base));if(p.shade)put(lit(q,L.base,p.shade))};
  if(!m.b&&!m.c)c.setTransform(m.a,0,0,m.d,Math.round(m.e),Math.round(m.f)); // whole pixels keep the picture crisp
  const at=w.item!=LANTERN?null:pose.sit?[63,7.5]:up?[40.5,6]:front?[27.7,-3.2]:[-30.3,-1.1];
- if(!at)paste(p.whole);
- else{const lx=at[0]*side,ly=at[1],held=!up&&!pose.sit,swing=held?bob*.07:0,lines=lanternLine(k),place=q=>{c.save();c.translate(lx,ly-19.4);c.rotate(swing);c.translate(0,19.4);paste(q);c.restore()};
+ if(!at){paste(p.whole);if(p.gem&&!pose.day)gemGlow(c,w,p,!!L)}
+ else{const lx=at[0]*side,ly=at[1],held=!up&&!pose.sit,swing=held?bob*.07:0,lines=lanternLine(k),place=q=>{c.save();c.translate(lx,ly-19.4);c.rotate(swing);c.translate(0,19.4);put(q);c.restore()};
   if(!held)oval(c,lx-.8,ly+.1,7.4,1.9,'#0005');
   if(!pose.still)place(lines[0]);paste(p.whole);if(!pose.still)place(lines[1]);lantern(c,w,lx,ly,pose.still,swing);
   if(p.fist)paste(p.fist);if(pose.sit)blades(c,lx-7.5,ly+1.6,lx+7.5,ly+1.6,11,8)}
@@ -965,6 +1012,7 @@ function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/10
  if(W.state=='end')return;
  const inRoom=W.state=='room'||(W.state=='mino'&&W.from=='room')||(W.state=='fade'&&W.t<.375);
  if(inRoom){drawRoom(rm,t,W.n);
+  if(!W.hit)lanternLight(g,W.w,W.x,W.y,false,false);
   g.save();if(W.hit){g.translate(W.x,W.y);g.scale(1.25,.35);g.translate(-W.x,-W.y)}
   wizard(g,W.w,W.x,W.y,1,false,false,W.walk?Math.sin(t*14):0);g.restore();
   const[mx,my]=minoPos();
@@ -1023,7 +1071,7 @@ function meadow(dt,t){const m=W.mead;
  if(asleep&&!m.sung){m.sung=true;m.sleepAt=W.t;happyTune()}
  g.drawImage(m.bg,0,0);
  for(let i=0;i<9;i++){const y=380+i*42,x=648-Math.sin(i*1.1)*25-i*5+Math.sin(t*2+i)*8;line(g,[[x-12,y+(t*20+i*7)%30],[x+12,y+(t*20+i*7)%30]],'#dff6ffaa',2)}
- wizard(g,W.w,360,m.y,WIZ_S,front,false,walking?Math.sin(t*8):0,{sit,shut:asleep});
+ wizard(g,W.w,360,m.y,WIZ_S,front,false,walking?Math.sin(t*8):0,{sit,shut:asleep,day:true});
  if(sit){for(const q of m.loot){const u=Math.min(1,p/q.T),e=1-(1-u)**3;g.save();g.translate(360+q.dx*e,m.y-20+(q.dy+20)*e);g.scale(.65,.65);loot(q.k,0,-20);g.restore()}
   if(p<.6)for(const d of[-1,1])for(let i=0;i<7;i++){const u=p/.6,r=(6+(i%3)*4)*(1+u)*(1-u*.5);oval(g,360+d*(30+u*(35+i*11)),m.y-3-(i%4)*6*u-(i%2)*6,r,r,`rgba(255,255,255,${.9*(1-u)})`)}}
  if(asleep&&(W.t-m.sleepAt)%1.1<.75){g.font='bold 30px Cinzel,Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#1c2c55';g.fillStyle='#fff';
@@ -1395,6 +1443,7 @@ function drawHalls(rm,t){g.fillStyle='#090706';g.fillRect(0,0,720,720);const b=r
 function drawMulti(rm,t){
  const inHalls=M.state=='halls'||M.state=='out'||(M.state=='fade'&&M.t>=.375);
  if(!inHalls){drawRoom(rm,t,M.n);
+  for(const p of living())lanternLight(g,p.w,p.x,p.y,false,false);
   for(const p of roster)if(p.struck)flat(p,()=>wizard(g,p.w,p.x,p.y,1));
   for(const p of living().slice().sort((a,b)=>a.y-b.y))wizard(g,p.w,p.x,p.y,1,false,false,bob(p,t));
   const my=M.ref+M.gap;
@@ -1414,7 +1463,7 @@ function drawHallScene(H,rm,t,step){drawHalls(rm,t);
    for(const d of q.dust)oval(g,d.x,d.y,d.r,d.r,d.c);
    if(q.halt<920){minotaur(q.x,q.halt,0,0);axe(q.x,q.halt,0,0,q.x,q.y)}
    if(q.state=='done')continue;
-   const up=q.state=='burst'&&q.t>.5;for(const p of q.who)wizard(g,p.w,p.x,p.y,1,up,up,bob(p,t));
+   const up=q.state=='burst'&&q.t>.5;g.save();g.beginPath();g.rect(q.x-114,0,228,720);g.clip();for(const p of q.who)lanternLight(g,p.w,p.x,p.y,up,up);g.restore();for(const p of q.who)wizard(g,p.w,p.x,p.y,1,up,up,bob(p,t));
    if(q.state=='burst'){if(up)q.who.forEach((p,i)=>{const lx=p.x,ly=p.y-145-(i%2)*30;loot(rm.loot,lx,ly);[[-28,-24],[30,-6],[-20,22],[18,-34]].forEach(([dx,dy],j)=>{const f=Math.max(0,Math.sin(t*5+j*1.7+i))**2;if(f>.05)glint(g,lx+dx,ly+dy,3+10*f,t,j)})});for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55,75,65,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
    if(q.state=='grab')spider(q.x,q.sp);
    else if(!q.halt&&q.y+q.gap<920){const st=q.state=='walk'?step:0;minotaur(q.x,q.y+q.gap,st,0);axe(q.x,q.y+q.gap,0,st,q.x,q.y)}}}
@@ -1785,31 +1834,33 @@ function rumble({d,v,at:when},last,w){if(!live())return;const s=AC.currentTime+w
 function crack(w){if(!live())return;const s=AC.currentTime+w,out=gain(1,bus,gain(.8,echo));
  for(const[t,v,d,f]of[[0,1,.05,1500],[.03,.7,.09,700],[.075,.45,.05,2400]]){const g=gain(0,out),q=filter('bandpass',f,.7);g.gain.setValueAtTime(v,s+t);g.gain.exponentialRampToValueAtTime(.001,s+t+d*2.4);noise(s+t,d*2.5).connect(q).connect(g)}
  const o=AC.createOscillator(),g=gain(0,out);o.frequency.setValueAtTime(120,s);o.frequency.exponentialRampToValueAtTime(34,s+.35);g.gain.setValueAtTime(.9,s);g.gain.exponentialRampToValueAtTime(.001,s+.7);o.connect(g);o.start(s);o.stop(s+.7)}
-// old hinges stick and slip: a string of small knocks, faster when the door moves faster, ringing in the wood and iron
-function creak(w){if(!live())return;const r=AC.sampleRate,T=FAST+SLOW+.2,n=T*r|0,b=AC.createBuffer(1,n,r),x=b.getChannelData(0),ring=[[310,.9965,.5],[760,.9955,.8],[1430,.994,.5],[2350,.990,.25]].map(([f,q,v])=>({c:2*q*Math.cos(2*Math.PI*f/r),q:q*q,v,a:0,b:0}));let p=0;
- for(let i=0;i<n;i++){const t=i/r;if(!(i&63))ring.speed=clamp((doorsAt(t+.01)-doorsAt(t))*100/28);const v=ring.speed;p+=(9+95*v*(1+.25*Math.sin(t*5)))/r;let hit=0;if(p>=1){p-=1+Math.random()*.25;hit=(.35+.65*Math.random())*v**.8}
-  let y=0;for(const q of ring){const o=hit+q.c*q.a-q.q*q.b;q.b=q.a;q.a=o;y+=o*q.v}x[i]=y*Math.min(1,(T-t)*8)}
- let top=0;for(const v of x)top=Math.max(top,Math.abs(v));for(let i=0;i<n;i++)x[i]/=top||1;
- const o=AC.createBufferSource();o.buffer=b;o.connect(gain(.3,bus,gain(.35,echo)));o.start(AC.currentTime+w)}
+// the weight of the doors: one low, constant rumble for as long as they move
+function grind(w){if(!live())return;const s=AC.currentTime+w,T=FAST+SLOW,g=gain(0,bus,gain(.3,echo)),n=noise(s,T+.6);
+ g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(1,s+.12);g.gain.setValueAtTime(1,s+T-.15);g.gain.linearRampToValueAtTime(0,s+T+.5);
+ for(const[f,q,v]of[[62,1.2,1.5],[125,1,.75],[270,.8,.13]]){const l=filter('bandpass',f,q);n.connect(l);l.connect(gain(v,g))}}
 function whoosh(w){if(!live())return;const s=AC.currentTime+w,q=filter('bandpass',260,.8),g=gain(0,bus,gain(.4,echo));q.frequency.setValueAtTime(260,s);q.frequency.exponentialRampToValueAtTime(1100,s+.16);q.frequency.exponentialRampToValueAtTime(240,s+.9);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.55,s+.07);g.gain.exponentialRampToValueAtTime(.001,s+1);noise(s,1).connect(q).connect(g)}
 const footstep=(v,w)=>tone(70+R(30),.08,'square',v,w); // the same as in the rooms
 // all of it, in order: [when, what]
-function score(open,words){const l=[[open-HOLD-words.at(-1).at-words.at(-1).d,w=>words.forEach((q,i)=>rumble(q,i==words.length-1,w))],[open,w=>{crack(w);creak(w)}],[open+REACHED,whoosh]];
+function score(open,words){const l=[[open-HOLD-words.at(-1).at-words.at(-1).d,w=>words.forEach((q,i)=>rumble(q,i==words.length-1,w))],[open,w=>{crack(w);grind(w)}],[open+REACHED,whoosh]];
  for(let t=0,n=0;;t+=.01){const p=walkAt(t);if(p.gone)break;if(Math.floor(p.steps)>n){n=Math.floor(p.steps);const v=p.z>LAND?.05:p.z>0?.07:.09;l.push([open+t,w=>footstep(v,w)])}}
  return l.sort((a,b)=>a[0]-b[0])}
 
 // ---- the wizard. Drawn at two sizes, and those pictures are scaled: outlining one afresh for every step towards us would be far too slow
 const BOX=[-62,-142,124,152];
 function sprite(k){const c=document.createElement('canvas');c.width=BOX[2]*k;c.height=BOX[3]*k;return c}
-function dress(s,k,bob,[r,g,b]){const c=s.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,s.width,s.height);c.setTransform(k,0,0,k,-BOX[0]*k,-BOX[1]*k);wizard(c,I.w,0,0,1,true,false,bob,{noShadow:true});
- // the colour of the light on them
- const m=I.mask,x=m.getContext('2d');if(m.width!=s.width){m.width=s.width;m.height=s.height}x.globalCompositeOperation='copy';x.drawImage(s,0,0);
- c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='multiply';c.fillStyle=`rgb(${r*255|0},${g*255|0},${b*255|0})`;c.fillRect(0,0,s.width,s.height);c.globalCompositeOperation='destination-in';c.drawImage(m,0,0);c.globalCompositeOperation='source-over'}
+function dress(s,k,bob,light){const c=s.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,s.width,s.height);c.setTransform(k,0,0,k,-BOX[0]*k,-BOX[1]*k);wizard(c,I.w,0,0,1,true,false,bob,{noShadow:true,light})}
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 function lightOn(z,fire){const far=[.5,.47,.55],torch=[.95,.76,.6],dark=[.34,.38,.54],hot=[1,.86,.66],back=[.74,.58,.44];
  const o=z>1.2?mix(torch,far,clamp((z-1.6)/1.6)):mix(dark,torch,ease(clamp((z-.1)/1.1)));return mix(o,mix(hot,back,ease(clamp(-z/3.5))),fire)}
+// what the wizard's own lantern adds: their normal colours on the side it reaches. The other side stays as dark as it would be without it.
+// Once the torches burn, they drown three quarters of the difference
+const LAMP=[1,.95,.84],lamplight=(z,fire)=>{const base=lightOn(z,fire);return{base,lamp:mix(base,LAMP,1-.75*fire)}};
+// and the circle of light round it on the floor, which stops at the doors and at the edge of the landing, and has the wizard's shadow in it
+function lampOnFloor(c,z,fire){if(I.w.item!=LANTERN||z>LAND)return;const d=I.w.left?-1:1,R=1.15,x0=d*.3,wide=z=>z<0?2.5:z<.5?1.2:z<1.7?1.2-.32*(z-.5)/1.2:.86,p=(x,q)=>{q=Math.max(-7.2,Math.min(LAND-.02,q));const w=wide(q);return at(Math.max(-w,Math.min(w,x)),0,q)},
+  a=[...Array(49)].map((_,i)=>p(x0+Math.cos(i*Math.PI/24)*R,z+Math.sin(i*Math.PI/24)*R)),b=[[0,-.25],[-1.6,-.85],[-1.6,.85],[0,.25]].map(([x,q])=>p(x*d,z+q)),trace=l=>{l.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()};
+ const[x,y]=at(x0,0,z),r=S0*scaleAt(z,0)*R,[,y1]=at(0,0,Math.max(-7.2,z-R)),[,y2]=at(0,0,z+R);c.save();c.beginPath();c.rect(0,0,opening.W,opening.H);trace(b);c.clip('evenodd');c.beginPath();trace(a);c.translate(x,y+(y1-y+y2-y)/2*.6);c.scale(r,Math.max(y1-y,y-y2)*1.02);pool(c,I.w,(1-.75*fire)*clamp((LAND-z)/.35));c.restore()}
 function person(c,{z,steps},fire){const y=heightAt(z),s=S0*scaleAt(z,y+.5),feet=at(0,y+.5,z)[1]+s/2,q=s/91,near=q*opening.size()>I.far.k*1.02?I.near:I.far;
- dress(near.c,near.k,Math.sin(steps*Math.PI),lightOn(z,fire));
+ dress(near.c,near.k,Math.sin(steps*Math.PI),lamplight(z,fire));lampOnFloor(c,z,fire);
  c.save();if(z>LAND){c.beginPath();c.rect(0,0,opening.W,at(0,0,LAND)[1]-1);c.clip()} // still on the stairs: the landing hides the rest
  else if(fire&&z<.2)shadows(c,z,fire);else{c.beginPath();c.ellipse(opening.W/2,feet,26*q,9*q,0,0,7);c.fillStyle='#0007';c.fill()}
  c.imageSmoothingQuality='high';c.drawImage(near.c,opening.W/2+BOX[0]*q,feet+BOX[1]*q,BOX[2]*q,BOX[3]*q);c.restore()}
@@ -1831,7 +1882,7 @@ function fit(){if(!I)return;const{W:w,H:h,tall}=STAGE,s=tall?w/760:Math.max(w/op
  for(const c of[el.iset,el.ifire])Object.assign(c.style,{width:opening.W*s+'px',height:opening.H*s+'px',left:(w-opening.W*s)/2+'px',top:(h-opening.H*s)*(tall?.42:.5)+'px'});return s}
 const sharp=()=>clamp(fit()*(devicePixelRatio||1)*STAGE.scale,.7,2);
 function*prepare(){yield*opening.build(sharp());const k=opening.size();for(const c of[el.iset,el.ifire]){c.width=opening.W*k;c.height=opening.H*k}
- I.mask=sprite(1);for(const[n,v]of[['far',1.9],['near',4.2]]){yield;I[n]={k:v*k,c:sprite(v*k)};dress(I[n].c,v*k,0,[1,1,1])}yield;draw(.2);yield;draw(REACHED+1)} // the last two only warm things up, unseen
+ for(const[n,v]of[['far',1.9],['near',4.2]]){yield;I[n]={k:v*k,c:sprite(v*k)};dress(I[n].c,v*k,0,lamplight(1,0))}yield;draw(.2);yield;draw(REACHED+1)} // the last two only warm things up, unseen
 function play(w){if(I)return;audio();for(const id of['intro','iveil','iset','ifire','iwords','iname','iskip'])el[id]=$(id);
  const words=speech(w.name),end=words.at(-1).at+words.at(-1).d;
  I={w,t:0,last:0,words,said:FADE+BLACK,open:FADE+BLACK+end+HOLD,ctx:el.iset.getContext('2d'),fire:el.ifire.getContext('2d'),n:0,skip:null};I.score=score(I.open,words);wire();

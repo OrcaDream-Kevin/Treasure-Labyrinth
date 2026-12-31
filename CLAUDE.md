@@ -98,7 +98,7 @@ loaded.
 |---|---|
 | Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
 | Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the 720x720 canvas context `g` |
-| Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)` (x,y = feet; `up` = arms raised; `pose` may have `sit`, `shut` (eyes) and `still` (statues); its parts are private to it), `minotaur`, `axe`, `spider` |
+| Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)` (x,y = feet; `up` = arms raised; `pose` may have `sit`, `shut` (eyes) and `still` (statues), `day` (no glow from the gem), `noShadow` and `light` (the opening cutscene); its parts are private to it), `minotaur`, `axe`, `spider` |
 | Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
 | Single player | `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
@@ -254,14 +254,24 @@ Things the owner settled by looking, which should stay as they are:
   The soul patch is a sharp triangle. With the fangs, it and the pencil mustache move apart: the mustache clears the teeth, and skin shows between the mouth and the patch.
   The reptile nose moves up then too, so that the mustache does not touch it.
 - The curly beard is symmetrical. No metallic hair.
-- The wand is a flat black cylinder: no taper, highlight or white tip. On a dark robe (`DARK_ROBE`) it is light gray. The lantern stays dim, because a stronger glare
+- The wand is a flat black cylinder: no taper, highlight or white tip. On a dark robe (`DARK_ROBE`) it is light gray. The lantern itself stays dim, because a stronger glare
   drew too much attention.
+- The lantern and the staff's gem both give off light (`gemGlow`). Only the lantern casts any: a circle on the floor (`lanternLight`, `pool`) in rooms and
+  hallways, also when it is set down for a treasure. Neither happens in the meadow, which is in daylight.
 - Wand and staff go in the wizard's right hand, the lantern in the left; the other way round for the left-handed. In a treasure
   celebration the wand stays in the raised hand, and a staff or lantern is simply on the floor. In the
   meadow they lie in the grass (`putDown`), and treasure lands clear of them (`covers`).
 - Feet are seen only when sitting. `SINK` is how far the body sinks: less means a longer torso.
 
 The lantern flickers by the clock, so `portrait` keeps redrawing any wizard who has one. Do the same for the orb.
+
+### Shadows from the wizard's own lantern (opening cutscene)
+
+A wizard with a lantern keeps their normal colours in the dark, except where their own body blocks the lantern. There they are exactly as dark as a wizard
+without one: the owner wants those shadows at the deepest level of darkness. The usual shading stays underneath. The owner first thought of
+drawing an overlay for every part, in both directions, and chose this instead: the shadows are worked out from the parts' silhouettes and the place of the flame
+(`shadeOn`, with the shape of each kind of part in `FORM`), so they suit either hand, and new hats, hair and robes get theirs from `inked`. Noses, brows and the pointed hat have
+their own rules (`shadeNose`, `shadeHat`). Edges are crisp. The mouth, the feet and views from behind have none. Once the torches burn, a quarter of the effect is left.
 
 ## The title screen
 
@@ -293,15 +303,17 @@ go straight to their rooms. The run begins only when the cutscene ends (`start`)
 1. Fade to black (.5 s), then 2 seconds of black, with the Skip button from the first moment of it. Space, either Enter or a click on it skips: half a
    second to black, half a second into the first room. Esc goes back to the title.
 2. The words appear one at a time, in quotation marks, with a rumble for each syllable (`rumble`), shaped by its vowel but not understandable.
-3. A crack, and the doors open outward: 20 degrees in half a second, then creaking on in seven lurches to 75 over four seconds. The words fade in .35 s, the
+3. A crack, and the doors open outward: 20 degrees in half a second, then on in seven lurches to 75 over four seconds, with one low, constant rumble (`grind`;
+   creaks that followed the lurches sounded like laughter). The words fade in .35 s, the
    wizard's name appears in the bottom left corner, and the hallway lightens with the doors.
 4. The wizard's head is already there, showing to just above the eyes, and climbs the stairs into view: `LEGS` has the speeds of the walk (stairs, landing, hallway).
 5. As they step over the threshold (1/3 the height of the doors) the torches blaze up, the left one a moment before the right. They walk under the camera with
    the game's footstep sound, and the picture cuts to the first room.
 6. **Still to come:** the Minotaur falls from the hole in the ceiling and does a little animation, which the owner will describe.
 
-Claude's own choices, not yet confirmed by the owner: the pace of all of it, the words' size and colour, the voice, creak and whoosh of the torches,
-the light on the wizard (torchlit on the stairs, a dark blue figure in the doorway, warm in the hallway) and their two shadows.
+The owner likes the timing as it is and the seven lurches. **The sound of the voice is "absolutely perfect": never change `rumble`**, even when the other sounds are
+rebuilt. Claude's own choices, not yet confirmed: the light on a wizard without a lantern (torchlit on the stairs, a dark blue figure in the doorway, warm in the
+hallway) and the two shadows from the torches.
 
 How it is kept fast: see the comments above `gapAt` in `opening`. In short, three finished paintings are blended, only the doorway is put together for each frame, and the
 light is worked out a little at a time while the title screen is up. The rest is painted during the black, which lasts longer if a slow machine needs it.
@@ -418,6 +430,8 @@ Wizards, a to-do list from the owner, who is stepping away from character design
 
 Everything else raised by the owner and not yet built:
 
+- Toward the end of the project, all sound effects and music are rebuilt from the ground up (except the voice in the opening cutscene). Claude is to build a tool
+  first, with which the owner can try out sounds quickly.
 - The owner will probably scale the wizards up during play, to read their faces better. (The game canvas is a fixed 720x720,
   so drawing it at the screen's own sharpness would go well with that.)
 - More kinds of trap, such as a falling floor.
