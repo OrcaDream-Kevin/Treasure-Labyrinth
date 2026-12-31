@@ -22,8 +22,14 @@ def check(name, condition):
 
 def single_player(b):
     g = fresh(b)
+    g.evaluate("window.before=JSON.stringify(pending)")
     g.click('#choose')
-    check('Enter Labyrinth goes straight into the first room', g.evaluate("W.state=='room' && W.n==0 && $('start').hidden"))
+    check('Enter Labyrinth plays the opening cutscene, and no run has begun', g.evaluate("intro.on && !W && rec.plays==0"))
+    g.wait_for_selector('#iskip', state='visible')
+    g.keyboard.press('Space')
+    g.wait_for_function("!intro.on", timeout=5000)
+    check('Space skips it, into the first room of the labyrinth built beforehand',
+          g.evaluate("W.state=='room' && W.n==0 && rec.plays==1 && JSON.stringify(W.rooms)==before"))
     g.evaluate("W.rooms[0].doors[1].out='gold'")
     g.keyboard.press('ArrowDown')  # middle door
     g.wait_for_function("W.state=='room'&&W.n==1", timeout=20000)
@@ -31,6 +37,34 @@ def single_player(b):
     g.keyboard.press('Escape')
     g.keyboard.press('Enter')
     check('Esc then Enter quits to the title', g.evaluate("!W && !$('title').hidden"))
+
+
+def opening_cutscene(b):
+    g = fresh(b)
+    g.click('#choose')
+    g.wait_for_function("intro.now && intro.now.done", timeout=30000)
+    name = g.evaluate("intro.now.w.name")
+    g.evaluate("intro.now.t=intro.now.open-.1")
+    g.wait_for_function("$('iname').style.opacity==1", timeout=20000)
+    check("the wizard's name appears as the doors open", g.evaluate("$('iname').textContent") == name)
+    for later in [3, 6, 9]:
+        g.evaluate(f"intro.now.t=intro.now.open+{later}")
+        g.wait_for_timeout(300)
+    g.wait_for_function("!intro.on", timeout=20000)
+    check('the opening cutscene plays through to the first room, with the same wizard',
+          g.evaluate("W.state=='room' && W.n==0 && W.w.name") == name)
+    g.evaluate("W.gap=REACH")  # the Minotaur catches them
+    g.wait_for_selector('#dead', state='visible')
+    g.evaluate("$('initials').hidden=true")
+    g.click('#again')
+    g.wait_for_selector('#iskip', state='visible')
+    check('starting over plays it again', g.evaluate("intro.on && !W && $('dead').hidden"))
+    g.keyboard.press('Escape')
+    check('Esc goes back to the title', g.evaluate("!intro.on && !W && !$('title').hidden && rec.plays==1"))
+    g.click('#choose')
+    g.click('#iskip')
+    g.wait_for_function("!intro.on && W && W.state=='room'", timeout=5000)
+    check('clicking Skip works', True)
 
 
 def multiplayer_round(b):
@@ -123,7 +157,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, bots]:
+    for test in [single_player, opening_cutscene, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, bots]:
         test(browser)
     browser.close()
 

@@ -10,6 +10,10 @@ figures at x = 500, 1500, 2800 and 4100 and y = 1330; tools/measure.py needs tho
 
 "crown" is drawn at 40 pixels per unit, with the feet of the two figures at x = 1000 and 3000 and y = 4440 (far
 below the picture). These numbers are for tools/measure.py too.
+  python3 tools/draw.py scene 75 on out.png          the opening cutscene's hallway: the doors' angle, and the torches on or off
+  python3 tools/draw.py view out.png                 the view through its open doors, close up, to sketch over
+
+"scene" is drawn at twice the scene's own 1600 x 900. "view" is 8 times as large, with x = 616 and y = 208 of the scene at its top left corner.
 Needs Python with Playwright and Chromium, like the tests.
 """
 import base64, pathlib, sys
@@ -30,6 +34,9 @@ CROWN="""()=>{cv.width=4000;cv.height=1900;g.fillStyle='#4b4446';g.fillRect(0,0,
 const w={name:'A the B',hat:'crown',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,hair:'#6b4423',skin:'#dfbb93',robe:'hsl(225,38%,30%)',item:EMPTY};
 [true,false].forEach((front,i)=>{g.save();g.beginPath();g.rect(i*2000,0,2000,1900);g.clip();wizard(g,w,1000+i*2000,4440,40,front);g.restore()});return cv.toDataURL()}"""
 
+SCENE="""([deg,lit])=>{const k=2,c=opening.paint(k,{deg:+deg,lit});if(lit){const f=document.createElement('canvas');f.width=c.width;f.height=c.height;const y=f.getContext('2d');y.scale(k,k);opening.flames(y,3.3);const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.drawImage(f,0,0)}return c.toDataURL()}"""
+VIEW="""()=>{opening.paint(1);return opening.paint(8,{layer:'beyond'}).toDataURL()}"""
+
 def draw(script, argument, out):
     with sync_playwright() as p:
         browser = p.chromium.launch(); page = browser.new_page()
@@ -44,4 +51,6 @@ if __name__ == '__main__':
     if len(a) == 3 and a[0] == 'random': draw(RANDOM, int(a[1]), a[2])
     elif len(a) in (2, 3) and a[0] == 'poses': draw(POSES, a[2] if len(a) == 3 else '{}', a[1])
     elif len(a) == 2 and a[0] == 'crown': draw(CROWN, None, a[1])
+    elif len(a) == 4 and a[0] == 'scene': draw(SCENE, [a[1], a[2] == 'on'], a[3])
+    elif len(a) == 2 and a[0] == 'view': draw(VIEW, None, a[1])
     else: sys.exit(__doc__)
