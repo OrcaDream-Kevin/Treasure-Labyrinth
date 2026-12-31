@@ -32,7 +32,7 @@ block(0,2.1,4.52,.3,5.5);block(0,2.1,4.28,0,4.52,2.1,.3,pale);block(0,2.1,5.12,.
 block(0,1.42,4.12,-.12,4.28,1.42,-.12,wood);
 // the plaque: a frame open at the foot round a sunken field, and the emblem
 block(0,.92,4.56,.45,5.82,.92,.45,dark);block(0,.92,4.56,.55,4.68,.92,.55,stone,.45);for(const s of[-1,1])block(.74*s,.18,4.86,.55,5.62,.18,.55,stone,.45);block(0,.92,5.62,.55,5.82,.92,.55,stone,.45);
-for(const r of[.31,.205]){const g=new THREE.TorusGeometry(r,.022,8,48);g.translate(0,5.17,.47);put(g,bronze)}block(0,.04,4.77,.5,5.57,.04,.5,bronze,.45);
+for(const l of[[[345,969],[760,251],[1175,969],[345,969]],[[531,969],[760,750],[989,969]],[[560,136],[146,854],[459,768]],[[260,655],[345,969]],[[960,136],[1342,800],[1173,969]]])for(let i=1;i<l.length;i++){const q=.00065,[a,b]=[l[i-1],l[i]].map(([x,y])=>[(x-744)*q,(566-y)*q]),dx=b[0]-a[0],dy=b[1]-a[1],g=new THREE.BoxGeometry(Math.hypot(dx,dy)+.045,.049,.05);g.rotateZ(Math.atan2(dy,dx));g.translate((a[0]+b[0])/2,5.15+(a[1]+b[1])/2,.475);put(g,bronze)} // the sign of the Minotaur
 [[1.94,.8],[2.1,1.1],[2.3,1.4],[2.5,1.7],[2.7,2]].forEach(([h,z],i)=>block(0,h,.825-.165*(i+1),z,.825-.165*i,h,z,i%2?stone:pale)); // steps
 {const g=new THREE.PlaneGeometry(16,9);g.rotateX(-Math.PI/2);g.translate(0,0,3);scene.add(new THREE.Mesh(g,dark))}
 scene.add(new THREE.HemisphereLight('#9fb4ff','#4a3a34',1.5));const sun=new THREE.DirectionalLight('#dfe6ff',1.1);sun.position.set(-5,8,9);scene.add(sun);

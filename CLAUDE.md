@@ -124,7 +124,7 @@ has `.state` and `.t` (seconds in that state).
 
 ## Rules of the game
 
-**Rooms.** 33 of them. The number carved in the floor starts at 0, so the last room reads 32. (`newRooms`
+**Rooms.** 33 of them. The number carved in the floor starts at 1, so the last room reads 33. (`newRooms`
 makes 34 entries; the extra is a spare.)
 
 **Score** is "1 in N": the odds of surviving `n` rooms with at least `k` treasures, `3^n` divided by
@@ -145,7 +145,7 @@ until the screen changes.
 unchosen spider hall gets falling dust and a spider that slides halfway down. Everyone freezes while
 someone celebrates a treasure.
 
-**The corner of the screen** (single player, `hud`; not in the endings): the wizard's name where the opening cutscene put it, their bust above it (`bust`), with the middle of the face over
+**The corner of the screen** (single player, `hud`; not in the endings): the wizard's name where the opening cutscene put it (its letters 8 pixels from the bottom), their bust above it (`bust`), with the middle of the face over
 the middle of the name, and beside that their treasure in a heap (`heap`), which 33 pieces complete. The bust without its hat is a fifth of the screen tall, so every face is the same size and hats rise
 above. They hold up their wand (30 degrees from vertical, away from the head, and light gray, since black would vanish) or staff; a lantern is not shown. The heap may cover part of the left hallway.
 
@@ -197,10 +197,13 @@ The owner's design: not a building but a natural or semi-natural cave system. Th
 - **Runes** (`RUNES`, `rune`) float in the mouths: half transparent, muted colours, and half the bloom of the old symbols. They are Elder Futhark. Left out on purpose: othala, sowilo, algiz, tiwaz and
   eihwaz, which hate groups have taken up, and jera, which looked like one of them. Don't add them back.
 - **The number is carved into the floor** (`carve`) with see-through light and dark shapes, as the owner described. It is somewhat deeper than the inch they asked for, so that it can be read.
+  Its font, `Numerals`, is the ten digits of Caesar Dressing, whose straight strokes go with the runes. Claude chose it; the owner had only asked for a new one.
 - **Floor decorations** (`DECOR`, `DRAW`, `scatter`): 3 to 7 to a room, each with a seed for its size, turn and variety. The owner calls the present ones "common", so rarer ones may follow: skull (three
   orientations), long bones (the same), stain, stone (four versions), pile of small stones, scrape, mushrooms (four varieties). To add one, give it a name in `DECOR` and a drawing in `DRAW`.
+- The owner has more ideas for the shapes of the mouths and means to redraw the tunnels. To send them something to draw on: a room or hallways with a plain stone colour and no decorations, at twice the size.
 - **The hallways** are the same stone, in six styles (`KINDS`) that are all nearly straight: at most a narrow point or something that juts in a little, enough to tell them apart. Each may be flipped, and
   `at` says how far along the feature is. **The wizard must never have to change course to get round anything.** `hallX` is the middle.
+- **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
 - **Only a hallway that someone walks through has torches.** The others are dim (`DARK`) but visible, so that a missed spider looms in the darkness (its eyes shine) and a missed treasure can be made out.
 - A wall is a line along its foot covered in stones, which are the cells of a Voronoi diagram (`cells`). Half of the points are left out, so the stones vary in size; before that it looked like cobblestones.
   Each stone has its own shade and a side lit by the nearest torch (`lightAt`), with ink between the stones, some of it thick, some thin, some missing.
@@ -331,7 +334,8 @@ detailed than that picture, more detailed than the wizards. They called the resu
 - The buttons' amber (#fab229) is sampled from a flame in the owner's picture, and lightens on hover.
 - `gold` draws the title: chiselled gold letters in Cinzel at 700 (the owner tried 900 and disliked its wide strokes, the E above all), lit by the torch from the lower right and the sky
   from the upper left. It flickers, and firelight runs across it every seven seconds. The owner likes both the gold and the letters.
-- The emblem over the door has no meaning: a circle in a circle, crossed by a bar, taken from the owner's picture. They may change it.
+- The emblem over the door is the sign of the Minotaur, a rune-like symbol the owner designed (`EMBLEM`, in the pixels of their drawing; also in `tools/title-3d.html`). It has the raised golden look
+  of the circle and bar it replaced. They have not yet said what its parts mean.
 - The fonts are declared after this script, so the lettering is drawn again once the page has loaded.
 
 ## The opening cutscene
@@ -352,7 +356,7 @@ go straight to their rooms. The run begins only when the cutscene ends (`start`)
    The torches outside light them from the start, whether or not they realistically could: the owner asked to fudge it (`lightOn`). Then they walk through the shadow of the doorway, a
    moment of darkness that the owner is glad of, above all for the staff's glowing gem, and into the hallway where the torches light up.
 5. As they step over the threshold (1/3 the height of the doors) the torches blaze up, the left one just before the right. They do not stop there: the owner tried a pause and dropped it for
-   the close-up. They walk under the camera with the same bare footsteps as in the game.
+   the close-up. They walk under the camera with the same bare footsteps as in the game, which go on more quietly, out of sight, until the cutscene ends.
 6. The Minotaur falls from the hole in the ceiling. The wind of his fall lays the flames flat, stretches them thin and puts them out, so he is seen in full light only for a moment. The
    smoke, light gray circles the size of golf balls (1.68 inches) at 70% opacity, is carried off by the same wind and then rises, for two seconds.
 7. He lands in a squat, now only a silhouette with glowing red eyes before the open door, rises to his feet in two seconds, reaching back to grip the axe towards the end, snorts (he does not
@@ -444,7 +448,7 @@ All of them record real runs and scores, on the owner's wishes for the bots and 
 - **The workshop is on hold** and far behind the game: wizard art now goes straight into the game. When the
   wizards are nearly done, the owner wants the workshop updated from the game to play with.
 - **Fonts are embedded** as base64 at the very end of the game file, with the licence text they must
-  travel with: EB Garamond for the cutscene (`CUT_FONT`), Cinzel for everything else. Georgia is only
+  travel with: EB Garamond for the cutscene (`CUT_FONT`), `Numerals` for the numbers in the floor (digits only), Cinzel for everything else. Georgia is only
   the fallback, also used for the arrow symbols. Long lines there are the font data; don't print them.
 - **Sound has never been checked by ear** by Claude. Ask the owner. They like the Minotaur's steps (`cave.stomp`), now used in the rooms too.
 - A `git push` notice saying the repository moved is only a capitalisation difference and harmless.
