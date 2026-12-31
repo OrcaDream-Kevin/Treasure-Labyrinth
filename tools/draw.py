@@ -36,8 +36,8 @@ const w={name:'A the B',hat:'crown',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,ha
 [true,false].forEach((front,i)=>{g.save();g.beginPath();g.rect(i*2000,0,2000,1900);g.clip();wizard(g,w,1000+i*2000,4440,40,front);g.restore()});return cv.toDataURL()}"""
 
 SCENE="""([deg,lit])=>{const k=2,c=opening.paint(k,{deg:+deg,lit});if(lit){const f=document.createElement('canvas');f.width=c.width;f.height=c.height;const y=f.getContext('2d');y.scale(k,k);opening.flames(y,3.3);const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.drawImage(f,0,0)}return c.toDataURL()}"""
-BULL="""()=>{const c=document.createElement('canvas');c.width=3600;c.height=2000;const x=c.getContext('2d');x.fillStyle='#5b6480';x.fillRect(0,0,3600,2000);
- Object.values(bull.POSES).forEach((p,i)=>{for(const dark of[0,1]){x.save();x.translate(310+i*596,950+dark*980);x.scale(2.7,2.7);bull.draw(x,p,dark);bull.eyes(x,p);x.restore()}});return c.toDataURL()}"""
+BULL="""()=>{const c=document.createElement('canvas');c.width=5700;c.height=2000;const x=c.getContext('2d');x.fillStyle='#5b6480';x.fillRect(0,0,5700,2000);
+ Object.values(bull.POSES).forEach((p,i)=>{for(const dark of[0,1]){x.save();x.translate(480+i*948,950+dark*980);x.scale(2.7,2.7);bull.draw(x,p,dark);bull.eyes(x,p);x.restore()}});return c.toDataURL()}"""
 VIEW="""()=>{opening.paint(1);return opening.paint(8,{layer:'beyond'}).toDataURL()}"""
 
 def draw(script, argument, out):

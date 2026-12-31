@@ -101,6 +101,7 @@ loaded.
 | Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)` (x,y = feet; `up` = arms raised; `pose` may have `sit`, `shut` (eyes) and `still` (statues), `day` (no glow from the gem), `noShadow` and `light` (the opening cutscene); its parts are private to it), `minotaur`, `axe`, `spider` |
 | Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
+| Sounds with an echo | `cave` (`step`: bare feet on stone or grass, `stomp`: the Minotaur, `clatter`), used by the rooms and the opening cutscene; the older ones are `tone`, `thud`, `fanfare`, `dadum` |
 | Single player | `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
 | Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
@@ -256,8 +257,10 @@ Things the owner settled by looking, which should stay as they are:
 - The curly beard is symmetrical. No metallic hair.
 - The wand is a flat black cylinder: no taper, highlight or white tip. On a dark robe (`DARK_ROBE`) it is light gray. The lantern itself stays dim, because a stronger glare
   drew too much attention.
-- The lantern and the staff's gem both give off light (`gemGlow`). Only the lantern casts any: a circle on the floor (`lanternLight`, `pool`) in rooms and
-  hallways, also when it is set down for a treasure. Neither happens in the meadow, which is in daylight.
+- The lantern and the staff's gem both give off light (`gemGlow`). Only the lantern casts any: a circle on the floor (`lanternLight`, `floorLight`, `pool`) in rooms and
+  hallways, also when it is set down for a treasure. It stops at the walls (`onFloor`), and the wizard casts a shadow in it, so that it is dark under and behind the robe (`lampShadow`, also
+  used in the opening cutscene). Neither happens in the meadow, which is in daylight.
+- When the spider takes someone, what they carried falls from their hand and stays on the floor (`lying`, `cave.clatter`). A lantern stays upright and lit.
 - Wand and staff go in the wizard's right hand, the lantern in the left; the other way round for the left-handed. In a treasure
   celebration the wand stays in the raised hand, and a staff or lantern is simply on the floor. In the
   meadow they lie in the grass (`putDown`), and treasure lands clear of them (`covers`).
@@ -308,15 +311,17 @@ go straight to their rooms. The run begins only when the cutscene ends (`start`)
    wizard's name appears in the bottom left corner, and the hallway lightens with the doors.
 4. The wizard's head is already there, showing to just above the eyes, and climbs the stairs into view: `LEGS` has the speeds of the walk (stairs, landing, hallway).
 5. The wizard (1/3 the height of the doors) stops in the doorway, in the triangle where the light of the two torches will cross (`STOP`). After a moment the torches
-   blaze up, the left one just before the right, and light them brightly for half a second. Then they walk under the camera with the game's footstep sound.
+   blaze up, the left one just before the right, and light them brightly for half a second. Then they walk under the camera with the same bare footsteps as in the game.
 6. The Minotaur falls from the hole in the ceiling. The wind of his fall lays the flames flat, stretches them thin and puts them out, so he is seen in full light only for a moment. The
    smoke, light gray circles the size of golf balls (1.68 inches) at 70% opacity, is carried off by the same wind and then rises, for two seconds.
 7. He lands in a squat, now only a silhouette with glowing red eyes before the open door, rises to his feet in two seconds, reaching back to grip the axe towards the end, snorts (he does not
    roar), and stomps forward until he has blacked out the screen. Then the first room.
 
+The owner calls the whole of it phenomenal, close to what they had pictured, and fully shippable as it is. They mean to make small changes to the particles and the like, and to
+redraw the Minotaur in their own style, over the picture from `tools/draw.py minotaur`.
+
 The owner likes the timing as it is and the seven lurches. **The sound of the voice is "absolutely perfect": never change `rumble`**, even when the other sounds are
-rebuilt. The doors' sound is still not right, but is left for that rebuilding. Claude's own choices, not yet confirmed: the look of the Minotaur, his size (his horns reach just above
-the top of the doors), the shaking of the picture when he lands and steps, the dust, his visible breath, and the fading of the wizard's name as he fills the screen; the light on a wizard without a lantern (torchlit on the stairs, a dark blue figure in the doorway, warm in the
+rebuilt. The doors' sound is still not right, but is left for that rebuilding. Claude's own choices, not singled out by the owner: the light on a wizard without a lantern (torchlit on the stairs, a dark blue figure in the doorway, warm in the
 hallway) and the two shadows from the torches.
 
 How it is kept fast: see the comments above `gapAt` in `opening`. In short, three finished paintings are blended, only the doorway is put together for each frame, and the
@@ -396,7 +401,7 @@ All of them record real runs and scores, on the owner's wishes for the bots and 
 - **Fonts are embedded** as base64 at the very end of the game file, with the licence text they must
   travel with: EB Garamond for the cutscene (`CUT_FONT`), Cinzel for everything else. Georgia is only
   the fallback, also used for the arrow symbols. Long lines there are the font data; don't print them.
-- **Sound has never been checked by ear** by Claude. Ask the owner.
+- **Sound has never been checked by ear** by Claude. Ask the owner. They like the Minotaur's steps (`cave.stomp`), now used in the rooms too.
 - A `git push` notice saying the repository moved is only a capitalisation difference and harmless.
 - Leftovers safe to delete in the clean-up: `drawHall` (singular), the global `parts`, `W.took`, and
   the `from=='hall'` branch of the chase.
