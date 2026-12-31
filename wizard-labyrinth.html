@@ -2106,7 +2106,12 @@ return{play,key,skip,get on(){return!!I},get now(){return I},step,score,draw}})(
 // light that falls on it (cold moonlight everywhere, plus the two torches). Multiplied together they make the scene, and
 // only the fire is drawn anew each frame. Everything is wrapped up, so none of its names can collide with the game's.
 const entrance=(()=>{
-const SW=1672,SH=941,T1=[632,408],T2=[1296,330];
+const SW=1672,SH=941;
+// the camera in front of the entrance: 1 unit is about a wizard's height, x runs right from the middle of the doors, y up from the ground, z towards us
+const EYE=[3.5,.14,10.2],[ST,CT,SP,CP]=[Math.sin(.436),Math.cos(.436),Math.sin(.209),Math.cos(.209)],LENS=1369; // turned left, tilted up
+const depth=(x,y,z)=>-ST*CP*(x-EYE[0])+SP*(y-EYE[1])-CT*CP*(z-EYE[2]);
+const spot=(x,y,z)=>{const w=LENS/depth(x,y,z),a=x-EYE[0],b=y-EYE[1],c=z-EYE[2];return[SW/2+(a*CT-c*ST)*w,SH/2-(a*ST*SP+b*CP+c*CT*SP)*w]};
+const T1=spot(-2.6,3.12,1),T2=spot(2.6,3.12,1),TORCH=[-2.6,2.6].map(x=>[...spot(x,2.93,1),8.7/depth(x,2.93,1)]); // the fires, and where their brackets hang
 let seed=7;const rnd=(a=0,b=1)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
 function paint(k){
  const make=()=>{const c=document.createElement('canvas');c.width=Math.round(SW*k);c.height=Math.round(SH*k);const x=c.getContext('2d');x.scale(k,k);x.lineJoin=x.lineCap='round';return x};
@@ -2193,44 +2198,41 @@ function paint(k){
   P.forEach(([px,py],i)=>{if(!i)return;const r=l*.3*(1-i/10.5)+1;for(const d of[-1,1]){const t=a+d*1.05+.25;leaf([[px,py],[px+Math.cos(t-.22)*r*.6,py+Math.sin(t-.22)*r*.6],[px+Math.cos(t)*r,py+Math.sin(t)*r],[px+Math.cos(t+.22)*r*.6,py+Math.sin(t+.22)*r*.6]])}});
 };
  moss(585,128,34,16);moss(560,165,16,30);moss(655,112,44,12);moss(752,112,30,17);moss(1010,14,46,16);moss(1455,60,18,34);moss(1540,70,22,50);moss(1500,186,26,16);moss(1470,378,22,9);moss(420,300,18,8);moss(330,574,14,10);moss(500,246,26,6);
- // ---- the entrance. First what stands furthest back: the frieze between the piers
- const F=1; // full face to the fire
- face([[727,137],[852,106],[852,226],[736,246]],150,1.25,.16);
- joint([[765,131],[766,166]]);joint([[818,117],[818,152]]);for(const x of[746,781,818])joint([[x,184-(x-727)*.235],[x,240-(x-736)*.18]],3);
- face([[1066,46],[1200,8],[1366,-40],[1366,14],[1203,56],[1068,88]],150,1.15,.2);joint([[1110,34],[1111,78]]);
- face([[1068,94],[1203,64],[1205,146],[1068,174]],142,1.05,.3);joint([[1110,86],[1111,164]],3);joint([[1153,76],[1155,155]],3);
- // string courses: a pair of narrow ledges whose undersides glow
+ // ---- the entrance, measured in the round: every corner below is a place in space (see `spot`), and the camera does the rest.
+ // tools/title-3d.html is the same building as a solid model. Each pier is one drawing, used twice, so left and right always match
+ const S=spot,fr=(x0,x1,y0,y1,z,Z=z)=>[S(x0,y1,Z),S(x1,y1,Z),S(x1,y0,z),S(x0,y0,z)], // a face towards us; Z: how far forward its top edge is
+  sd=(x,y0,y1,z,b,X=x,Z=z)=>[S(X,y1,Z),S(X,y1,b),S(x,y0,b),S(x,y0,z)]; // a face towards the right, going back as far as b
  const course=(a,b,gap=9)=>{fill(A,[a,b,[b[0],b[1]+gap],[a[0],a[1]+gap]],grey(96));lip([a,b],3.2);lip([[a[0],a[1]+gap],[b[0],b[1]+gap]],3.6)};
- course([727,174],[850,144]);course([1068,86],[1203,54]);
- // the lintel, seen from below and full of firelight
- const under=[[733,254],[852,229],[1068,184],[1203,157],[1214,203],[1150,214],[742,286]];
- face([[736,243],[852,221],[852,231],[733,256]],150,1.1,.3);face([[1068,172],[1203,145],[1203,158],[1068,186]],150,1.1,.35);
- face(under,205,.7,1.7,{lean:-.2});joint([[772,247],[781,262],[784,278]],2.4);joint([[814,239],[820,258],[830,270]],2.4);joint([[948,210],[955,232],[964,246]],2);joint([[1110,177],[1116,196],[1133,217]],3);lip([[733,254],[852,229],[1068,184],[1203,157]],2.4,'255,190,110');
- A.save();trace(A,under);A.clip();stroke(A,[[742,282],[1150,211],[1214,201]],'#1a0f0a80',7);A.restore();
+ for(const p of[[[1056,-8],[1096,-8],[1104,24],[1094,80],[1058,86]],[[1100,-8],[1158,-8],[1150,30],[1156,64],[1098,78],[1107,24]],[[1162,-8],[1222,-8],[1222,60],[1160,66],[1154,30]]])slab(p,rnd(128,146),.95,.12,1.8); // the cliff goes on behind
+ // what stands furthest back: the frieze between the piers, on both sides of the plaque
+ face(fr(-2.1,2.1,5.5,5.64,.3,.1),170,1.4,.05);face(fr(-2.1,2.1,5.16,5.5,.3),152,1.22,.18);face(fr(-2.1,2.1,4.52,5.16,.3),146,1.12,.26);
+ for(const d of[-1,1]){for(const x of[1.28,1.72])joint([S(d*x,5.5,.3),S(d*x,5.2,.3)]);for(const x of[1.1,1.48,1.88])joint([S(d*x,5.1,.3),S(d*x,4.55,.3)],3);course(...(d<0?[S(-2.06,5.2,.35),S(-.92,5.2,.35)]:[S(.92,5.2,.35),S(2.1,5.2,.35)]))}
+ // the lintel: a sloping face, seen from below and full of firelight
+ const under=fr(-2.1,2.1,4.28,4.52,0,.3);face(under,205,.7,1.7,{lean:-.2});
+ for(const d of[-1,1])for(const x of[.42,1.12,1.72]){const e=x+rnd(.03,.07);joint([S(d*x,4.52,.3),S(d*(x+.015),4.42,.175),S(d*e,4.28,0)],2.5)}
+ lip([under[0],under[1]],2.4,'255,190,110');A.save();trace(A,under);A.clip();stroke(A,[under[3],under[2]],'#1a0f0a80',7);A.restore();
  // the plaque: a raised frame open at the foot, round a sunken field with the emblem
- face([[1058,20],[1076,36],[1084,172],[1068,186]],70,.7,.1);
- face([[850,77],[1060,20.5],[1066,182],[850,228]],112,1.2,.45);
- A.save();trace(A,[[888,99],[1015,66],[1017,152],[1066,141],[1066,172],[851,217],[851,188],[889,180]]);A.clip();A.shadowColor='#000';A.shadowBlur=16*k;stroke(A,[[889,182],[888,101],[1015,69],[1017,152],[1066,141]],'#08060a',9);A.restore();
- const frame=[[850,77],[1060,20.5],[1063.5,141.5],[1016.7,152],[1014.8,67],[888,100],[888.8,180],[850.4,189]];face(frame,158,1.3,.18);
- edge([[850.4,188],[850,78],[1060,21.5],[1063.5,140]],255,.7,2.4);stroke(A,[[856.8,182],[856.4,86],[1053,33],[1055.8,136]],'#0c090ca0',2);stroke(A,[[858.2,183],[857.8,88],[1054,35]],grey(230,.35),1.2);
- lip([[850.4,189],[888.8,180]],3);lip([[1016.7,152],[1063.5,141.5]],3);lip([[890,103],[1013,70]],2.6);
- face([[850,215],[1068,170],[1069,184],[850,229]],160,1.25,.35);lip([[850,229],[1069,184]],3);joint([[952,196],[953,206]],2);
- // drawn upright round its own middle, then laid into the tilted plane of the plaque
- const BR='#ffdc9a',tilt=c=>{c.save();c.transform(1,-.266,.015,1,951.5,139)},ring=(r,w,c)=>{A.beginPath();A.arc(0,0,r,0,7);A.strokeStyle=c;A.lineWidth=w;A.stroke()};
- tilt(L);L.beginPath();L.arc(0,0,38,0,7);L.globalCompositeOperation='lighter';L.fillStyle='#4a3416';L.fill();for(const[y,h]of[[-47,9.5],[37.5,8.5]])L.fillRect(-4.7,y,9.4,h);L.restore();
- tilt(A);A.save();A.translate(2,3);ring(36,9,'#08060ab0');ring(24,4,'#08060a90');A.restore();ring(36,8,'#c4a676');ring(38.8,1.6,BR);ring(33,1.4,'#4d4030');ring(24,3.4,'#c4a676');ring(25.2,1.1,BR);
- fill(A,[[-2.5,-45],[7,-45],[7,49],[-2.5,49]],'#08060ab0');fill(A,[[-4.7,-47],[4.7,-47],[4.7,46],[-4.7,46]],'#cdb080');stroke(A,[[-4.2,-46],[-4.2,45]],BR,1.6);stroke(A,[[0,-39],[0,38]],'#1a130d',2.6);
- for(const d of[-1,1])for(const p of[[[d*39,-45],[d*47,-45],[d*47,-8]],[[d*47,8],[d*47,42]]]){stroke(A,p.map(([x,y])=>[x+1.6,y+1.6]),'#08060ac0',3);stroke(A,p,BR,2)}
- A.restore();
- // ---- the doorway: timber frame, darkness, and two iron-bound doors
- face([[738,285],[782,278],[779,680],[744,690]],166,.9,.95);face([[782,278],[798,284],[798,680],[779,680]],92,.7,.35);
- for(const[y,z]of[[348,345],[404,402],[461,459],[543,541],[651,650]])joint([[738,y+3],[781,y-2],[798,z+4]],3);
- edge([[781.5,284],[779.5,676]],255,.5,2);
- face([[1148,214],[1213,202],[1224,662],[1170,668]],140,.85,.62);for(const[a,b]of[[334,328],[414,408],[512,508],[637,632]])joint([[1150,a],[1220,b]],3);edge([[1150,218],[1170,664]],255,.35,2);
+ {const z=.55,b=.45;face(sd(.92,4.56,5.82,z,.3),74,.7,.12);face(fr(-.92,.92,4.56,4.56,.3,z),190,.7,1.35,{grain:.4});
+  const field=fr(-.92,.92,4.68,5.82,b);face(field,112,1.2,.45);
+  A.save();trace(A,field);A.clip();A.shadowColor='#000';A.shadowBlur=16*k;stroke(A,[S(-.56,4.86,b),S(-.56,5.6,b),S(.56,5.6,b),S(.56,4.86,b),S(.92,4.86,b)],'#08060a',9);stroke(A,[S(-.92,4.86,b),S(-.56,4.86,b)],'#08060a',9);A.restore();
+  face(fr(-.56,.56,5.62,5.62,b,z),84,.6,.7,{grain:0});face(sd(-.56,4.86,5.62,z,b),70,.7,.5,{grain:0}); // the thickness of the frame
+  const frame=[[-.92,5.82],[.92,5.82],[.92,4.86],[.56,4.86],[.56,5.62],[-.56,5.62],[-.56,4.86],[-.92,4.86]].map(([x,y])=>S(x,y,z));face(frame,158,1.3,.18);
+  for(const d of[-1,1])face(fr(d<0?-.92:.56,d<0?-.56:.92,4.86,4.86,b,z),150,.7,1.1,{grain:0});
+  edge([frame[7],frame[0],frame[1],frame[2]],255,.7,2.4);
+  const line=(w,h)=>[[-w,4.92],[-w,h],[w,h],[w,4.92]].map(([x,y])=>S(x,y,z));stroke(A,line(.865,5.765),'#0c090ca0',2);stroke(A,line(.85,5.75).slice(0,3),grey(230,.35),1.2);
+  lip([frame[7],frame[6]],3);lip([frame[3],frame[2]],3);lip([frame[5],frame[4]],2.4);
+  face(fr(-.92,.92,4.56,4.68,z),160,1.25,.35);lip([S(-.92,4.56,z),S(.92,4.56,z)],3);for(const d of[-1,1])joint([S(d*.4,4.68,z),S(d*.4,4.56,z)],2);
+  // the emblem is drawn upright round its own middle, then laid into the plane of the plaque
+  const u=.0086,o=S(0,5.17,b),ex=S(u*9,5.17,b),ey=S(0,5.17-u*9,b),BR='#ffdc9a',tilt=c=>{c.save();c.transform((ex[0]-o[0])/9,(ex[1]-o[1])/9,(ey[0]-o[0])/9,(ey[1]-o[1])/9,...o)},ring=(r,w,c)=>{A.beginPath();A.arc(0,0,r,0,7);A.strokeStyle=c;A.lineWidth=w;A.stroke()};
+  tilt(L);L.beginPath();L.arc(0,0,38,0,7);L.globalCompositeOperation='lighter';L.fillStyle='#4a3416';L.fill();for(const[y,h]of[[-47,9.5],[37.5,8.5]])L.fillRect(-4.7,y,9.4,h);L.restore();
+  tilt(A);A.save();A.translate(2,3);ring(36,9,'#08060ab0');ring(24,4,'#08060a90');A.restore();ring(36,8,'#c4a676');ring(38.8,1.6,BR);ring(33,1.4,'#4d4030');ring(24,3.4,'#c4a676');ring(25.2,1.1,BR);
+  fill(A,[[-2.5,-45],[7,-45],[7,49],[-2.5,49]],'#08060ab0');fill(A,[[-4.7,-47],[4.7,-47],[4.7,46],[-4.7,46]],'#cdb080');stroke(A,[[-4.2,-46],[-4.2,45]],BR,1.6);stroke(A,[[0,-39],[0,38]],'#1a130d',2.6);
+  for(const d of[-1,1])for(const p of[[[d*42,-45],[d*52,-45],[d*52,-9]],[[d*52,9],[d*52,45],[d*42,45]]]){stroke(A,p.map(([x,y])=>[x+1.6,y+1.6]),'#08060ac0',3);stroke(A,p,BR,2)}
+  A.restore()}
+ // ---- the doorway: the wall on both sides, its thickness, a timber frame and two iron-bound doors
+ const rows=[1.45,2.05,2.65,3.25,3.8],deep=-.12;
  const wood=(p,c,moon,fire)=>{fill(A,p,c);light(p,moon,fire);A.save();trace(A,p);A.clip();const[x0,y0,x1,y1]=box(p);for(let i=0;i<(x1-x0)*(y1-y0)/160;i++){const x=rnd(x0,x1),y=rnd(y0,y1),t=x1-x0>y1-y0;stroke(A,[[x,y],t?[x+rnd(10,40),y-rnd(1,6)]:[x+rnd(-1,1),y+rnd(10,50)]],rnd()<.6?'#00000038':'#ffd9a81c',rnd(.6,1.8))}A.restore()};
- wood([[797,284],[1148,214],[1150,664],[1160,664],[1172,668],[797,680]],'#1a1210',.5,.3);
- wood([[797,284],[1149,215],[1149,234],[815,299]],'#8a5e42',.5,1);wood([[815,299],[1149,234],[1147,246],[832,307]],'#c47c46',.6,1.5);lip([[815,299],[1149,234]],1.8,'235,140,70',.8);
- wood([[798,286],[813,300],[812,678],[798,678]],'#7a4d34',.6,.7);stroke(A,[[812,302],[811,676]],'#e0a067',1.6);fill(A,[[814,302],[834,312],[834,674],[814,678]],'#070405');
+ fill(A,fr(-1.5,1.5,.825,4.28,-.4),'#070405');
  const at=(q,u,v)=>mix(mix(q[0],q[1],u),mix(q[3],q[2],u),v);
  function door(q,flip){const U=u=>flip?1-u:u,P=l=>l.map(([u,v])=>at(q,U(u),v)),iron='#8d6c59',hi='#c08a62',lo='#120b09';
   fill(A,q,'#7c5a49');light(q,.8,1.15);A.save();trace(A,q);A.clip();
@@ -2246,46 +2248,47 @@ function paint(k){
   for(const[u,v]of[[.2,.115],[.8,.115],[.2,.455],[.8,.455],[.2,.575],[.2,.835],[.8,.835]]){const a=u<.5?1:-1,b=[.115,.575].includes(v)?1:-1;raised([[u-.02*a,v-.008*b],[u+.12*a,v-.008*b],[u+.085*a,v+.03*b],[u-.02*a,v+.045*b]],'#97745f',1.2);stud(u+.03*a,v+.012*b,2.3)}
   for(const v of[.052,.515,.895,.97])for(const u of[.21,.5,.79])stud(u,v,3);for(let v=.06;v<1;v+=.105){stud(.065,v,2.2);stud(.935,v+.03,2.2)}
   A.restore()}
- const D1=[[834,311],[974,287],[982,671],[836,675]],D2=[[980,286],[1141,257],[1150,665],[986,671]];door(D1);door(D2,true);
- stroke(A,[[977,287],[984,671]],'#050303',5);stroke(A,[[974.5,290],[981,669]],'#c08a6280',1.3);
- for(const[x,y,r]of[[934,537,17.5],[1025,526,18.5]]){const pl=[[x-10,y-50],[x+11,y-53],[x+12,y-20],[x-9,y-17]];fill(A,pl.map(([a,b])=>[a+3,b+4]),'#000000b0');fill(A,pl,'#8c6a57');stroke(A,[...pl,pl[0]],'#c08a62a0',1.3);
-  const hoop=(dx,dy,c,w)=>{A.beginPath();A.ellipse(x+dx,y+dy,r,r*1.04,0,0,7);A.strokeStyle=c;A.lineWidth=w;A.stroke()};hoop(4,5,'#000000a8',6);hoop(0,0,'#2a1811',6.6);hoop(0,0,'#a26a3c',4.4);A.beginPath();A.arc(x-1,y-1,r,2.6,5.3);A.strokeStyle='#ffd199';A.lineWidth=1.5;A.stroke();
+ const D1=fr(-1.34,-.012,.825,4.28,-.35),D2=fr(.012,1.34,.825,4.28,-.35);door(D1);door(D2,true);
+ stroke(A,[S(0,4.28,-.35),S(0,.825,-.35)],'#050303',5);stroke(A,[S(-.022,4.28,-.35),S(-.022,.825,-.35)],'#c08a6280',1.3);
+ for(const d of[-1,1]){const[x,y]=S(d*.235,2.06,-.33),r=18;const pl=[[x-10,y-50],[x+11,y-52.5],[x+11.5,y-20],[x-9.5,y-17.5]];fill(A,pl.map(([a,b])=>[a+3,b+4]),'#000000b0');fill(A,pl,'#8c6a57');stroke(A,[...pl,pl[0]],'#c08a62a0',1.3);
+  const hoop=(dx,dy,c,w)=>{A.beginPath();A.ellipse(x+dx,y+dy,r*.96,r*1.05,0,0,7);A.strokeStyle=c;A.lineWidth=w;A.stroke()};hoop(4,5,'#000000a8',6);hoop(0,0,'#2a1811',6.6);hoop(0,0,'#a26a3c',4.4);A.beginPath();A.arc(x-1,y-1,r,2.6,5.3);A.strokeStyle='#ffd199';A.lineWidth=1.5;A.stroke();
   fill(A,[[x-5,y-34],[x+5,y-35],[x+5,y-12],[x-4,y-12]],'#8a5c38');stroke(A,[[x-4,y-33],[x-3.5,y-13]],'#f0b87a',1.4)}
- A.save();trace(A,[...D1.slice(0,1),D2[1],D2[2],D1[3]]);A.clip();g=A.createLinearGradient(0,262,0,352);g.addColorStop(0,'#000000d8');g.addColorStop(1,'#00000000');A.fillStyle=g;A.fillRect(820,250,340,110);A.restore();
- // ---- steps
- [[725,1213,679,664,694,680],[714,1222,695,682,711,698],[691,1250,713,701,733,725],[660,1274,735,726,757,752],[628,1300,761,753,787,786]].forEach(([x0,x1,a,b,c,d],i)=>{const m=t=>[x0+(x1-x0)*t,0];
-  face([[x0+2,a-7],[x1-2,b-7],[x1,b],[x0,a]],210,1.2,1.5,{grain:.5,lean:0});face([[x0,a],[x1,b],[x1,d],[x0,c]],140,1,1.05,{lean:0});edge([[x0,a],[x1,b]],255,.75,2.4);
-  for(let u=rnd(.08,.2);u<.95;u+=rnd(.13,.24))joint([[m(u)[0],a+(b-a)*u+1],[m(u)[0]+rnd(-1,1),c+(d-c)*u]],2.2)});
- // ---- the piers
- // left, from the top
- face([[606,154],[632,128],[662,122],[708,114],[726,137],[712,131],[596,160]],140,1.3,.05);joint([[650,124],[655,143]],2);joint([[690,118],[694,134]],2);
- face([[712,128],[728,138],[728,186],[712,176]],78,.9,.12);face([[592,160],[712,128],[712,164],[592,193]],158,1.4,.14);joint([[616,155],[617,186]]);joint([[686,136],[687,168]],2);course([592,193],[712,164],8);course([712,164],[728,173],8);
- face([[706,177],[728,187],[730,243],[706,230]],80,.85,.15);face([[603,203],[706,177],[706,232],[602,254]],140,1.25,.2,{fade:['#ffffff10','#00000066']});joint([[646,193],[648,244]]);
- face([[703,258],[738,282],[738,546],[699,530]],100,.8,.62);
- face([[602,276],[704,254],[700,530],[590,540]],184,.8,F);
- face([[606,280],[632,274],[631,342],[603,349]],192,.8,.9,{smooth:1});face([[632,274],[663,267],[662,336],[631,342]],122,.75,.85,{smooth:1});face([[663,267],[693,261],[691,331],[662,338]],196,.8,.95,{smooth:1});
- stroke(A,[[632.5,275],[631.5,341]],'#120c0ae0',3);stroke(A,[[693,262],[692,331]],'#120c0ae0',3.4);lip([[603,349],[631,343]],2.4,'255,196,110');lip([[662,338],[691,331]],3,'255,206,120');
- joint([[600,351],[702,336],[738,352]],3);joint([[596,455],[700,443],[738,461]],3);joint([[668,447],[667,530]],2.2);
- face([[590,281],[606,278],[606,291],[592,297]],150,1,.8);face([[694,262],[714,258],[728,276],[708,272]],150,.9,.9);
- face([[714,229],[737,245],[738,274],[714,256]],98,1,.35);face([[588,254],[714,229],[714,257],[588,281]],166,1.3,.42);edge([[588,254],[714,229],[737,245]],255,.7,2.2);lip([[588,281],[714,257],[738,275]],3.2);
- // its pedestal
- face([[699,530],[739,547],[739,655],[697,640]],96,.85,.5);face([[573,541],[699,530],[697,640],[567,643]],150,1.1,.55,{fade:['#ffffff00','#0000004a']});face([[573,542],[582,533],[699,526],[740,545],[699,532]],215,1,1.1,{grain:.4});edge([[575,541],[699,530],[739,547]],255,.8,2);
- joint([[606,540],[602,642]],3);joint([[657,535],[653,641]],3);joint([[604,585],[655,583],[698,586]],1.6);
- face([[697,640],[744,656],[744,700],[728,712],[696,738]],104,.8,.8);face([[553,656],[697,650],[696,740],[551,740]],154,1,.68);face([[560,646],[697,638],[745,655],[697,651],[552,658]],196,1.05,.85,{grain:.5});for(const[a,b]of[[586,584],[616,614],[632,630],[660,659]])joint([[a,654],[b,738]],2.6);edge([[552,657],[697,651]],255,.6,1.8);
- // right, from the top
- face([[1366,-20],[1390,20],[1390,116],[1368,102]],64,.8,.12);face([[1204,64],[1361,28],[1369,102],[1207,136]],136,1.15,.24,{fade:['#ffffff08','#00000060']});joint([[1250,55],[1253,124]],2);joint([[1308,42],[1313,110]],2);
- joint([[1197,8],[1197,52]]);joint([[1247,-6],[1248,42]]);course([1200,55],[1367,12],11);course([1367,12],[1389,42],11);
- face([[1356,143],[1398,188],[1433,500],[1386,480]],92,.75,.6);
- face([[1213,172],[1357,143],[1386,480],[1230,494]],186,.75,F);
- face([[1216,175],[1252,166],[1261,255],[1223,263]],186,.8,.92,{smooth:1});face([[1252,166],[1300,156],[1308,246],[1261,255]],124,.75,.9,{smooth:1});face([[1300,156],[1341,147],[1350,237],[1309,246]],194,.8,.96,{smooth:1});
- stroke(A,[[1253,167],[1261.5,255]],'#120c0ae0',3.2);stroke(A,[[1342,148],[1351,238]],'#120c0ae0',3.6);stroke(A,[[1300,157],[1308.5,246]],'#120c0a90',2);lip([[1223,263],[1261,255]],2.6,'255,196,110');lip([[1309,246],[1350,237]],3.4,'255,210,126');
- joint([[1218,267],[1366,240],[1405,268]],3);joint([[1224,393],[1378,370],[1417,390]],3);joint([[1267,388],[1272,488]],2);joint([[1345,378],[1350,482]],2);
- face([[1386,100],[1406,130],[1410,192],[1384,180],[1392,156]],70,.9,.35);face([[1342,146],[1390,135],[1392,157],[1345,167]],150,.95,.75);face([[1345,167],[1392,157],[1398,170],[1386,184]],200,.8,1.25,{grain:.4});
- face([[1202,138],[1386,100],[1390,134],[1206,172]],166,1.25,.5);joint([[1300,120],[1301,150]],2);joint([[1346,110],[1349,141]],2);edge([[1202,138],[1386,100],[1406,130]],255,.7,2.4);lip([[1206,172],[1390,134]],3.4);
- face([[1396,480],[1448,497],[1461,616],[1400,606]],84,.8,.5);face([[1216,502],[1396,480],[1400,606],[1224,618]],150,1.02,.5,{fade:['#ffffff00','#0000004a']});face([[1216,503],[1230,491],[1396,474],[1449,496],[1396,484]],216,.9,1.15,{grain:.4});edge([[1217,502],[1396,481],[1448,497]],255,.8,2.2);
- joint([[1267,496],[1276,614]],3);joint([[1338,488],[1348,609]],3);joint([[1272,554],[1343,549],[1398,546]],2);
- face([[1400,614],[1470,626],[1480,720],[1405,730]],84,.8,.4);face([[1211,634],[1400,614],[1405,740],[1214,740]],152,1,.62);face([[1213,632],[1224,619],[1400,605],[1470,624],[1400,618]],196,.95,.8,{grain:.5});for(const[a,b]of[[1258,1263],[1300,1306],[1313,1319],[1360,1367]])joint([[a,628],[b,738]],2.6);edge([[1212,633],[1400,615]],255,.6,1.8);
- crack(1330,300,1.9,5);crack(660,380,1.4,4);crack(1290,560,.4,5,1.3);crack(610,600,-.5,5,1.3);crack(930,235,-.3,4,1.2);crack(680,480,1.7,3);
+ {const a=S(0,4.12,-.35)[1];A.save();trace(A,[D1[0],D2[1],D2[2],D1[3]]);A.clip();g=A.createLinearGradient(0,a-14,0,a+66);g.addColorStop(0,'#000000d8');g.addColorStop(1,'#00000000');A.fillStyle=g;A.fillRect(700,a-80,560,160);
+  g=A.createLinearGradient(D1[3][0],0,D1[3][0]+34,0);g.addColorStop(0,'#000000a8');g.addColorStop(1,'#00000000');A.fillStyle=g;A.fillRect(D1[3][0]-20,200,60,520);A.restore()}
+ wood(sd(-1.34,.825,4.28,deep,-.35),'#2c1b14',.5,.45);wood(fr(-1.5,-1.34,.825,4.28,deep),'#7a4d34',.6,.75);wood(fr(1.34,1.5,.825,4.28,deep),'#7a4d34',.6,.75);
+ for(const x of[-1.34,1.34])stroke(A,[S(x,4.12,deep),S(x,.825,deep)],'#e0a067a0',1.5);
+ wood(fr(-1.34,1.34,4.12,4.12,-.35,deep),'#c47c46',.6,1.5);wood(fr(-1.5,1.5,4.12,4.28,deep),'#8a5e42',.5,1);lip([S(-1.36,4.12,deep),S(1.36,4.12,deep)],1.8,'235,140,70',.8);
+ for(const d of[-1,1]){const w=d<0?[-2.1,-1.5]:[1.5,2.1];face(fr(...w,.825,4.28,0),160,.88,.86);
+  if(d<0)face(sd(-1.5,.825,4.28,0,deep),92,.7,.35);
+  for(const y of rows)joint([S(w[0],y,0),S(w[1],y,0),...(d<0?[S(-1.5,y,deep)]:[])],3);edge([S(d*1.5,4.26,0),S(d*1.5,.85,0)],255,.5,2)}
+ // ---- steps, each with a worn, rounded lip; the last four stand in front of the piers
+ const step=([h,z],i)=>{const t=.825-.165*i,b=t-.165,m=t-.04,p=fr(-h,h,b,m,z);
+  face(sd(h,b,m,z,z-.4),84,.8,.4,{grain:.5});face(fr(-h,h,m,t,z,z-.07),210,1.2,1.5,{grain:.5,lean:0});face(p,140,1,1.05,{lean:0});edge([p[0],p[1]],255,.75,2.4);
+  for(let u=rnd(.08,.2);u<.95;u+=rnd(.13,.24))joint([mix(p[0],p[1],u),mix(p[3],p[2],u)],2.2)},STEPS=[[1.94,.8],[2.1,1.1],[2.3,1.4],[2.5,1.7],[2.7,2]];
+ step(STEPS[0],0);
+ // ---- a pier, from the foot up: base, pedestal, shaft, cap, and the block that carries the ledge and the top
+ function pier(d){const c=2.6*d,back=(y)=>d>0?.2:y>4.5?.3:0,near=d>0?1:.92;
+  const both=(h,y0,y1,z,v,m,f,o={},H=h,Z=z)=>{face(sd(c+h,y0,y1,z,back(y0),c+H,Z),v*.62,m*.8,f*.72,{grain:o.grain});face([S(c-H,y1,Z),S(c+H,y1,Z),S(c+h,y0,z),S(c-h,y0,z)],v,m,f,o)};
+  const wrap=(h,y,z,w)=>joint([S(c-h,y,z),S(c+h,y,z),S(c+h,y,back(y))],w),up=(x,y0,y1,z,w=3)=>{for(const e of[-1,1])joint([S(c+e*x,y1,z),S(c+e*x,y0,z)],w)};
+  both(.66,0,1,1.04,152,1,.62*near);up(.4,.02,.98,1.04,2.6);up(.12,.02,.98,1.04,2.6);
+  both(.66,1,1.1,1.04,200,1.05,.92,{grain:.5},.58,.92);edge([S(c-.66,1,1.04),S(c+.66,1,1.04),S(c+.66,1,back(1))],255,.6,1.8);
+  both(.58,1.1,1.86,.92,150,1.05,.55,{fade:['#ffffff00','#0000004a']});up(.22,1.12,1.84,.92);joint([S(c-.22,1.5,.92),S(c+.22,1.5,.92)],1.8);
+  both(.58,1.86,1.97,.92,216,.95,1.15,{grain:.4},.5,.8);edge([S(c-.58,1.86,.92),S(c+.58,1.86,.92),S(c+.58,1.86,back(1))],255,.8,2.1);
+  both(.5,1.97,4.24,.8,186,.78,1);
+  for(const e of[-1,1])face(fr(c+(e<0?-.5:.17),c+(e<0?-.17:.5),3.64,4.24,.8),194,.8,.94,{smooth:1});face(fr(c-.17,c+.17,3.64,4.24,.8),124,.76,.88,{smooth:1});
+  up(.17,3.64,4.23,.8,3.2);for(const e of[-1,1])lip([S(c+e*.5,3.64,.8),S(c+e*.17,3.64,.8)],2.8,'255,200,115');
+  wrap(.5,3.62,.8,3);wrap(.5,2.72,.8,3);up(.3,1.99,2.7,.8,2.2);
+  // the cap. The left one's side stops where it meets the sloping lintel
+  both(.5,4.46,5.16,.8,140,1.2,.24,{fade:['#ffffff0c','#00000062']});joint([S(c,5.1,.8),S(c,4.48,.8)],2.4);
+  const cap=c+.6;face([S(c-.5,4.24,.8),S(c+.5,4.24,.8),S(cap,4.24,.95),S(c-.6,4.24,.95)],205,.7,1.5,{grain:.3});face([S(c+.5,4.24,.8),S(c+.5,4.24,back(4)),S(cap,4.24,back(4)),S(cap,4.24,.95)],120,.7,1.1,{grain:.3});
+  face(d>0?sd(cap,4.24,4.46,.95,.2):[S(cap,4.46,.95),S(cap,4.46,.225),S(cap,4.28,0),S(cap,4.24,0),S(cap,4.24,.95)],98,1,.35);face(fr(c-.6,cap,4.24,4.46,.95),166,1.28,.46);up(.3,4.26,4.45,.95,2);
+  edge([S(c-.6,4.46,.95),S(cap,4.46,.95),S(cap,4.46,d>0?.2:.225)],255,.7,2.3);lip([S(c-.6,4.24,.95),S(cap,4.24,.95),S(cap,4.24,back(4))],3.3);
+  both(.5,5.16,5.5,.8,158,1.38,.14);up(.24,5.22,5.49,.8,2.4);both(.5,5.5,5.72,.8,172,1.4,.05,{grain:.6},.36,.58);
+  const a=S(c-.54,5.2,.85),b=S(c+.54,5.2,.85);course(a,b);course(b,S(c+.54,5.2,back(5)))}
+ pier(-1);
+ A.save();A.shadowColor='#0a0508';A.shadowBlur=9*k;stroke(A,[S(2.1,4.24,.8),S(2.1,1.97,.8)],'#0a0508',5);stroke(A,[S(2.02,1.86,.92),S(2.02,1.1,.92)],'#0a0508',5);A.restore();pier(1);stroke(A,[S(2,4.46,.95),S(2,4.24,.95),S(2.1,4.24,.8),S(2.1,1.97,.8)],'#120c0ac0',2); // the right one stands in front of the wall, and darkens it a little
+ STEPS.slice(1).forEach((p,i)=>step(p,i+1));
+ crack(...S(2.72,3.42,.8),1.9,5);crack(...S(-2.34,3.3,.8),1.4,4);crack(...S(2.35,1.4,.92),.4,5,1.3);crack(...S(-2.9,1.4,.92),-.5,5,1.3);crack(...S(-.3,4.45,.2),-.3,4,1.2);crack(...S(-2.25,2.5,.8),1.7,3);
  // torch brackets (the fire itself is drawn live)
  function bracket(x,y,s){const p=(l,c)=>fill(A,l.map(([a,b])=>[x+a*s,y+b*s]),c),st=(l,c,w)=>stroke(A,l.map(([a,b])=>[x+a*s,y+b*s]),c,w*s),D='#2c1a12',I='#6e4630',H='#e59a55';
   p([[-20,40],[22,40],[24,122],[-17,124]],'#241611');st([[-20,40],[-17,124]],I,3);st([[22,40],[24,122]],I,3);
@@ -2293,6 +2296,7 @@ function paint(k){
   p([[-19,58],[21,55],[20,68],[-17,71]],D);st([[-18,60],[20,57]],H,1.5);p([[-24,34],[25,31],[15,54],[-14,56]],I);st([[-23,35],[24,32]],H,2);p([[8,33],[25,31],[15,54],[6,55]],'#2c1a12a0');
   p([[-33,2],[33,-1],[24,32],[-23,34]],'#f59a3a');for(const u of[0,.2,.4,.6,.8,1])st([[-32+u*64,2],[-22+u*45,34]],D,4.4);for(const u of[.2,.4,.6])st([[-33.4+u*64,2],[-23.4+u*45,34]],H,1);
   p([[-36,-6],[36,-10],[35,3],[-35,7]],D);st([[-35,-5],[35,-9]],H,2);for(const u of[-33,33])st([[u,-4],[u*1.02,-15]],D,4.6);}
+ seed=1945875424; // everything painted from here on keeps its own random details
  // ---- the ground: flat stone, split into long slabs that narrow with distance
  const G=[[0,800],[260,786],[628,784],[1300,784],[SW,800],[SW,SH],[0,SH]];fill(A,G,grey(120));light(G,1.15,0);
  L.save();trace(L,G);L.clip();L.globalCompositeOperation='lighter';for(const[x,y,rx,ry,a]of[[640,790,360,60,.62],[1180,792,430,74,.72],[930,800,560,90,.4]]){L.save();L.translate(x,y);L.scale(1,ry/rx);const q=L.createRadialGradient(0,0,0,0,0,rx);q.addColorStop(0,`rgba(236,140,72,${a})`);q.addColorStop(1,'rgba(150,70,30,0)');L.fillStyle=q;L.fillRect(-rx,-rx,rx*2,rx*2);L.restore()}L.restore();
@@ -2330,11 +2334,11 @@ function paint(k){
  // the light was mixed low so that it could add up; bring the shadows back into view, and close in the edges
  A.globalCompositeOperation='screen';A.fillStyle='#070d20';A.fillRect(0,0,SW,SH);A.globalCompositeOperation='source-over';
  g=A.createRadialGradient(SW*.55,SH*.46,SH*.5,SW*.55,SH*.5,SW*.66);g.addColorStop(0,'#02040c00');g.addColorStop(1,'#02040c80');A.fillStyle=g;A.fillRect(0,0,SW,SH);
- bracket(634,434,.74);bracket(1298,364,1);
+ for(const[x,y,z]of TORCH)bracket(x,y+5*z,z);
  return A.canvas}
 // ---- the fire, on a clear canvas over the painting
 function flames(c,t){c.clearRect(0,0,SW,SH);const n=(s,a)=>Math.sin(t*a+s*12.9)*.5+Math.sin(t*a*1.73+s*7.1)*.3+Math.sin(t*a*2.9+s*3.3)*.2;
- [[634,430,.74,1],[1298,358,1,2]].forEach(([x,y,s,id])=>{const f=n(id,6.5);c.save();c.globalCompositeOperation='lighter';
+ TORCH.map(([x,y,s],i)=>[x,y,s,i+1]).forEach(([x,y,s,id])=>{const f=n(id,6.5);c.save();c.globalCompositeOperation='lighter';
   for(const[R,a,col]of[[330*s,.13+.05*f,'255,140,50'],[120*s,.42+.12*f,'255,170,70']]){const g=c.createRadialGradient(x,y-28*s,0,x,y-28*s,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.4,`rgba(${col},${a*.35})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-R,y-28*s-R,R*2,R*2)}
   c.restore();
   // tongues of flame: each colour smaller and hotter than the last

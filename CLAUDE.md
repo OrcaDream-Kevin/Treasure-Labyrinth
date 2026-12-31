@@ -75,6 +75,7 @@ This has worked better than any description:
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
 | `tests/smoke.py` | Headless browser check (see Testing) |
 | `tools/draw.py` | Draws random wizards, one wizard in every pose, the crown close up, the opening cutscene's hallway, the view through its doors, or its Minotaur in every pose, as a large PNG |
+| `tools/title-3d.html` | The entrance on the title screen as a solid 3-D model (Three.js, used only here), with the title screen's camera |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
 | `CLAUDE.md` | These notes |
 
@@ -260,10 +261,10 @@ Things the owner settled by looking, which should stay as they are:
 - The lantern and the staff's gem both give off light (`gemGlow`). Only the lantern casts any: a circle on the floor (`lanternLight`, `floorLight`, `pool`) in rooms and
   hallways, also when it is set down for a treasure. It stops at the walls (`onFloor`), and the wizard casts a shadow in it, so that it is dark under and behind the robe (`lampShadow`, also
   used in the opening cutscene). Neither happens in the meadow, which is in daylight.
-- When the spider takes someone, what they carried falls from their hand and stays on the floor (`lying`, `cave.clatter`). A lantern stays upright and lit.
+- When the spider takes someone, what they carried falls from their hand and stays on the floor (`lying`, `cave.clatter`). A lantern stays upright and lit, and lands without a sound: the owner did not care for its clink.
 - Wand and staff go in the wizard's right hand, the lantern in the left; the other way round for the left-handed. In a treasure
-  celebration the wand stays in the raised hand, and a staff or lantern is simply on the floor. In the
-  meadow they lie in the grass (`putDown`), and treasure lands clear of them (`covers`).
+  celebration the wand stays in the raised hand, and a staff or lantern is simply on the floor, on the side where it is held as seen from behind, since they put it down before turning round. In the
+  meadow, where they sit facing us, they lie in the grass on the side where they are held from the front (`putDown`), and treasure lands clear of them (`covers`).
 - Feet are seen only when sitting. `SINK` is how far the body sinks: less means a longer torso.
 
 The lantern flickers by the clock, so `portrait` keeps redrawing any wizard who has one. Do the same for the orb.
@@ -278,7 +279,7 @@ their own rules (`shadeNose`, `shadeHat`). Edges are crisp. The mouth, the feet 
 
 ## The title screen
 
-The entrance to the labyrinth: stone blocks jutting from a rocky mountainside at night. Its angle and structure were measured
+The entrance to the labyrinth: stone blocks jutting from a rocky mountainside at night. Its angle and structure were first measured
 from a picture the owner had made with another AI. The style they asked for is old NES cartridge art: less
 detailed than that picture, more detailed than the wizards. They called the result very beautiful.
 
@@ -289,8 +290,12 @@ detailed than that picture, more detailed than the wizards. They called the resu
 - The scene fills the window, except on an upright phone, where it is zoomed out to show both torches, with black above and below.
 - The layout of the title and buttons follows the owner's sketch at 1920x1080. The moon hangs between the two pines so that it
   is clear of the title.
-- Verticals lean with the perspective (about -2.6 degrees at the left pier, +1 at the middle of the doors, +5 at the far right), and
-  the emblem over the door lies in the plane of its plaque, which tilts 15 degrees.
+- **The building is drawn from measurements in space.** The owner noticed that the bricks right of the door were wider than those on the left, though the pier
+  should partly hide them. So it was built as a symmetrical model in Three.js (`tools/title-3d.html`), seen through a camera fitted to the old drawing, and redrawn from that. In
+  `paint` every corner goes through `spot(x,y,z)` (1 unit is about a wizard's height; `EYE` and the numbers after it are the camera), and one function, `pier`, draws both piers.
+  To change the building, change the measurement in both files. Never place its corners by eye on the picture. The torches (`TORCH`) are placed the same way.
+- The cliffs, plants, boulders and ground are still flat drawings. `seed` is set by hand after the building, so that changing it does not disturb them.
+- The camera is low, so level surfaces above the steps cannot be seen. The bright ledges on the piers are sloping stones.
 - **Enter Labyrinth** plays the opening cutscene and then goes into the first room, with a random wizard. The owner dropped the wizard-selection screen; it
   survives as a debug button. (Multiplayer still has its own.)
 - The buttons' amber (#fab229) is sampled from a flame in the owner's picture, and lightens on hover.
@@ -308,8 +313,8 @@ go straight to their rooms. The run begins only when the cutscene ends (`start`)
 2. The words appear one at a time, in quotation marks, with a rumble for each syllable (`rumble`), shaped by its vowel but not understandable.
 3. A crack, and the doors open outward: 20 degrees in half a second, then on in seven lurches to 75 over four seconds, with one low, constant rumble (`grind`;
    creaks that followed the lurches sounded like laughter). The words fade in .2 s, and the wizard's name appears in the bottom left corner.
-   **The first 1.4 seconds are a close-up** (`closeUp`, `CUT`): the parting doors frame the wizard like a portrait, from the chest to just above the head or hat, better lit than they have a right
-   to be. They take their first step, and the picture cuts to the hallway, with no transition, where the landing still hides most of them. (The owner knows that the two views do not agree.)
+   **The first 1.4 seconds are a close-up** (`closeUp`, `CUT`): the parting doors frame the wizard, better lit than they have a right to be, from the knees up, with the edge of the landing hiding the rest. (A first
+   version, from the chest up, was a little too close for the owner, who asked for 60% of that size.) They take their first step, and the picture cuts to the hallway, with no transition, where the landing hides only their legs below the knees (`DOWN`). (The owner knows that the two views do not agree.)
 4. Seen from the hallway, which lightens with the doors, the wizard climbs the stairs into view: `LEGS` has the speeds of the walk (stairs, landing, hallway).
 5. As they step over the threshold (1/3 the height of the doors) the torches blaze up, the left one just before the right. They do not stop there: the owner tried a pause and dropped it for
    the close-up. They walk under the camera with the same bare footsteps as in the game.

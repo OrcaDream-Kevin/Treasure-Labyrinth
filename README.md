@@ -8,5 +8,6 @@ A simple psi-training game. Pick one of three doors, find treasure, and stay ahe
 - `CLAUDE.md`: project notes (design intent, code map, rules, open items)
 - `tests/smoke.py`: headless browser check
 - `tools/draw.py`, `tools/measure.py`: draw wizards as large pictures, and turn sketches into coordinates
+- `tools/title-3d.html`: the entrance on the title screen as a 3-D model, from which it is drawn
 
 Open any of the `.html` files in a browser. Earlier versions of each are in the commit history.

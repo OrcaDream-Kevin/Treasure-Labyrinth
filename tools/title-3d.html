@@ -1,0 +1,44 @@
+<!DOCTYPE html><meta charset="utf-8"><title>The entrance in 3-D</title>
+<!-- A plain 3-D mockup of the entrance on the title screen. The drawing in wizard-labyrinth.html is made from the same measurements,
+     through the same camera, so the two line up. Three.js is only used here, never in the game. Needs an internet connection. -->
+<style>body{margin:0;background:#141a2c;overflow:hidden;font:14px Georgia,serif;color:#e8dcc0}canvas{display:block}#b{position:fixed;left:12px;top:12px}button{font:inherit;margin-right:6px;padding:6px 12px;background:#2a2430;color:inherit;border:1px solid #6b5a48;border-radius:4px;cursor:pointer}</style>
+<div id="b"><button data-v="title">Title screen's view</button><button data-v="front">Straight on</button><button data-v="top">From above</button><button data-v="corner">From the left</button> Drag to turn, scroll to zoom</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import*as THREE from'three';import{OrbitControls}from'three/addons/controls/OrbitControls.js';
+// 1 unit is about a wizard's height. x: right of the middle of the doors; y: above the ground; z: towards the viewer from the wall
+const CAM={x:3.5,y:.14,z:10.2,turn:.436,tilt:.209,f:1369},W=1672,H=941; // f: the focal length, in pixels of a picture 1672 x 941
+const scene=new THREE.Scene();scene.background=new THREE.Color('#1c2540');
+const stone=new THREE.MeshLambertMaterial({color:'#a39c98',side:2}),pale=new THREE.MeshLambertMaterial({color:'#c2b5a8',side:2}),dark=new THREE.MeshLambertMaterial({color:'#6d6666',side:2}),wood=new THREE.MeshLambertMaterial({color:'#8a5340',side:2}),bronze=new THREE.MeshLambertMaterial({color:'#d0a860',side:2}),ink=new THREE.LineBasicMaterial({color:'#17120f'});
+const put=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);scene.add(m);scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,8),ink));return m};
+// a block from the wall (or `back`) to `z1`; if the second size is given, it narrows upwards to it
+function block(cx,h0,y0,z0,y1,h1=h0,z1=z0,mat=stone,back=-.6){const v=[[cx-h0,y0,back],[cx+h0,y0,back],[cx+h0,y0,z0],[cx-h0,y0,z0],[cx-h1,y1,back],[cx+h1,y1,back],[cx+h1,y1,z1],[cx-h1,y1,z1]],q=[[0,1,2,3],[7,6,5,4],[3,2,6,7],[2,1,5,6],[1,0,4,5],[0,3,7,4]],p=[];
+ for(const[a,b,c,d]of q)for(const i of[a,b,c,a,c,d])p.push(...v[i]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return put(g,mat)}
+const joint=(...l)=>{for(let i=0;i+1<l.length;i++)scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([l[i],l[i+1]].map(p=>new THREE.Vector3(...p))),ink))};
+for(const s of[-1,1]){const c=2.6*s;
+ block(c,.66,0,1.04,1);block(c,.66,1,1.04,1.1,.58,.92,pale);         // base, with a sloping top
+ block(c,.58,1.1,.92,1.86);block(c,.58,1.86,.92,1.97,.5,.8,pale);   // pedestal
+ block(c,.5,1.97,.8,4.24);                                            // shaft
+ for(const y of[2.72,3.62])joint([c-.5,y,.805],[c+.5,y,.805]),joint([c+.505,y,.8],[c+.505,y,0]),joint([c-.505,y,.8],[c-.505,y,0]);
+ for(const x of[-.17,.17])joint([c+x,3.62,.806],[c+x,4.24,.806]);
+ block(c,.6,4.24,.95,4.46,.6,.95,pale);block(c,.5,4.46,.8,5.5);block(c,.54,5.12,.85,5.2,.54,.85,pale);block(c,.5,5.5,.8,5.72,.36,.58); // cap, upper block with its ledge, top
+ {const z=1.0,b=(h0,y0,y1,h1,m)=>{const g=new THREE.CylinderGeometry(h1,h0,y1-y0,8);g.translate(c,(y0+y1)/2,z);put(g,m)};b(.12,2.2,2.72,.13,wood);b(.13,2.72,2.98,.24,bronze);const f=new THREE.Mesh(new THREE.ConeGeometry(.15,.55,8),new THREE.MeshBasicMaterial({color:'#ffb52e'}));f.position.set(c,3.25,z);scene.add(f);const l=new THREE.PointLight('#ff9a4a',9,9,1.6);l.position.set(c,3.25,1.5);scene.add(l)}
+ // the wall beside the door, and what shows of its thickness
+ block(1.8*s,.3,.825,0,4.28);for(const y of[1.45,2.05,2.65,3.25,3.8])joint([1.5*s,y,.004],[2.1*s,y,.004]);
+ block(1.42*s,.08,.825,-.12,4.28,.08,-.12,wood);
+ {const g=new THREE.BoxGeometry(1.33,3.3,.1);g.translate(.675*s,.825+1.65,-.4);put(g,wood);const r=new THREE.TorusGeometry(.15,.02,8,24);r.translate(.23*s,2.02,-.3);put(r,bronze);
+  for(const[a,b]of[[1.2,2],[2.5,3.7]]){const p=new THREE.BoxGeometry(.72,b-a,.03);p.translate(.675*s,(a+b)/2,-.34);put(p,wood)}}}
+block(0,2.1,4.52,.3,5.5);block(0,2.1,4.28,0,4.52,2.1,.3,pale);block(0,2.1,5.12,.35,5.2,2.1,.35,pale);block(0,2.1,5.5,.3,5.62,2.1,.1); // frieze, sloping lintel, ledge, top
+block(0,1.42,4.12,-.12,4.28,1.42,-.12,wood);
+// the plaque: a frame open at the foot round a sunken field, and the emblem
+block(0,.92,4.56,.45,5.82,.92,.45,dark);block(0,.92,4.56,.55,4.68,.92,.55,stone,.45);for(const s of[-1,1])block(.74*s,.18,4.86,.55,5.62,.18,.55,stone,.45);block(0,.92,5.62,.55,5.82,.92,.55,stone,.45);
+for(const r of[.31,.205]){const g=new THREE.TorusGeometry(r,.022,8,48);g.translate(0,5.17,.47);put(g,bronze)}block(0,.04,4.77,.5,5.57,.04,.5,bronze,.45);
+[[1.94,.8],[2.1,1.1],[2.3,1.4],[2.5,1.7],[2.7,2]].forEach(([h,z],i)=>block(0,h,.825-.165*(i+1),z,.825-.165*i,h,z,i%2?stone:pale)); // steps
+{const g=new THREE.PlaneGeometry(16,9);g.rotateX(-Math.PI/2);g.translate(0,0,3);scene.add(new THREE.Mesh(g,dark))}
+scene.add(new THREE.HemisphereLight('#9fb4ff','#4a3a34',1.5));const sun=new THREE.DirectionalLight('#dfe6ff',1.1);sun.position.set(-5,8,9);scene.add(sun);
+const cam=new THREE.PerspectiveCamera(2*Math.atan(H/2/CAM.f)*180/Math.PI,W/H,.1,100),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.append(r.domElement);
+const turn=new OrbitControls(cam,r.domElement),aim=v=>{const c=CAM,look={title:[[c.x,c.y,c.z],[c.x-Math.sin(c.turn)*Math.cos(c.tilt)*9,c.y+Math.sin(c.tilt)*9,c.z-Math.cos(c.turn)*Math.cos(c.tilt)*9]],front:[[0,2.9,14],[0,2.9,0]],top:[[0,16,1.2],[0,0,1.1]],corner:[[-8,4,9],[0,2.6,0]]}[v];
+ cam.position.set(...look[0]);turn.target.set(...look[1]);turn.update();r.render(scene,cam)};
+const size=()=>{const w=innerWidth,h=innerHeight,s=Math.min(w/W,h/H);r.setPixelRatio(devicePixelRatio);r.setSize(W*s,H*s);r.domElement.style.margin=`${(h-H*s)/2}px ${(w-W*s)/2}px`;r.render(scene,cam)};
+addEventListener('resize',size);turn.addEventListener('change',()=>r.render(scene,cam));document.querySelectorAll('button').forEach(b=>b.onclick=()=>aim(b.dataset.v));aim('title');size();window.aim=aim;
+</script>
