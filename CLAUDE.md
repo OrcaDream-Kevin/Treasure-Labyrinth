@@ -197,10 +197,10 @@ The owner's design: not a building but a natural or semi-natural cave system. Th
 - **Runes** (`RUNES`, `rune`) float in the mouths: half transparent, muted colours, and half the bloom of the old symbols. They are Elder Futhark. Left out on purpose: othala, sowilo, algiz, tiwaz and
   eihwaz, which hate groups have taken up, and jera, which looked like one of them. Don't add them back.
 - **The number is carved into the floor** (`carve`) with see-through light and dark shapes, as the owner described. It is somewhat deeper than the inch they asked for, so that it can be read.
-  Its font, `Numerals`, is the ten digits of Caesar Dressing, whose straight strokes go with the runes. Claude chose it; the owner had only asked for a new one.
+  Its font, `Numerals`, is the ten digits of Texturina, which the owner chose from sixteen.
 - **Floor decorations** (`DECOR`, `DRAW`, `scatter`): 3 to 7 to a room, each with a seed for its size, turn and variety. The owner calls the present ones "common", so rarer ones may follow: skull (three
   orientations), long bones (the same), stain, stone (four versions), pile of small stones, scrape, mushrooms (four varieties). To add one, give it a name in `DECOR` and a drawing in `DRAW`.
-- The owner has more ideas for the shapes of the mouths and means to redraw the tunnels. To send them something to draw on: a room or hallways with a plain stone colour and no decorations, at twice the size.
+- The owner is going to draw some mouths, and the glow as they want it. To send them something to draw on: a room or hallways with a plain stone colour and no decorations, at twice the size.
 - **The hallways** are the same stone, in six styles (`KINDS`) that are all nearly straight: at most a narrow point or something that juts in a little, enough to tell them apart. Each may be flipped, and
   `at` says how far along the feature is. **The wizard must never have to change course to get round anything.** `hallX` is the middle.
 - **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
@@ -335,8 +335,9 @@ detailed than that picture, more detailed than the wizards. They called the resu
 - `gold` draws the title: chiselled gold letters in Cinzel at 700 (the owner tried 900 and disliked its wide strokes, the E above all), lit by the torch from the lower right and the sky
   from the upper left. It flickers, and firelight runs across it every seven seconds. The owner likes both the gold and the letters.
 - The emblem over the door is the sign of the Minotaur, a rune-like symbol the owner designed (`EMBLEM`, in the pixels of their drawing; also in `tools/title-3d.html`). It has the raised golden look
-  of the circle and bar it replaced. They have not yet said what its parts mean.
-- The fonts are declared after this script, so the lettering is drawn again once the page has loaded.
+  of the circle and bar it replaced. It is three runes joined into a triangle. Claude reads them as
+  mannaz (man) on the left, uruz (the aurochs, a wild bull) on the right and thurisaz (giant, thorn) at the foot; the owner has confirmed the three runes, but not yet which.
+- The page stays black until the fonts are ready (the event `fontsin`, the class `ready` on `#stage`) and then fades in, because the lettering used to jump from one font to another.
 
 ## The opening cutscene
 
@@ -344,7 +345,7 @@ It plays in single player on "Enter Labyrinth" and again on "Enter again" after 
 go straight to their rooms. The run begins only when the cutscene ends (`start`), so the Minotaur's clock is not running. About 27 seconds:
 
 1. Fade to black (.5 s), then 2 seconds of black, with the Skip button from the first moment of it. Space, either Enter or a click on it skips: half a
-   second to black, half a second into the first room. Esc goes back to the title.
+   second to black, half a second into the first room. The game's canvas still holds the last run, so it must stay covered until then. Esc goes back to the title.
 2. The words appear one at a time, in quotation marks, with a rumble for each syllable (`rumble`), shaped by its vowel but not understandable.
 3. A crack, and the doors open outward: 20 degrees in half a second, then on in seven lurches to 75 over four seconds, with one low, constant rumble (`grind`;
    creaks that followed the lurches sounded like laughter). The words fade in .2 s, and the wizard's name appears in the bottom left corner, where it stays for the whole run.
@@ -370,7 +371,7 @@ rebuilt. The doors' sound is still not right, but is left for that rebuilding. C
 
 How it is kept fast: see the comments above `gapAt` in `opening`. In short, three finished paintings are blended, only the doorway is put together for each frame, and the
 light is worked out a little at a time while the title screen is up. The rest is painted during the black, which lasts longer if a slow machine needs it.
-The wizard is drawn at two sizes and scaled, and once more in full light for the close-up (`portraitOf`), which has finished paintings of its own (`set.near`).
+The wizard is drawn at two sizes and scaled (one melts into the other, and the thinnest lines of the face are the same in both (`fine`), because the eyes used to grow suddenly), and once more in full light for the close-up (`portraitOf`), which has finished paintings of its own (`set.near`).
 `intro.step(seconds)` moves it by hand, which is how to film it frame by frame.
 
 The Minotaur is a set of joints in `POSES`, blended from one pose to the next, so new movements only need new poses. He is only drawn from the front. The one in the rooms
@@ -473,6 +474,8 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 **The statues will be replaced by portraits**, so disregard any flaws in them. The spider and the Minotaur will be rebuilt from the ground up.
 The treasure and the pedestal are also still in their raw first form. The title screen and the wizards are close to final, and set the standard.
 
+**Next, says the owner:** the treasures and the pedestal; their drawings of cave entrances, and of the glow inside them.
+
 **Now:** the caves, in their second version (the owner likes the style, how the walls join, and the light in the hallways) and still being adjusted by eye, with more random variety to come. Also open: the meadow and the 33-treasure cutscene do not have the title screen's
 proportions yet, the owner's sketch of the opening cutscene's mountains, and the lore paragraph, with the short story behind it.
 
@@ -487,6 +490,8 @@ Wizards, a to-do list from the owner, who is stepping away from character design
 - A pulsing orb of energy in the hand, as the 1 in 20 held item.
 - Many more titles (`Y`). The owner curates the list.
 - A fourth ordinary hat, which the owner is still thinking of.
+
+- Reptile eyes that give off a faint light: three strengths were shown to the owner, who has not chosen yet.
 
 Everything else raised by the owner and not yet built:
 
