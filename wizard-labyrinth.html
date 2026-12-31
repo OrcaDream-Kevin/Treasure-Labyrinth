@@ -335,7 +335,7 @@ const LANTERN_FIST=[[28,-32.4],[25.6,-32.2],[24.5,-29.6],[23.4,-27],[23.2,-23.6]
 // a plain cylinder from one end to the other: black, or light gray for a wizard whose robe is too dark to show it
 const DARK_ROBE=.2;
 function brightness(robe){const[h,p,q]=(robe.match(/[\d.]+/g)||[0,0,0]).map(Number);if(!robe.startsWith('hsl'))return 0;const l=q/100,a=p/100*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return f(0)*.3+f(8)*.59+f(4)*.11}
-function wand(c,w,x1,y1,x2,y2){const dark=brightness(w.robe)<DARK_ROBE;if(dark&&pen){const L=Math.hypot(x2-x1,y2-y1),u=INNER/L;line(c,[[x1-(x2-x1)*u,y1-(y2-y1)*u],[x2+(x2-x1)*u,y2+(y2-y1)*u]],'#000',1.9+INNER*2)}line(c,[[x1,y1],[x2,y2]],dark?'#c9c9cc':'#000',1.9)}
+function wand(c,w,x1,y1,x2,y2){const dark=brightness(w.robe)<DARK_ROBE;if(dark&&pen){const L=Math.hypot(x2-x1,y2-y1),u=INNER/L;line(c,[[x1-(x2-x1)*u,y1-(y2-y1)*u],[x2+(x2-x1)*u,y2+(y2-y1)*u]],'#000',1.9+INNER*2)}line(c,[[x1,y1],[x2,y2]],dark||w.pale?'#c9c9cc':'#000',1.9)}
 // the staff stands in the viewer's left hand; its crook holds a gem
 const STAFF_SHAPE=[[-31.3,-93.2],[-33,-92],[-36.4,-90.6],[-37.8,-89.4],[-38.4,-88.4],[-39.7,-84],[-35.2,-74.4],[-34,-59.2],[-33.3,-47.2],[-32.8,-28.6],[-32.6,-20.8],[-30.2,3.8],[-29.1,5],[-28.3,5.4],[-27.7,4.6],[-27.6,1.8],[-29.3,-24],[-29.7,-33.6],[-30,-54.6],[-30.6,-72.8],[-30.2,-77.8],[-29.1,-84.6],[-32,-83.6],[-33.3,-81.6],[-34.9,-80.4],[-35.8,-82.4],[-36.6,-86.4],[-34.6,-89],[-34.1,-89.4],[-31.5,-89.2],[-31,-89.8]];
 const GRAIN=[[[-36.9,-88.2],[-38,-84],[-34.6,-76],[-33.4,-68]],[[-32.6,-77.6],[-31.9,-71],[-31.8,-62]],[[-33,-60],[-32.3,-50],[-32.2,-43]],[[-31,-52],[-30.8,-40],[-30.7,-34]],[[-31.3,-20],[-30.3,-11],[-29.6,-4]]];
@@ -428,16 +428,16 @@ const lanternFist=(c,w)=>relief(c,rounded(c,LANTERN_FIST.map(([x,y])=>[w.left?-x
 // soft light: three nested strips fading outwards from a line; a and b are the half-widths at its ends
 function glow(c,[x1,y1],[x2,y2],a,b){for(const k of[1,.65,.3])poly(c,[[x1-a*k,y1],[x1+a*k,y1],[x2+b*k,y2],[x2-b*k,y2]],'#ffffff06')}
 const SINK=8; // how far the body sinks when sitting; the hem and feet stay on the ground
-function robe(c,w,front,up,sit){
+function robe(c,w,front,up,sit,hold){
  const plain=w.name==TSUUL.name,half=sit?31:24,floor=sit?-SINK:0,item=w.item,holding=!sit&&(item==WAND||!up&&(item==STAFF||item==LANTERN)),s=w.left?-1:1,mir=p=>p.map(([x,y,a,b,turn])=>a===undefined?[x*s,y]:[x*s,y,a,b,(turn||0)*s]),grip=(item==LANTERN?1:-1)*(front?1:-1)*s; // grip: which hand has it
  const rise=half*2/3*Math.tan(10*Math.PI/180);
  // the hem is three equal segments, the outer two slanting up 10 degrees
  const body=[[-13,-55],[13,-55],[half,floor-rise],[half/3,floor],[-half/3,floor],[-half,floor-rise]];
  // each arm: at(t,k) is a point t of the way along the sleeve and k across it, towards its shaded side
- const arms=[-1,1].map(d=>{const S=[d*13,-48],E=up?[d*34,-92]:sit?[d*36.2,-30]:[d*27,-28],u=[E[0]-S[0],E[1]-S[1]],L=Math.hypot(...u),side=up?-1:d; // underneath, or on the left when raised
-  const at=(t,k)=>[S[0]+u[0]*t-u[1]/L*side*k,S[1]+u[1]*t+u[0]/L*side*k],o=d<0?5.5:-5.5; // o: the outer side when raised
+ const arms=[-1,1].map(d=>{const R=hold&&d==grip,S=[d*13,-48],E=R?[d*31.5,-58]:up?[d*34,-92]:sit?[d*36.2,-30]:[d*27,-28],u=[E[0]-S[0],E[1]-S[1]],L=Math.hypot(...u),side=up?-1:R?(d<0?-1:1):d; // underneath, or on the left when raised
+  const at=(t,k)=>[S[0]+u[0]*t-u[1]/L*side*k,S[1]+u[1]*t+u[0]/L*side*k],o=R||d<0?5.5:-5.5; // o: the outer side when raised
   // the sleeve, with a sloping shoulder at its base, or an underarm running into the robe when raised
-  const sleeve=up?[[d*8,-50],at(.12,-o),at(1,-o),at(1,o),at(.14,o),[d*18.2,-44],[d*16.6,-37],[d*9,-40]]
+  const sleeve=up||R?[[d*8,R?-56:-50],at(.12,-o),at(1,-o),at(1,o),at(.14,o),[d*18.2,-44],[d*16.6,-37],[d*9,-40]]
    :[[d*9,-56.2],[d*14.6,-54.8],at(.09,-5.5),at(1,-5.5),at(1,5.5),at(.12,5.5),[d*8,-46]];
   // the hand: palm out when raised or resting, the back of it when hanging
   const h=up?{x:d*36.8,y:-95.9,dir:[d*.5,-.866],thumb:d}:sit?{x:d*41.2,y:-26.9,dir:[d*.74,.673],thumb:d}:{x:d*29.2,y:-25.4,dir:[d*.46,.888],thumb:-d};
@@ -461,7 +461,7 @@ function robe(c,w,front,up,sit){
   else if(!up){edging(c,()=>path(c,sleeve));part(c,'sleeve',sleeve,d*20)}
   poly(c,sleeve,w.robe);
   if(!plain){poly(c,up&&d<0?[[-16.6,-37],[-18.2,-44],at(.14,5.5),at(1,5.5),at(1,0),at(.3,0),[-12.9,-38.4]]:[at(.27,5.5),at(.4,0),at(1,0),at(1,5.5)],SHADE);
-   if(d<0&&!up)poly(c,[at(.09,-5.5),at(.4,-3.7),at(1,-3.7),at(1,-5.5)],SHADE); // outside edge
+   if(d<0&&!up&&!(hold&&d==grip))poly(c,[at(.09,-5.5),at(.4,-3.7),at(1,-3.7),at(1,-5.5)],SHADE); // outside edge
    if(d>0)for(const k of[1,.65,.3])poly(c,[at(.2,-4.4-.6*k),at(1,-5.5),at(1,Math.min(0,-4.4+5.2*k)),at(.2,-4.4+.6*k)],'#ffffff07')} // soft light on the lit half only
   if(front&&!up&&!sit){c.beginPath();open(4.4);c.fillStyle=w.robe;c.fill();if(!plain){c.fillStyle=SHADE;c.fill()}} // looking into the sleeve
   if(!front&&!plain){c.save();c.beginPath();open(6.2);c.clip();poly(c,[at(.8,-9),at(1.5,-9),at(1.5,9),at(.8,9)],w.robe); // the rounded end, seen from behind
@@ -470,13 +470,14 @@ function robe(c,w,front,up,sit){
   if(front&&!has)hand(c,w,h,up||sit);
   if(has&&front){
    if(item==LANTERN)lanternFist(c,w);
-   if(item==WAND&&!up){relief(c,rounded(c,mir(WAND_FIST)),w.skin,1.3,-1.1,true)} // the wand itself comes after the hood, see wizard()
-   if(item==WAND&&up){ // the fingers and thumb close over it
+   if(hold){c.save();if(item==STAFF)c.translate(-5.5*s,-34);else{const X=-35.8*s;c.translate(0,33);c.translate(X,-94.6);c.rotate(-1.255*s);c.translate(-X,94.6)}}
+   if(item==WAND&&!up&&!hold){relief(c,rounded(c,mir(WAND_FIST)),w.skin,1.3,-1.1,true)} // the wand itself comes after the hood, see wizard()
+   if(item==WAND&&(up||hold)){ // the fingers and thumb close over it
     relief(c,ovals(c,mir([[-35.8,-94.6,3.9,5.8,-.5]])),w.skin,.9,-1.1,true);wand(c,w,-36.2*s,-94.2,-11.9*s,-121.3);
     c.save();ovals(c,mir([[-35.8,-94.6,3.9,5.8,-.5]]))(0,0);c.clip();oval(c,-37.2*s,-97,4.6,2.8,w.skin);oval(c,-37.2*s,-97,4.6,2.8,SHADE);c.restore();
     relief(c,ovals(c,mir([[-36.9,-98.4,4.5,2.7,-.32]])),w.skin,.5,-.6,true);relief(c,ovals(c,mir([[-32.3,-97,1.45,3.3,-.1]])),w.skin,.6,-.2,true)}
    if(item==STAFF){relief(c,rounded(c,mir([[-31,-30.4],[-28,-30.6],[-25.4,-29.4],[-24.4,-26],[-26.6,-23.4],[-31,-22.6]])),w.skin,.3,-1.1,true);staff(c,w,0,0,0,s);
-    relief(c,ovals(c,mir([[-30.5,-28.8,1.75,1.3,-.5]])),w.skin,.5,-.5,true);relief(c,ovals(c,mir([[-32.6,-25.6,1.65,3,0]])),w.skin,.7,-.6,true)}}}
+    relief(c,ovals(c,mir([[-30.5,-28.8,1.75,1.3,-.5]])),w.skin,.5,-.5,true);relief(c,ovals(c,mir([[-32.6,-25.6,1.65,3,0]])),w.skin,.7,-.6,true)}if(hold)c.restore()}}
  if(!plain&&front&&w.hat!='hood'&&!bushy(w))for(const dark of[true,false])for(const d of[-1,1]){ // pointed collar, over the bar, with its own shadow
   const flap=[[0,-55],[d*12.5,-57],[d*13.6,-53.5],[d*10.5,-41],[0,-49.8]];
   if(dark){c.save();c.beginPath();for(let m of[body,...arms.map(a=>a.sleeve)]){ // all wound the same way, or overlaps would cancel out
@@ -714,11 +715,11 @@ function figure(c,w,front,up,pose){sil={};
  c.save();c.scale(HEAD_W,1);
  if(front&&!hood&&len>1)hair(null,BEHIND[len],BEHIND_PAINT[len],FALL_EDGE);
  c.restore();
- robe(c,w,front,up,pose.sit);
+ robe(c,w,front,up,pose.sit,pose.hold);
  c.save();c.scale(HEAD_W,1); // head, hair, face and hat
  if(w.hat=='crown'&&!front){c.save();fit(c,w);fancyCrown(c,GOLD_FAR,FAR_SHADE,'#ffffff70',false);c.restore()} // far side of the crown, hidden by the head
  if(hood&&front)flat(()=>hoodSides(c,w,up,pose.sit));
- if(w.item==WAND&&front&&!up&&!pose.sit){const s=w.left?-1:1;flat(()=>wand(c,w,-26.2*s,-23.8,-4*s,-6.9))} // over the bar of a hooded robe
+ if(w.item==WAND&&front&&!up&&!pose.sit&&!pose.hold){const s=w.left?-1:1;flat(()=>wand(c,w,-26.2*s,-23.8,-4*s,-6.9))} // over the bar of a hooded robe
  if(pose.sit)flat(()=>lap(c,w,-SINK));
  c.save();if(w.hat=='pointy'){c.beginPath();c.rect(-40,-79+HAT_DROP,80,120);c.clip()}head(c,w,front,cast);c.restore();
  if(!front){c.save();c.scale(1/HEAD_W,1);collarBack(c,w,up);c.restore()}
@@ -795,8 +796,8 @@ const kept=new WeakMap(),lanternLines=new Map();
 const tight=[-48,-138,96,152],roomy=[-94,-138,188,176]; // left, top, width and height, in the wizard's own units
 function sheetFor(k,[l,t,w,h]){const x0=Math.round(l*k),y0=Math.round(t*k),x=newSheet(Math.ceil(w*k),Math.ceil(h*k));x.setTransform(k,0,0,k,-x0,-y0);return{x,l:x0/k,t:y0/k,w:x.canvas.width/k,h:x.canvas.height/k,canvas:x.canvas}}
 function picture(w,k,front,up,pose){let mine=kept.get(w);if(!mine)kept.set(w,mine=new Map());
- const key=[k.toFixed(2),front?1:0,up?1:0,pose.sit?1:0,pose.shut?1:0,pose.still?1:0,pose.light?1:0,pose.drop||0,pose.box||0].join();if(mine.has(key))return mine.get(key);if(mine.size>9)mine.clear();
- const box=pose.box||(up||pose.sit?roomy:tight),whole=sheetFor(k,box),under=sheetFor(k,box),bare=pose.still;pen=0; // statues have no outlines
+ const key=[k.toFixed(2),front?1:0,up?1:0,pose.sit?1:0,pose.shut?1:0,pose.still?1:0,pose.light?1:0,pose.drop||0,pose.box||0,pose.hold?1:0].join();if(mine.has(key))return mine.get(key);if(mine.size>9)mine.clear();
+ const box=pose.box||(up||pose.sit||pose.hold?roomy:tight),whole=sheetFor(k,box),under=sheetFor(k,box),bare=pose.still;pen=0; // statues have no outlines
  const held=w.item==LANTERN&&front&&!up&&!pose.sit;let shade=null;gemSheet=w.item==STAFF&&!bare?sheetFor(k,box):null;
  if(!bare){tracing=true;figure(under.x,w,front,up,pose);tracing=false;stamp(whole.x,ring(solid(under.canvas),OUTER*k).canvas);pen=INNER*k}
  if(held&&pose.light&&!pose.box){shade=sheetFor(k,box);const m=shade.x.getTransform();shade.x.setTransform(1,0,0,1,0,0);shading={x:shade.x,k,m,side:w.left?-1:1,X:m.a*(w.left?-1:1)*27.7+m.e,Y:m.d*-10+m.f}}
@@ -963,11 +964,12 @@ function hud(ms){const on=!!W&&!M&&['room','fade','halls','out','mino'].includes
  if(n!=shown.n){shown.since=n==shown.n+1?ms:-1e9;shown.n=n;shown.still=false}
  if(!shown.still){const u=Math.min(1,(ms-shown.since)/450);heap(px,k,u);shown.still=u==1}}
 // the head and shoulders are as tall as the row, and a hat rises above it, so that every face is the same size. The face is over the middle (`mid`) of the name.
-// What they carry at their side would be cut off, so only a staff is shown
-function bust(c,w,px,k,mid){const CX=80,CUT=102,sheet=(s,who)=>{const q=document.createElement('canvas'),x=q.getContext('2d');q.width=CX*2*s;q.height=150*s;x.scale(s,s);wizard(x,who,CX,145,1,true,false,0,{noShadow:true});return q},bare={...w,item:EMPTY};
+// They hold up their wand or staff; the wand is light gray here, because black would vanish against the dark (`pale`). `pose.hold`: one arm raised
+function bust(c,w,px,k,mid){const CX=80,CUT=102,sheet=(s,who)=>{const q=document.createElement('canvas'),x=q.getContext('2d');q.width=CX*2*s;q.height=150*s;x.scale(s,s);wizard(x,who,CX,145,1,true,false,0,{noShadow:true,hold:who.item!=EMPTY});return q},bare={...w,item:EMPTY};
  const s=sheet(2,{...bare,hat:'none'}),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let i=3;while(d[i]<200)i+=4;
- const q=k/(CUT-Math.floor(i/4/s.width)/2+1),f=sheet(q,w.item==STAFF?w:bare),H=Math.round(CUT*q),one=px/k;c.width=f.width;c.height=H;const x=c.getContext('2d');x.drawImage(f,0,0);
- const a=x.getImageData(0,0,c.width,H).data;let r=0;for(let y=0;y<H;y+=2)for(let X=c.width-1;X>r;X--)if(a[(y*c.width+X)*4+3]>200)r=X;
+ const q=k/(CUT-Math.floor(i/4/s.width)/2+1),f=sheet(q,w.item==STAFF||w.item==WAND?{...w,pale:true}:bare),H=Math.round(CUT*q),one=px/k;c.width=f.width;c.height=H;const x=c.getContext('2d');x.drawImage(f,0,0);
+ const a=x.getImageData(0,0,c.width,H).data;let r=0,l=c.width;for(let y=0;y<H;y+=2){for(let X=c.width-1;X>r;X--)if(a[(y*c.width+X)*4+3]>200)r=X;for(let X=0;X<l;X++)if(a[(y*c.width+X)*4+3]>200)l=X}
+ mid=Math.max(mid,(CX*q-l)*one+8-$('hud').offsetLeft); // under a very short name, a wand would reach past the edge of the screen
  c.style.width=c.width*one+'px';c.style.height=H*one+'px';c.style.left=mid-CX*q*one+'px';const h=$('hoard').style;h.left=mid+(r-CX*q)*one+px*.05+'px';h.height=px+'px'}
 // `u`: how far the newest piece has come, from 0 to 1. It drops the last bit of the way
 function heap(px,k,u){const c=$('hoard'),x=c.getContext('2d'),q=k/180;c.width=300*q;c.height=k;x.setTransform(q,0,0,q,0,0);const at=[];HEAP.forEach((n,row)=>{for(let i=0;i<n;i++)at.push([28+(i+(8-n)/2)*30,155-row*24.5])});
@@ -2028,7 +2030,11 @@ function shadows(c,z,fire){const p=new Path2D();let far=0;for(const t of TORCHES
 // ---- the Minotaur
 const P=bull.POSES,over=(a,b,m)=>bull.blend(P[a],P[b],m);
 // where he is and what he is doing, m seconds after he lets go
-function beastAt(m){if(m<LANDS){const y=HIGH-PULL*m*m/2;return{y,z:ZM,p:over('fall','reach',ease(clamp((m-LANDS+.42)/.38)))}}
+// his joints move five times a second, while his place in space stays smooth. Every key pose keeps its own moment, so the time between two of them is cut into equal parts of about a fifth of a second
+const KEYS=[0,LANDS-.04,LANDS+.1,LANDS+.66,RISE,UP,SNORT,SNORT+.3,MARCH];for(let i=0;i<14;i++)KEYS.push(MARCH+(i+.44)*STEP,MARCH+(i+1)*STEP);
+const held=m=>{let i=KEYS.length-1;while(i>0&&KEYS[i]>m)i--;if(i==KEYS.length-1)return m;const a=KEYS[i],d=KEYS[i+1]-a,n=Math.max(1,Math.round(d*5));return a+Math.floor((m-a)/d*n+1e-6)*d/n};
+const beastAt=m=>({...smoothly(m),p:smoothly(held(m)+1e-4).p});
+function smoothly(m){if(m<LANDS){const y=HIGH-PULL*m*m/2;return{y,z:ZM,p:over('fall','reach',ease(clamp((m-LANDS+.42)/.38)))}}
  const l=m-LANDS;if(l<.1)return{y:0,z:ZM,p:over('reach','land',1-(1-l/.1)**2)};if(m<RISE)return{y:0,z:ZM,p:over('land','squat',ease(clamp((l-.16)/.5)))};
  const u=ease(clamp((m-RISE)/2)),g=ease(clamp((m-RISE-1.05)/.95)),p=bull.blend(over('squat','stand',u),P.grip,0),up=over('stand','grip',g);p.elbow=[bull.blend({e:p.elbow[0]},{e:up.elbow[0]},g).e,p.elbow[1]];p.hand=[bull.blend({e:p.hand[0]},{e:up.hand[0]},g).e,p.hand[1]];
  const breath=m>SNORT-.25&&m<MARCH?Math.sin(clamp((m-SNORT+.25)/.25)*Math.PI/2)*Math.exp(-Math.max(0,m-SNORT-.1)*6):0; // the chest fills before the snort, and the head drops with it

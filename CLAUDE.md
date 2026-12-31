@@ -145,8 +145,7 @@ someone celebrates a treasure.
 
 **The corner of the screen** (single player, `hud`; not in the endings): the wizard's name where the opening cutscene put it, their bust above it (`bust`), with the middle of the face over
 the middle of the name, and beside that their treasure in a heap (`heap`), which 33 pieces complete. The bust without its hat is a fifth of the screen tall, so every face is the same size and hats rise
-above. A staff shows in the bust; a wand or lantern would be cut off, so they do not. The heap may cover part of the left hallway. The owner's idea, still being adjusted by eye: they are wondering
-whether the wizard should hold up their wand or staff there, and have been shown a mockup.
+above. They hold up their wand (30 degrees from vertical, away from the head, and light gray, since black would vanish) or staff; a lantern is not shown. The heap may cover part of the left hallway.
 
 **Endings** (single player):
 - Fewer than 33 treasures: the meadow. The wizard sits under the oak, treasure scatters, sleep, fade.
@@ -347,8 +346,8 @@ The wizard is drawn at two sizes and scaled, and once more in full light for the
 
 The Minotaur is a set of joints in `POSES`, blended from one pose to the next, so new movements only need new poses. He is only drawn from the front. The one in the rooms
 (`minotaur`, `axe`) is still the old drawing.
-The owner feels that his smooth movement clashes with the simpler game, as if he came from another film, and is trying out a version whose joints move at 5 frames a second while he travels smoothly
-(a mockup only, not in the game). To look at him: `python3 tools/draw.py minotaur out.png`.
+His joints move at 5 frames a second (`held`, `KEYS`) while he travels smoothly: his smooth movement clashed with the simpler game, as if he came from another film. Every key pose keeps its own moment.
+The owner kept all his joints, because the articulation makes him especially threatening. They call the cutscene done for now. To look at him: `python3 tools/draw.py minotaur out.png`.
 
 The set is laid out in three dimensions (1 unit = a wizard's height) and projected. `opening.paint(k,{deg,lit})`
 paints it with the doors open to any angle and the hallway's torches on or off, and works out the light for every point;
