@@ -143,9 +143,10 @@ until the screen changes.
 unchosen spider hall gets falling dust and a spider that slides halfway down. Everyone freezes while
 someone celebrates a treasure.
 
-**The corner of the screen** (single player, `hud`; not in the endings): the wizard's name where the opening cutscene put it, their bust above it, a fifth of the screen tall (`bust`; less on upright
-phones, to stay clear of the room), and beside that their treasure in a heap (`heap`), which 33 pieces complete. A staff shows in the bust; a wand or lantern would be cut off, so they do not.
-The owner's idea, still being adjusted by eye.
+**The corner of the screen** (single player, `hud`; not in the endings): the wizard's name where the opening cutscene put it, their bust above it (`bust`), with the middle of the face over
+the middle of the name, and beside that their treasure in a heap (`heap`), which 33 pieces complete. The bust without its hat is a fifth of the screen tall, so every face is the same size and hats rise
+above. A staff shows in the bust; a wand or lantern would be cut off, so they do not. The heap may cover part of the left hallway. The owner's idea, still being adjusted by eye: they are wondering
+whether the wizard should hold up their wand or staff there, and have been shown a mockup.
 
 **Endings** (single player):
 - Fewer than 33 treasures: the meadow. The wizard sits under the oak, treasure scatters, sleep, fade.
@@ -166,7 +167,7 @@ windows; Esc also closes the screen. Merlin the Top Dog (MER, 3^15) is there fro
 
 **Multiplayer.** Up to 14 players on one machine, each with three keys. Choosing a wizard takes two
 presses. Desktop only: the owner said to disregard local multiplayer on mobile. Single player must
-work on desktop and mobile.
+work on desktop and mobile. The app will run in landscape, so always assume that; the upright phone layout (`tall`) needs no more work.
 
 - Default schemes: A S D, J K L, the arrows, Num 1 2 3. All four also work in single player.
 - Key setup: conflicting keys pulse red and block starting. Clicking a square only highlights it.
@@ -345,7 +346,9 @@ The wizard is drawn at two sizes and scaled, and once more in full light for the
 `intro.step(seconds)` moves it by hand, which is how to film it frame by frame.
 
 The Minotaur is a set of joints in `POSES`, blended from one pose to the next, so new movements only need new poses. He is only drawn from the front. The one in the rooms
-(`minotaur`, `axe`) is still the old drawing. To look at him: `python3 tools/draw.py minotaur out.png`.
+(`minotaur`, `axe`) is still the old drawing.
+The owner feels that his smooth movement clashes with the simpler game, as if he came from another film, and is trying out a version whose joints move at 5 frames a second while he travels smoothly
+(a mockup only, not in the game). To look at him: `python3 tools/draw.py minotaur out.png`.
 
 The set is laid out in three dimensions (1 unit = a wizard's height) and projected. `opening.paint(k,{deg,lit})`
 paints it with the doors open to any angle and the hallway's torches on or off, and works out the light for every point;

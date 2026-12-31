@@ -38,7 +38,7 @@ button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #
 #iwords{left:50%;top:50%;width:min(92%,calc(76*var(--u)));margin:0;transform:translate(-50%,-50%);font-size:max(26px,calc(4*var(--u)));line-height:1.45;font-weight:600;color:#f3e3c3;text-shadow:0 0 .7em #b9762a66;text-wrap:balance}#iwords b{display:inline-block;font-weight:inherit}#iwords span{opacity:0}
 #iname,#hname{font-size:max(14.25px,calc(2.115*var(--u)));line-height:1.35;font-weight:600;color:#fab229;text-shadow:0 2px 4px #000,0 0 12px #000}#iname{left:calc(3.75*var(--u));bottom:calc(5*var(--vh));opacity:0}
 /* the same name in the same place during play, with the wizard's bust above it and their treasure beside that */
-#hud{--u:min(calc(1*var(--vw)),calc(1.7778*var(--vh)));--tall:calc(20*var(--vh));position:fixed;left:calc(3.75*var(--u));bottom:calc(5*var(--vh));pointer-events:none;visibility:hidden}#hud.on{visibility:visible}#hrow{display:flex;align-items:flex-end;height:var(--tall);margin-bottom:calc(.6*var(--vh));opacity:0}#hud.on #hrow{opacity:1;transition:opacity .6s}#hrow canvas{height:100%;flex:none}
+#hud{--u:min(calc(1*var(--vw)),calc(1.7778*var(--vh)));--tall:calc(20*var(--vh));position:fixed;left:calc(3.75*var(--u));bottom:calc(5*var(--vh));pointer-events:none;visibility:hidden}#hud.on{visibility:visible}#hrow{position:relative;height:var(--tall);margin-bottom:calc(.6*var(--vh));opacity:0}#hud.on #hrow{opacity:1;transition:opacity .6s}#hrow canvas{position:absolute;bottom:0}
 #iskip{right:calc(3.75*var(--u));bottom:calc(5*var(--vh));display:flex;align-items:center;gap:10px;font-size:20px;line-height:1;padding:11px 18px 10px 14px;color:#d9ccb4;background:#1c1713d9;border:1px solid #8a7a66;border-bottom-width:5px;border-radius:7px}#iskip:active{border-bottom-width:2px;margin-bottom:3px}
 #stage.tall :is(#iname,#hname){font-size:clamp(15.75px,calc(4.8*var(--vw)),33px)}#stage.tall :is(#iname,#hud){left:24px;bottom:calc(7*var(--vh))}#stage.tall #hud{--tall:calc(14.5*var(--vh))}#stage.tall #iskip{right:24px}#stage.tall #iwords{font-size:clamp(24px,calc(7*var(--vw)),48px)}
 :is(#title,#intro):not([hidden])~#mute{position:fixed;top:14px;right:14px}#wrap:has(#scores:not([hidden])) #title{visibility:hidden}
@@ -958,16 +958,17 @@ let pending;
 const HEAP=[8,7,6,5,4,3]; // how many pieces lie in each layer, from the bottom: 33 in all
 let shown={};
 function hud(ms){const on=!!W&&!M&&['room','fade','halls','out','mino'].includes(W.state),e=$('hud');e.classList.toggle('on',on);if(!on){shown.w=null;return}
- const px=$('hrow').offsetHeight,k=px*STAGE.scale*(devicePixelRatio||1),n=W.hoard.length;
- if(shown.w!==W.w||shown.k!==k){shown={w:W.w,k,n,since:-1e9};$('hname').textContent=W.w.name;bust($('bust'),W.w,px,k);heap(px,k,1);return}
+ const px=$('hrow').offsetHeight,k=px*STAGE.scale*(devicePixelRatio||1),n=W.hoard.length;if(shown.w!==W.w)$('hname').textContent=W.w.name;const wide=$('hname').offsetWidth;
+ if(shown.w!==W.w||shown.k!==k||shown.wide!=wide){shown={w:W.w,k,n,wide,since:-1e9};bust($('bust'),W.w,px,k,wide/2);heap(px,k,1);return}
  if(n!=shown.n){shown.since=n==shown.n+1?ms:-1e9;shown.n=n;shown.still=false}
  if(!shown.still){const u=Math.min(1,(ms-shown.since)/450);heap(px,k,u);shown.still=u==1}}
-// the bust fills its height whatever is on the wizard's head. What they carry at their side would be cut off, so only a staff is shown
-function bust(c,w,px,k){const sheet=(s,who)=>{const q=document.createElement('canvas'),x=q.getContext('2d');q.width=160*s;q.height=150*s;x.scale(s,s);wizard(x,who,80,145,1,true,false,0,{noShadow:true});return q},bare={...w,item:EMPTY};
- const s=sheet(2,bare),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let i=3;while(d[i]<200)i+=4;
- const top=Math.floor(i/4/s.width)/2-1,span=Math.max(60,102-top),q=k/span,f=sheet(q,w.item==STAFF?w:bare),H=Math.round(k),a=f.getContext('2d').getImageData(0,Math.round(top*q),f.width,H).data;
- let l=f.width,r=0;for(let y=0;y<H;y+=2)for(let x=0;x<f.width;x++)if(a[(y*f.width+x)*4+3]>200){l=Math.min(l,x);r=Math.max(r,x)}
- const m=Math.round(12*q);c.width=r-l+2*m;c.height=H;c.style.margin=`0 ${-m*px/k}px`;c.getContext('2d').drawImage(f,l-m,Math.round(top*q),c.width,H,0,0,c.width,H)}
+// the head and shoulders are as tall as the row, and a hat rises above it, so that every face is the same size. The face is over the middle (`mid`) of the name.
+// What they carry at their side would be cut off, so only a staff is shown
+function bust(c,w,px,k,mid){const CX=80,CUT=102,sheet=(s,who)=>{const q=document.createElement('canvas'),x=q.getContext('2d');q.width=CX*2*s;q.height=150*s;x.scale(s,s);wizard(x,who,CX,145,1,true,false,0,{noShadow:true});return q},bare={...w,item:EMPTY};
+ const s=sheet(2,{...bare,hat:'none'}),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let i=3;while(d[i]<200)i+=4;
+ const q=k/(CUT-Math.floor(i/4/s.width)/2+1),f=sheet(q,w.item==STAFF?w:bare),H=Math.round(CUT*q),one=px/k;c.width=f.width;c.height=H;const x=c.getContext('2d');x.drawImage(f,0,0);
+ const a=x.getImageData(0,0,c.width,H).data;let r=0;for(let y=0;y<H;y+=2)for(let X=c.width-1;X>r;X--)if(a[(y*c.width+X)*4+3]>200)r=X;
+ c.style.width=c.width*one+'px';c.style.height=H*one+'px';c.style.left=mid-CX*q*one+'px';const h=$('hoard').style;h.left=mid+(r-CX*q)*one+px*.05+'px';h.height=px+'px'}
 // `u`: how far the newest piece has come, from 0 to 1. It drops the last bit of the way
 function heap(px,k,u){const c=$('hoard'),x=c.getContext('2d'),q=k/180;c.width=300*q;c.height=k;x.setTransform(q,0,0,q,0,0);const at=[];HEAP.forEach((n,row)=>{for(let i=0;i<n;i++)at.push([28+(i+(8-n)/2)*30,155-row*24.5])});
  for(let i=W.hoard.length;i--;){const[X,Y]=at[i%33],v=Math.sin((i+1)*127.1)*43758.5,z=(v-Math.floor(v)-.5)*.6,fresh=i==W.hoard.length-1&&u<1;x.save();x.translate(X,Y-(fresh?34*(1-u*u):0));x.rotate(z);x.scale(.62,.62);if(fresh)x.globalAlpha=Math.min(1,u*2.5);loot(W.hoard[i],0,0,x,'#000');x.restore()}}
