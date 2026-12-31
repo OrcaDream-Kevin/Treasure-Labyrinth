@@ -74,7 +74,7 @@ This has worked better than any description:
 | `wizard-workshop.html` | Art workshop where wizard parts were designed. **Now behind the game** (see Traps) |
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
 | `tests/smoke.py` | Headless browser check (see Testing) |
-| `tools/draw.py` | Draws random wizards, one wizard in every pose, the crown close up, the opening cutscene's hallway, or the view through its doors, as a large PNG |
+| `tools/draw.py` | Draws random wizards, one wizard in every pose, the crown close up, the opening cutscene's hallway, the view through its doors, or its Minotaur in every pose, as a large PNG |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
 | `CLAUDE.md` | These notes |
 
@@ -85,8 +85,8 @@ planned once features settle. Search by function name; line numbers move.
 
 There are four `<script>` blocks sharing one global scope. The first holds shared art, sound, records
 and single player. The second holds local multiplayer, the key setup, the keyboard handler for both
-modes and the debug bots. The third is the opening cutscene: its set (`opening`)
-and what happens there (`intro`). The fourth is the title screen's scene. These last two are wrapped up so that nothing else leaks out.
+modes and the debug bots. The third is the opening cutscene: its set (`opening`),
+its Minotaur (`bull`) and what happens there (`intro`). The fourth is the title screen's scene. These last two are wrapped up so that nothing else leaks out.
 
 **The split is not clean.** All the hallway code (`buildHalls`, `runGroup`, `stepHalls`, `swing`,
 `drawHalls`, `drawHallScene`) is in the second block, and single player depends on it, so a change
@@ -104,7 +104,7 @@ loaded.
 | Single player | `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
 | Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
-| Opening cutscene | `opening` (`paint`, `build`, `scene`, `blaze`, `flames`), `intro` (`play`, `step`, `draw`, `speech`, `doorsAt`, `walkAt`, `score`); `#intro` in the HTML |
+| Opening cutscene | `opening` (`paint`, `build`, `scene`, `blaze`, `flames`), `bull` (`POSES`, `draw`, `eyes`), `intro` (`play`, `step`, `draw`, `speech`, `doorsAt`, `walkAt`, `beastAt`, `beast`, `smoke`, `score`); `#intro` in the HTML |
 | Title screen | `entrance` (`paint`, `flames`, `gold`); the menu itself is HTML and CSS (`#title`, `#tmenu`) |
 | Records | `rec` (localStorage key `wizlab`), `score`, `askInitials`, `showScores`, `statue` |
 | Meadow ending | `startMeadow`, `meadow`, `paintMeadow`, `happyTune` |
@@ -298,7 +298,7 @@ detailed than that picture, more detailed than the wizards. They called the resu
 ## The opening cutscene
 
 It plays in single player on "Enter Labyrinth" and again on "Enter again" after a run (`enterLabyrinth` calls `intro.play`). The debug buttons
-go straight to their rooms. The run begins only when the cutscene ends (`start`), so the Minotaur's clock is not running. About 17 seconds:
+go straight to their rooms. The run begins only when the cutscene ends (`start`), so the Minotaur's clock is not running. About 27 seconds:
 
 1. Fade to black (.5 s), then 2 seconds of black, with the Skip button from the first moment of it. Space, either Enter or a click on it skips: half a
    second to black, half a second into the first room. Esc goes back to the title.
@@ -307,17 +307,24 @@ go straight to their rooms. The run begins only when the cutscene ends (`start`)
    creaks that followed the lurches sounded like laughter). The words fade in .35 s, the
    wizard's name appears in the bottom left corner, and the hallway lightens with the doors.
 4. The wizard's head is already there, showing to just above the eyes, and climbs the stairs into view: `LEGS` has the speeds of the walk (stairs, landing, hallway).
-5. As they step over the threshold (1/3 the height of the doors) the torches blaze up, the left one a moment before the right. They walk under the camera with
-   the game's footstep sound, and the picture cuts to the first room.
-6. **Still to come:** the Minotaur falls from the hole in the ceiling and does a little animation, which the owner will describe.
+5. The wizard (1/3 the height of the doors) stops in the doorway, in the triangle where the light of the two torches will cross (`STOP`). After a moment the torches
+   blaze up, the left one just before the right, and light them brightly for half a second. Then they walk under the camera with the game's footstep sound.
+6. The Minotaur falls from the hole in the ceiling. The wind of his fall lays the flames flat, stretches them thin and puts them out, so he is seen in full light only for a moment. The
+   smoke, light gray circles the size of golf balls (1.68 inches) at 70% opacity, is carried off by the same wind and then rises, for two seconds.
+7. He lands in a squat, now only a silhouette with glowing red eyes before the open door, rises to his feet in two seconds, reaching back to grip the axe towards the end, snorts (he does not
+   roar), and stomps forward until he has blacked out the screen. Then the first room.
 
 The owner likes the timing as it is and the seven lurches. **The sound of the voice is "absolutely perfect": never change `rumble`**, even when the other sounds are
-rebuilt. Claude's own choices, not yet confirmed: the light on a wizard without a lantern (torchlit on the stairs, a dark blue figure in the doorway, warm in the
+rebuilt. The doors' sound is still not right, but is left for that rebuilding. Claude's own choices, not yet confirmed: the look of the Minotaur, his size (his horns reach just above
+the top of the doors), the shaking of the picture when he lands and steps, the dust, his visible breath, and the fading of the wizard's name as he fills the screen; the light on a wizard without a lantern (torchlit on the stairs, a dark blue figure in the doorway, warm in the
 hallway) and the two shadows from the torches.
 
 How it is kept fast: see the comments above `gapAt` in `opening`. In short, three finished paintings are blended, only the doorway is put together for each frame, and the
 light is worked out a little at a time while the title screen is up. The rest is painted during the black, which lasts longer if a slow machine needs it.
 The wizard is drawn at two sizes and scaled. `intro.step(seconds)` moves it by hand, which is how to film it frame by frame.
+
+The Minotaur is a set of joints in `POSES`, blended from one pose to the next, so new movements only need new poses. He is only drawn from the front. The one in the rooms
+(`minotaur`, `axe`) is still the old drawing. To look at him: `python3 tools/draw.py minotaur out.png`.
 
 The set is laid out in three dimensions (1 unit = a wizard's height) and projected. `opening.paint(k,{deg,lit})`
 paints it with the doors open to any angle and the hallway's torches on or off, and works out the light for every point;
@@ -412,7 +419,8 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 **The statues will be replaced by portraits**, so disregard any flaws in them. The spider and the Minotaur will be rebuilt from the ground up.
 The rooms, hallways and treasure are also still in their raw first form. The title screen and the wizards are close to final, and set the standard.
 
-**Next:** the Minotaur's part of the opening cutscene, and the owner's sketch of its mountains. Then the
+**Next:** the owner's sketch of the opening cutscene's mountains. Then, before any rooms or hallways are designed, **every screen gets the title screen's
+proportions** (16:9, filling the window). The rooms, hallways, meadow and 33-treasure cutscene are still drawn on a square canvas, 720 by 720. After that the
 first screen of the game itself, which the owner wants to design. Also to come: the lore paragraph, with the short story
 behind it.
 

@@ -47,7 +47,7 @@ def opening_cutscene(b):
     g.evaluate("intro.now.t=intro.now.open-.1")
     g.wait_for_function("$('iname').style.opacity==1", timeout=20000)
     check("the wizard's name appears as the doors open", g.evaluate("$('iname').textContent") == name)
-    for later in [3, 6, 9]:
+    for later in [3, 5.2, 9, 12.4, 12.7, 13.2, 15, 16.5, 19]:
         g.evaluate(f"intro.now.t=intro.now.open+{later}")
         g.wait_for_timeout(300)
     g.wait_for_function("!intro.on", timeout=20000)

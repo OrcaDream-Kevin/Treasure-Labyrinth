@@ -11,6 +11,7 @@ figures at x = 500, 1500, 2800 and 4100 and y = 1330; tools/measure.py needs tho
 "crown" is drawn at 40 pixels per unit, with the feet of the two figures at x = 1000 and 3000 and y = 4440 (far
 below the picture). These numbers are for tools/measure.py too.
   python3 tools/draw.py scene 75 on out.png          the opening cutscene's hallway: the doors' angle, and the torches on or off
+  python3 tools/draw.py minotaur out.png              the Minotaur of the opening cutscene in every pose, lit and as a silhouette
   python3 tools/draw.py view out.png                 the view through its open doors, close up, to sketch over
 
 "scene" is drawn at twice the scene's own 1600 x 900. "view" is 8 times as large, with x = 616 and y = 208 of the scene at its top left corner.
@@ -35,6 +36,8 @@ const w={name:'A the B',hat:'crown',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,ha
 [true,false].forEach((front,i)=>{g.save();g.beginPath();g.rect(i*2000,0,2000,1900);g.clip();wizard(g,w,1000+i*2000,4440,40,front);g.restore()});return cv.toDataURL()}"""
 
 SCENE="""([deg,lit])=>{const k=2,c=opening.paint(k,{deg:+deg,lit});if(lit){const f=document.createElement('canvas');f.width=c.width;f.height=c.height;const y=f.getContext('2d');y.scale(k,k);opening.flames(y,3.3);const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.drawImage(f,0,0)}return c.toDataURL()}"""
+BULL="""()=>{const c=document.createElement('canvas');c.width=3600;c.height=2000;const x=c.getContext('2d');x.fillStyle='#5b6480';x.fillRect(0,0,3600,2000);
+ Object.values(bull.POSES).forEach((p,i)=>{for(const dark of[0,1]){x.save();x.translate(310+i*596,950+dark*980);x.scale(2.7,2.7);bull.draw(x,p,dark);bull.eyes(x,p);x.restore()}});return c.toDataURL()}"""
 VIEW="""()=>{opening.paint(1);return opening.paint(8,{layer:'beyond'}).toDataURL()}"""
 
 def draw(script, argument, out):
@@ -52,5 +55,6 @@ if __name__ == '__main__':
     elif len(a) in (2, 3) and a[0] == 'poses': draw(POSES, a[2] if len(a) == 3 else '{}', a[1])
     elif len(a) == 2 and a[0] == 'crown': draw(CROWN, None, a[1])
     elif len(a) == 4 and a[0] == 'scene': draw(SCENE, [a[1], a[2] == 'on'], a[3])
+    elif len(a) == 2 and a[0] == 'minotaur': draw(BULL, None, a[1])
     elif len(a) == 2 and a[0] == 'view': draw(VIEW, None, a[1])
     else: sys.exit(__doc__)

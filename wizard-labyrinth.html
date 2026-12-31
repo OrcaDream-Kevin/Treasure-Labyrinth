@@ -1767,14 +1767,15 @@ const glints=[];if(layer!='frame')for(const d of[-1,1]){const h=d*DOOR,fx=d*(DOO
  return cv}
 
 // ---- the fire, drawn anew each frame on a clear canvas over the painting: three flat shapes, plainer than on the title screen
-function flames(c,t,grow=[1,1]){c.clearRect(0,0,W,H);const n=(s,a)=>Math.sin(t*a+s*12.9)*.6+Math.sin(t*a*1.73+s*7.1)*.4;
- TORCHES.forEach((q,i)=>{const id=i+1,[x,Y]=at(q.x,q.y,q.z),s0=scaleAt(q.z,q.y)*.92,s=s0*grow[i],y=Y-5*s0,f=n(id,6.5);if(!grow[i])return;c.save();c.globalCompositeOperation='lighter';
+// wind, from 0 to 1: how far a gust from the middle of the hallway has laid them flat and drawn them out. `over`: on top of what is there
+function flames(c,t,grow=[1,1],wind=0,over){if(!over)c.clearRect(0,0,W,H);const n=(s,a)=>Math.sin(t*a+s*12.9)*.6+Math.sin(t*a*1.73+s*7.1)*.4;
+ TORCHES.forEach((q,i)=>{const id=i+1,[x,Y]=at(q.x,q.y,q.z),s0=scaleAt(q.z,q.y)*.92,s=s0*grow[i],y=Y-5*s0,f=n(id,6.5);if(!grow[i])return;c.save();if(wind){c.translate(x,y);c.rotate(q.d*wind*1.5);c.scale(1-.66*wind,1+1.5*wind);c.translate(-x,-y)}c.save();c.globalAlpha=1-.55*wind;c.globalCompositeOperation='lighter';
   for(const[R,a,col]of[[330*s,.12+.05*f,'255,140,50'],[120*s,.4+.12*f,'255,170,70']]){const g=c.createRadialGradient(x,y-28*s,0,x,y-28*s,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(.4,`rgba(${col},${a*.35})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-R,y-28*s-R,R*2,R*2)}c.restore();
   const sway=n(id,3.6)*7,m=i?-1:1,P=(a,b)=>[x+a*s*m,y+b*s]; // the second flame is the mirror image of the first
   const shape=(k,tall,col,lick)=>{const h=-tall*(1+.1*n(id+k,7)),w=25*k,l=lick?n(id+4,5)*4:0;c.beginPath();c.moveTo(...P(-w*.62,2));c.bezierCurveTo(...P(-w*1.25,h*.24),...P(-w*.55,h*.5),...P(sway*m*k-2*k,h));
    c.bezierCurveTo(...P(sway*m*k*.4+w*.12,h*.72),...P(w*.3,h*.64),...P(w*.36,h*.46));if(lick)c.quadraticCurveTo(...P(w*.62,h*.56),...P(w*.74+l*.4,h*.7+l));c.bezierCurveTo(...P(w*.92,h*.44),...P(w*1.2,h*.2),...P(w*.62,2));c.quadraticCurveTo(...P(0,6*k),...P(-w*.62,2));c.fillStyle=col;c.fill()};
   shape(1,76,'#f28a1c',true);shape(.66,46,'#ffc63c');shape(.36,23,'#fff3bd');
-  for(let j=0;j<3;j++){const u=(t*(.4+j*.05)+j*.37+id*.21)%1,px=x+(Math.sin(j*5.1)*12+Math.sin(t*2+j)*8*u)*s,py=y-(62+u*75)*s;c.beginPath();c.arc(px,py,(1-u)*2.4*s,0,7);c.fillStyle=`rgba(255,${190-80*u|0},70,${1-u})`;c.fill()}})}
+  for(let j=0;j<3;j++){const u=(t*(.4+j*.05)+j*.37+id*.21)%1,px=x+(Math.sin(j*5.1)*12+Math.sin(t*2+j)*8*u)*s,py=y-(62+u*75)*s;c.beginPath();c.arc(px,py,(1-u)*2.4*s,0,7);c.fillStyle=`rgba(255,${190-80*u|0},70,${1-u})`;c.fill()}c.restore()})}
 
 // ---- the doors in motion. Painting all of it afresh takes far too long to do every frame, but nearly nothing changes. While the torches
 // are out, the light in the hallway rises evenly with `gap`, so any moment of it is a blend of two finished paintings: `shut`, and `night`
@@ -1801,6 +1802,77 @@ function scene(c,deg,who){const{k,shut,night,beyond,frame,way}=set,g=gapAt(deg),
 const blaze=(c,a)=>{c.globalAlpha=a;c.drawImage(set.lit,0,0,W,H);c.globalAlpha=1};
 return{W,H,LAND,EYE,CAM,TORCHES,S0,paint,flames,at,scaleAt,light,build,scene,blaze,ready:()=>!!set,size:()=>set.k}})();
 
+// ---- the Minotaur of the opening cutscene, seen from the front. He is a set of joints (100 = a wizard's height, y runs down, the ground is 0),
+// and a pose says where they are, so any moment lies somewhere between two poses. `dark` leaves only his silhouette; the eyes are drawn by `eyes`
+const bull=(()=>{
+const HIDE='#7a4d2e',MANE='#40261a',HORN='#d9caa4',HOOF='#2b211c',LEATHER='#55361f',IRON='#70747c',STEEL='#aeb6bf',CLOTH='#6b1f22',NIGHT='#030408',INK='#000';
+const lerp=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>lerp(v,b[i],t)):a+(b-a)*t,blend=(p,q,t)=>Object.fromEntries(Object.keys(p).map(k=>[k,lerp(p[k],q[k],t)]));
+// elbows, hands, knees and feet: the viewer's left, then right. nod: how far the head is bowed. fly: how far the wind lifts the cloth and mane
+const POSES={
+ fall:{pelvis:[0,-112],chest:[0,-176],head:[0,-222],nod:.9,fly:1,elbow:[[-66,-232],[64,-226]],hand:[[-60,-286],[63,-278]],knee:[[-46,-74],[42,-82]],foot:[[-34,-14],[36,-30]]},
+ reach:{pelvis:[0,-122],chest:[0,-184],head:[0,-226],nod:1,fly:.8,elbow:[[-108,-214],[108,-214]],hand:[[-128,-250],[128,-250]],knee:[[-40,-60],[40,-60]],foot:[[-38,0],[38,0]]},
+ land:{pelvis:[0,-46],chest:[0,-94],head:[0,-122],nod:1.5,fly:-.4,elbow:[[-104,-78],[104,-78]],hand:[[-92,-20],[92,-20]],knee:[[-72,-58],[72,-58]],foot:[[-50,0],[50,0]]},
+ squat:{pelvis:[0,-58],chest:[0,-112],head:[0,-146],nod:.7,fly:0,elbow:[[-106,-92],[106,-92]],hand:[[-88,-42],[88,-42]],knee:[[-70,-62],[70,-62]],foot:[[-50,0],[50,0]]},
+ stand:{pelvis:[0,-120],chest:[0,-188],head:[0,-234],nod:.35,fly:0,elbow:[[-98,-162],[98,-162]],hand:[[-94,-98],[94,-98]],knee:[[-42,-62],[42,-62]],foot:[[-40,0],[40,0]]}};
+POSES.grip={...POSES.stand,elbow:[[-140,-206],[98,-162]],hand:[[-90,-268],[94,-98]]}; // his right hand, reaching back over the shoulder for the axe
+// a smooth closed line through some points
+function curve(c,p){const n=p.length,at=i=>p[(i+n)%n];c.beginPath();c.moveTo(...p[0]);for(let i=0;i<n;i++){const[a,b,d,e]=[at(i-1),at(i),at(i+1),at(i+2)];c.bezierCurveTo(b[0]+(d[0]-a[0])/6,b[1]+(d[1]-a[1])/6,d[0]-(e[0]-b[0])/6,d[1]-(e[1]-b[1])/6,...d)}c.closePath()}
+const edge=(c,p)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()};
+// a stretch of arm or leg from a to b. widths: half its thickness along the way. tuft: how far the hair stands out, pointing towards b
+function limb(a,b,widths,tuft=0){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,u=[dx/l,dy/l],n=[-u[1],u[0]],N=tuft?9:widths.length-1,side=[1,-1].map(s=>{const o=[];for(let i=0;i<=N;i++){const t=i/N,f=t*(widths.length-1),j=Math.min(widths.length-2,f|0),w=widths[j]+(widths[j+1]-widths[j])*(f-j);
+  o.push([a[0]+dx*t+n[0]*w*s,a[1]+dy*t+n[1]*w*s]);if(tuft&&i<N){const q=t+.85/N;o.push([a[0]+dx*q+n[0]*(w+tuft*(i%2?1:.6))*s,a[1]+dy*q+n[1]*(w+tuft*(i%2?1:.6))*s])}}return o}),cap=(q,w,s)=>tuft||widths.length<3?[]:[[-.6,.5],[0,.72],[.6,.5]].map(([k,f])=>[q[0]+n[0]*w*k*-s+u[0]*w*f*s,q[1]+n[1]*w*k*-s+u[1]*w*f*s]);return[...side[0],...cap(b,widths.at(-1),1),...side[1].reverse(),...cap(a,widths[0],-1)]}
+function draw(c,p,dark){
+ const parts=[],add=(points,colour,o={})=>parts.push({points,colour,...o}),mark=draw=>{if(!dark)parts.push({draw})};
+ const[X,Y]=p.chest,[PX,PY]=p.pelvis,S=[-1,1].map(d=>[X+d*58,Y-28+Math.max(-14,Math.min(6,(p.elbow[d<0?0:1][1]-Y)*.16))]);
+ // the axe on his back: the handle over his right shoulder, the blades by the other hip
+ const low=[X+50,Math.min(Y+62,-46)],top=[X-108,low[1]-166],al=Math.hypot(low[0]-top[0],low[1]-top[1]),u=[(low[0]-top[0])/al,(low[1]-top[1])/al],on=(a,b)=>[low[0]+u[0]*a-u[1]*b,low[1]+u[1]*a+u[0]*b];
+ add(limb(top,on(16,0),[3.6,3.6]),'#6f4524');add([on(-al-3,-5),on(-al-3,5),on(-al+7,5),on(-al+7,-5)],IRON);
+ for(const d of[-1,1]){add([on(-10,d*3),on(-15,d*15),on(-30,d*31),on(-17,d*39),on(0,d*42),on(17,d*39),on(30,d*31),on(15,d*15),on(10,d*3)],STEEL);mark(()=>{c.beginPath();[on(-30,d*31),on(-17,d*39),on(0,d*42),on(17,d*39),on(30,d*31)].forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.strokeStyle='#eef3f8';c.lineWidth=3;c.stroke()})}
+ add([on(-12,-6),on(-12,6),on(12,6),on(12,-6)],IRON);
+ // the tail, blown up as he falls
+ const T=p.fly;const tail=[PX+52,Math.min(-34,PY+40-76*Math.max(0,T))];add(limb([PX+16,PY-6],tail,[4,3,3]),HIDE);add(limb([tail[0]-2,tail[1]-4],[tail[0]+12,tail[1]+26-40*Math.max(0,T)],[4,7,2],4),MANE);
+ // legs: a shaggy shin on a hoof, and the thigh over it
+ for(const i of[0,1]){const d=i?1:-1,k=p.knee[i],f=p.foot[i],h=[PX+d*21,PY+4],hock=[f[0]-d*1,f[1]-15];
+  add([[f[0]-15,f[1]],[f[0]-11,f[1]-17],[f[0]+11,f[1]-17],[f[0]+15,f[1]]],HOOF);mark(()=>line(c,[[f[0],f[1]-1],[f[0],f[1]-13]],'#000',1.6));
+  add(limb(k,hock,[17,17,13,15,19],8),MANE);add(limb(h,[k[0],k[1]+4],[25,28,25,19]),HIDE,{smooth:true});
+  mark(()=>{c.beginPath();c.ellipse(k[0]+2,k[1]-2,10,7,0,0,7);c.fillStyle='#ffffff12';c.fill()})}
+ // the body: broad across the shoulders, narrow at the waist
+ const W=(PY-Y)/68;add([[X-26,Y-40],[X-56,Y-38],[X-66,Y-18],[X-54,Y+10],[PX-37,PY-28*W],[PX-34,PY+6],[PX,PY+14],[PX+34,PY+6],[PX+37,PY-28*W],[X+54,Y+10],[X+66,Y-18],[X+56,Y-38],[X+26,Y-40]],HIDE,{smooth:true,by:5});
+ mark(()=>{c.strokeStyle='#0000004a';c.lineWidth=2.2;c.lineCap='round';const q=(...v)=>{c.beginPath();c.moveTo(v[0],v[1]);c.quadraticCurveTo(...v.slice(2));c.stroke()};
+  for(const d of[-1,1]){q(X+d*52,Y-4,X+d*34,Y+12,X+d*3,Y+3);for(const[y,w]of[[20,20],[36,18]])q(X+d*w,Y+y*W-2,X+d*w*.5,Y+y*W+3,X+d*2,Y+y*W)}q(X,Y-20,X-1,Y+10,PX,PY-10)});
+ // the strap that carries the axe
+ const strap=[[X-50,Y-38],[X-39,Y-40],[PX+36,PY-20*W],[PX+34,PY-9*W]];add(strap,LEATHER);mark(()=>{for(const t of[.25,.5,.75]){const a=lerp(lerp(strap[0],strap[1],.5),lerp(strap[2],strap[3],.5),t);oval(c,...a,2.2,2.2,'#b9a679')}});
+ // a rag of cloth under a wide belt
+ const F=Math.max(0,T)*34,L=38+(T<0?-6:0);add([[PX-24,PY],[PX+24,PY],[PX+27,PY+L*.6-F],[PX+17,PY+L-F*1.5],[PX+11,PY+L*.8-F],[PX+3,PY+L+7-F*1.6],[PX-5,PY+L*.85-F],[PX-14,PY+L+2-F*1.5],[PX-26,PY+L*.6-F]],CLOTH,{by:4});
+ add([[PX-36,PY-8],[PX,PY-3],[PX+36,PY-8],[PX+36,PY+5],[PX,PY+11],[PX-36,PY+5]],LEATHER);add([...Array(12)].map((_,i)=>[PX+Math.cos(i*Math.PI/6)*10,PY+3.5+Math.sin(i*Math.PI/6)*10]),IRON);mark(()=>oval(c,PX,PY+3.5,5,5,'#3b3d42'));
+ // arms: the upper arm, a shaggy forearm in a studded cuff, and a fist
+ for(const i of[1,0]){const d=i?1:-1,s=S[i],e=p.elbow[i],h=p.hand[i],l=Math.hypot(h[0]-e[0],h[1]-e[1])||1,v=[(h[0]-e[0])/l,(h[1]-e[1])/l],m=k=>[e[0]+v[0]*l*k,e[1]+v[1]*l*k],a=Math.atan2(v[1],v[0]);
+  const ring=(x,y,r,q)=>[...Array(10)].map((_,j)=>{const g=j*Math.PI/5,X=Math.cos(g)*r,Y=Math.sin(g)*q;return[h[0]+(x+X)*Math.cos(a)-(y+Y)*Math.sin(a),h[1]+(x+X)*Math.sin(a)+(y+Y)*Math.cos(a)]});
+  add(limb(e,m(.95),[17,19,16,12],6),MANE);add(ring(5,0,14,14),HIDE,{smooth:true});mark(()=>{c.strokeStyle='#000000a0';c.lineWidth=1.5;for(const y of[-6,0,6]){c.beginPath();const q=(x,y)=>[h[0]+x*Math.cos(a)-y*Math.sin(a),h[1]+x*Math.sin(a)+y*Math.cos(a)];c.moveTo(...q(8,y));c.lineTo(...q(17,y*.8));c.stroke()}});
+  add(limb(m(.58),m(.88),[16.5,14.5]),LEATHER);mark(()=>{for(const y of[-7,1,8])oval(c,m(.73)[0]-v[1]*y,m(.73)[1]+v[0]*y,1.9,1.9,'#b9a679')});
+  add(limb(s,e,[23,26,23,18]),HIDE,{smooth:true})}
+ // the mane: a ragged collar of hair over the neck and shoulders
+ const R=(x,y)=>[X+x,Y+y-Math.max(0,T)*8];add([R(-30,-58),R(-46,-44),R(-68,-42),R(-62,-32),R(-74,-22),R(-56,-20),R(-52,-4),R(-38,-14),R(-28,6),R(-18,-8),R(-8,14),R(0,-2),R(9,15),R(18,-8),R(30,6),R(38,-14),R(54,-4),R(56,-20),R(75,-22),R(62,-32),R(69,-42),R(46,-44),R(30,-58),R(22,-70),R(13,-64),R(6,-75),R(-3,-66),R(-12,-74),R(-19,-63)],MANE,{by:4});
+ // the head
+ const[HX,HY]=p.head,n=p.nod*7,H=(x,y,k=1)=>[HX+x,HY+y+n*k];
+ for(const d of[-1,1]){add([H(d*15,-22),H(d*38,-24),H(d*58,-36),H(d*66,-62),H(d*63,-78),H(d*78,-58),H(d*76,-34),H(d*60,-14),H(d*38,-6),H(d*18,-6)],HORN,{smooth:true,by:3.4});
+  mark(()=>{c.strokeStyle='#8c774e';c.lineWidth=1.5;for(const[a,b]of[[H(d*28,-22.5),H(d*30,-7)],[H(d*36,-23),H(d*39,-7)],[H(d*45,-27),H(d*49,-10)]]){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}});
+  add([H(d*20,-6),H(d*36,-6),H(d*50,2),H(d*38,8),H(d*22,6)],HIDE,{smooth:true})}
+ add([H(-20,-24),H(-9,-31),H(9,-31),H(20,-24),H(24,-8),H(21,6),H(16,18,1.3),H(18,30,1.5),H(12,41,1.6),H(0,44,1.6),H(-12,41,1.6),H(-18,30,1.5),H(-16,18,1.3),H(-21,6),H(-24,-8)],HIDE,{smooth:true,by:3.6});
+ add([H(-16,24,1.4),H(0,19,1.4),H(16,24,1.4),H(18,31,1.5),H(12,41,1.6),H(0,44,1.6),H(-12,41,1.6),H(-18,31,1.5)],'#4a3027',{smooth:true});
+ mark(()=>{for(const d of[-1,1]){c.beginPath();c.ellipse(...H(d*8,29,1.5),4.2,2.9,d*.5,0,7);c.fillStyle='#120907';c.fill();c.beginPath();c.moveTo(...H(d*22,-13));c.lineTo(...H(d*5,-2.5));c.lineTo(...H(d*6,1));c.lineTo(...H(d*23,-7));c.closePath();c.fillStyle=MANE;c.fill()}
+  c.beginPath();c.moveTo(...H(-9,38,1.6));c.quadraticCurveTo(...H(0,35.5,1.6),...H(9,38,1.6));c.strokeStyle='#120907';c.lineWidth=1.6;c.stroke();c.beginPath();c.arc(...H(0,33.5,1.6),6,.15,Math.PI-.15);c.strokeStyle='#000';c.lineWidth=4;c.stroke();c.strokeStyle='#d6a636';c.lineWidth=2.2;c.stroke()});
+ add([H(-17,-25),H(-10,-37),H(-3,-33),H(2,-39),H(8,-33),H(16,-34),H(19,-23),H(12,-17),H(8,-7),H(3,-15),H(-2,-3),H(-7,-15),H(-13,-9)],MANE);
+ // the outline round all of him first, then part by part
+ c.save();c.lineJoin=c.lineCap='round';const trace=q=>(q.smooth?curve:edge)(c,q.points);c.strokeStyle=dark?NIGHT:INK;c.lineWidth=dark?3:5.4;for(const q of parts)if(q.points){trace(q);c.stroke();if(dark){c.fillStyle=NIGHT;c.fill()}}
+ if(!dark)for(const q of parts){if(q.draw){c.save();q.draw();c.restore();continue}const by=q.by||2.6;trace(q);c.strokeStyle=INK;c.lineWidth=2.4;c.stroke();c.save();trace(q);c.fillStyle=q.colour;c.fill();c.fillStyle='#00000052';c.fill();c.clip();c.translate(by,-by*.8);trace(q);c.fillStyle=q.colour;c.fill();c.restore()}
+ c.restore()}
+// glowing red, with nothing round them but their own light
+function eyes(c,p,a=1){const[X,Y]=p.head,n=p.nod*7;c.save();c.globalCompositeOperation='lighter';for(const d of[-1,1]){const x=X+d*13,y=Y-2+n,g=c.createRadialGradient(x,y,0,x,y,24);g.addColorStop(0,`rgba(255,40,16,${.75*a})`);g.addColorStop(.3,`rgba(230,18,8,${.3*a})`);g.addColorStop(1,'rgba(190,0,0,0)');c.fillStyle=g;c.fillRect(x-24,y-24,48,48)}c.restore();
+ for(const d of[-1,1]){const e=(k,col)=>{c.beginPath();c.moveTo(X+d*(13+7.5*k),Y-2+n-4.6*k);c.quadraticCurveTo(X+d*(13+5*k),Y-2+n+4*k,X+d*(13-1*k),Y-2+n+3.6*k);c.quadraticCurveTo(X+d*(13-6*k),Y-2+n+3*k,X+d*(13-7*k),Y-2+n+.6*k);c.closePath();c.fillStyle=col;c.fill()};e(1,'#ff2a12');e(.5,'#ffb08a')}}
+const nostrils=p=>[-1,1].map(d=>[p.head[0]+d*8,p.head[1]+29+p.nod*10.5]);
+return{POSES,blend,draw,eyes,nostrils}})();
+
 // ---- the opening cutscene, before the first room of every single-player run. Black; a voice; the doors open; the wizard walks in.
 // The run itself starts only when it is over, so nothing here can cost the player time
 const intro=(()=>{
@@ -1812,10 +1884,17 @@ function speech(name){const words=`“${name}, enter the labyrinth!”`.split(' 
 // the doors: a quick shove, and then they creak the rest of the way in lurches
 const CREAKS=7,doorsAt=t=>{if(t<=0)return 0;if(t<FAST)return 20*(1-(1-t/FAST)**1.7);const u=Math.min(1,(t-FAST)/SLOW),v=u-Math.sin(u*Math.PI*2*CREAKS)*.8/(Math.PI*2*CREAKS);return 20+55*(1-(1-v)**1.35)};
 // the walk: up the stairs, over the landing, down the hallway. Each leg: where it ends, speed in wizards' heights a second, seconds a step
-const START=3.75,DOWN=1.17,OVER=.3,GONE=-6.75,LEGS=[[LAND,.52,.42],[OVER,1.02,.36],[GONE,1.3,.32]];
-const walkAt=t=>{let z=START,steps=0;for(const[to,v,s]of LEGS){const d=(z-to)/v;if(t<d)return{z:z-t*v,steps:steps+t/s};z=to;t-=d;steps+=d/s}return{z,steps,gone:true}};
+// In the doorway, where the light of the two torches will cross, they stop: a moment in the dark, and then in the full light of the torches.
+const START=3.75,DOWN=1.17,STOP=.2,BEAT=.2,KINDLE=.3,BASK=.5,GONE=-6.75;
+const LEGS=[[LAND,.52,(START-LAND)/.52/6.5],[STOP,1.02,(LAND-STOP)/1.02/5.5,BEAT+KINDLE+BASK],[GONE,1.3,.32]]; // whole steps by the time they stop, so that both feet are on the ground
+const walkAt=t=>{let z=START,steps=0;for(const[to,v,s,wait=0]of LEGS){const d=(z-to)/v;if(t<d)return{z:z-t*v,steps:steps+t/s};z=to;t-=d;steps+=d/s;if(t<wait)return{z,steps};t-=wait}return{z,steps,gone:true}};
 const heightAt=z=>z<LAND?0:-DOWN*(z-LAND)/(START-LAND); // the stairs, out of our sight below the edge of the landing
-const REACHED=(START-LAND)/LEGS[0][1]+(LAND-OVER)/LEGS[1][1]; // seconds from the doors' first movement until the wizard steps over the threshold
+const REACHED=(START-LAND)/LEGS[0][1]+(LAND-STOP)/LEGS[1][1]+BEAT; // seconds from the doors' first movement until the torches blaze up
+const LEFT=REACHED+KINDLE+BASK+(STOP-GONE)/LEGS[2][1]; // and until the wizard is out of sight
+// the Minotaur. He drops from the hole in the ceiling, out of our sight at first; m counts the seconds from then
+const DROP=LEFT+.1,ZM=-1.4,HIGH=5.2,PULL=5.84,LANDS=Math.sqrt(2*HIGH/PULL); // where he lands, the height he falls from, and gravity, in wizards' heights
+const GUST=LANDS-.34,TORN=.19,DARK=.09,SMOKE=2;                       // the wind of his fall reaches the torches, tears at the flames, and puts them out; then they smoke
+const RISE=LANDS+.9,UP=RISE+2,SNORT=UP+.3,MARCH=SNORT+.85,STEP=.58,STRIDE=.98,BLACK_AT=-7.32,END=MARCH+(ZM-BLACK_AT)/STRIDE*STEP+.35; // up in two seconds, a snort, and then a step every STEP seconds
 
 // ---- sound. Everything goes through `bus`, so that skipping can silence it. `w` is how many seconds from now
 let bus,echo;
@@ -1840,8 +1919,16 @@ function grind(w){if(!live())return;const s=AC.currentTime+w,T=FAST+SLOW,g=gain(
  for(const[f,q,v]of[[62,1.2,1.5],[125,1,.75],[270,.8,.13]]){const l=filter('bandpass',f,q);n.connect(l);l.connect(gain(v,g))}}
 function whoosh(w){if(!live())return;const s=AC.currentTime+w,q=filter('bandpass',260,.8),g=gain(0,bus,gain(.4,echo));q.frequency.setValueAtTime(260,s);q.frequency.exponentialRampToValueAtTime(1100,s+.16);q.frequency.exponentialRampToValueAtTime(240,s+.9);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.55,s+.07);g.gain.exponentialRampToValueAtTime(.001,s+1);noise(s,1).connect(q).connect(g)}
 const footstep=(v,w)=>tone(70+R(30),.08,'square',v,w); // the same as in the rooms
+// the Minotaur: the wind that puts out the torches, his landing and his steps, and a snort
+function gust(w){if(!live())return;const s=AC.currentTime+w,q=filter('bandpass',500,.7),g=gain(0,bus,gain(.5,echo));q.frequency.setValueAtTime(420,s);q.frequency.exponentialRampToValueAtTime(1500,s+.2);q.frequency.exponentialRampToValueAtTime(180,s+.8);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.8,s+.16);g.gain.exponentialRampToValueAtTime(.001,s+.85);noise(s,.9).connect(q).connect(g)}
+function stomp(v,w){if(!live())return;const s=AC.currentTime+w,out=gain(v,bus,gain(.7,echo)),o=AC.createOscillator(),g=gain(0,out),l=filter('lowpass',240),h=gain(0,out);
+ o.frequency.setValueAtTime(92,s);o.frequency.exponentialRampToValueAtTime(30,s+.28);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(1,s+.008);g.gain.exponentialRampToValueAtTime(.001,s+.6);o.connect(g);o.start(s);o.stop(s+.62);
+ h.gain.setValueAtTime(1.1,s);h.gain.exponentialRampToValueAtTime(.001,s+.3);noise(s,.32).connect(l).connect(h)}
+function snort(w){if(!live())return;for(const[t,d,v]of[[0,.16,.55],[.22,.42,.95]]){const s=AC.currentTime+w+t,out=gain(0,bus,gain(.35,echo)),rough=gain(.6,out),o=AC.createOscillator(),depth=gain(.45,rough.gain),n=noise(s,d);o.type='sawtooth';o.frequency.setValueAtTime(38,s);o.frequency.linearRampToValueAtTime(24,s+d);o.connect(depth);o.start(s);o.stop(s+d);
+  for(const[f,q,k]of[[260,1.4,1.6],[720,1.6,.8],[1700,.9,.3]]){const b=filter('bandpass',f,q);n.connect(b);b.connect(gain(k,rough))}out.gain.setValueAtTime(0,s);out.gain.linearRampToValueAtTime(v,s+.03);out.gain.exponentialRampToValueAtTime(.001,s+d)}}
 // all of it, in order: [when, what]
-function score(open,words){const l=[[open-HOLD-words.at(-1).at-words.at(-1).d,w=>words.forEach((q,i)=>rumble(q,i==words.length-1,w))],[open,w=>{crack(w);grind(w)}],[open+REACHED,whoosh]];
+function score(open,words){const l=[[open-HOLD-words.at(-1).at-words.at(-1).d,w=>words.forEach((q,i)=>rumble(q,i==words.length-1,w))],[open,w=>{crack(w);grind(w)}],[open+REACHED,whoosh],[open+DROP+GUST,gust],[open+DROP+LANDS,w=>stomp(1.5,w)],[open+DROP+SNORT,snort]];
+ for(let i=1;MARCH+i*STEP<END;i++)l.push([open+DROP+MARCH+(i-.12)*STEP,w=>stomp(.65+i*.13,w)]);
  for(let t=0,n=0;;t+=.01){const p=walkAt(t);if(p.gone)break;if(Math.floor(p.steps)>n){n=Math.floor(p.steps);const v=p.z>LAND?.05:p.z>0?.07:.09;l.push([open+t,w=>footstep(v,w)])}}
  return l.sort((a,b)=>a[0]-b[0])}
 
@@ -1850,7 +1937,7 @@ const BOX=[-62,-142,124,152];
 function sprite(k){const c=document.createElement('canvas');c.width=BOX[2]*k;c.height=BOX[3]*k;return c}
 function dress(s,k,bob,light){const c=s.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,s.width,s.height);c.setTransform(k,0,0,k,-BOX[0]*k,-BOX[1]*k);wizard(c,I.w,0,0,1,true,false,bob,{noShadow:true,light})}
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-function lightOn(z,fire){const far=[.5,.47,.55],torch=[.95,.76,.6],dark=[.34,.38,.54],hot=[1,.86,.66],back=[.74,.58,.44];
+function lightOn(z,fire){const far=[.5,.47,.55],torch=[.95,.76,.6],dark=[.34,.38,.54],hot=[1,.92,.76],back=[.74,.58,.44];
  const o=z>1.2?mix(torch,far,clamp((z-1.6)/1.6)):mix(dark,torch,ease(clamp((z-.1)/1.1)));return mix(o,mix(hot,back,ease(clamp(-z/3.5))),fire)}
 // what the wizard's own lantern adds: their normal colours on the side it reaches. The other side stays as dark as it would be without it.
 // Once the torches burn, they drown three quarters of the difference
@@ -1862,27 +1949,65 @@ function lampOnFloor(c,z,fire){if(I.w.item!=LANTERN||z>LAND)return;const d=I.w.l
 function person(c,{z,steps},fire){const y=heightAt(z),s=S0*scaleAt(z,y+.5),feet=at(0,y+.5,z)[1]+s/2,q=s/91,near=q*opening.size()>I.far.k*1.02?I.near:I.far;
  dress(near.c,near.k,Math.sin(steps*Math.PI),lamplight(z,fire));lampOnFloor(c,z,fire);
  c.save();if(z>LAND){c.beginPath();c.rect(0,0,opening.W,at(0,0,LAND)[1]-1);c.clip()} // still on the stairs: the landing hides the rest
- else if(fire&&z<.2)shadows(c,z,fire);else{c.beginPath();c.ellipse(opening.W/2,feet,26*q,9*q,0,0,7);c.fillStyle='#0007';c.fill()}
+ else if(fire&&z<=STOP)shadows(c,z,fire);else{c.beginPath();c.ellipse(opening.W/2,feet,26*q,9*q,0,0,7);c.fillStyle='#0007';c.fill()}
  c.imageSmoothingQuality='high';c.drawImage(near.c,opening.W/2+BOX[0]*q,feet+BOX[1]*q,BOX[2]*q,BOX[3]*q);c.restore()}
 // one shadow away from each torch, as a single shape, so that they do not darken each other
-function shadows(c,z,fire){const p=new Path2D();let far=0;for(const t of TORCHES){const x=-t.x,d=z-t.z,l=Math.hypot(x,d),u=[x/l,d/l],n=[-u[1]*.2,u[0]*.2],L=Math.min(1.9,l*.8),q=(a,b)=>at(u[0]*a+n[0]*b,0,Math.max(-7.2,z+u[1]*a+n[1]*b));
+function shadows(c,z,fire){const p=new Path2D();let far=0;for(const t of TORCHES){const x=-t.x,d=z-t.z,l=Math.hypot(x,d),u=[x/l,d/l],n=[-u[1]*.2,u[0]*.2],L=Math.min(1.9,l*.8),q=(a,b)=>{const x=u[0]*a+n[0]*b,q=Math.max(-7.2,z+u[1]*a+n[1]*b);return at(q>0?clamp(x,-1.2,1.2):x,0,q)};
   const l1=[q(0,-1),q(L*.7,-1.15),q(L,-.8),q(L*1.04,0),q(L,.8),q(L*.7,1.15),q(0,1)];p.moveTo(...l1[0]);l1.slice(1).forEach(a=>p.lineTo(...a));p.closePath();far=Math.max(far,L)}
  const[x,y]=at(0,0,z),e=S0*scaleAt(z,.5)/91,r=S0*scaleAt(z,0)*far;p.moveTo(x+26*e,y);p.ellipse(x,y,26*e,9*e,0,0,Math.PI*2,true);const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(12,6,8,${.5*fire})`);g.addColorStop(.55,`rgba(12,6,8,${.3*fire})`);g.addColorStop(1,'rgba(12,6,8,0)');c.fillStyle=g;c.fill(p)}
 
+// ---- the Minotaur
+const P=bull.POSES,over=(a,b,m)=>bull.blend(P[a],P[b],m);
+// where he is and what he is doing, m seconds after he lets go
+function beastAt(m){if(m<LANDS){const y=HIGH-PULL*m*m/2;return{y,z:ZM,p:over('fall','reach',ease(clamp((m-LANDS+.42)/.38)))}}
+ const l=m-LANDS;if(l<.1)return{y:0,z:ZM,p:over('reach','land',1-(1-l/.1)**2)};if(m<RISE)return{y:0,z:ZM,p:over('land','squat',ease(clamp((l-.16)/.5)))};
+ const u=ease(clamp((m-RISE)/2)),g=ease(clamp((m-RISE-1.05)/.95)),p=bull.blend(over('squat','stand',u),P.grip,0),up=over('stand','grip',g);p.elbow=[bull.blend({e:p.elbow[0]},{e:up.elbow[0]},g).e,p.elbow[1]];p.hand=[bull.blend({e:p.hand[0]},{e:up.hand[0]},g).e,p.hand[1]];
+ const breath=m>SNORT-.25&&m<MARCH?Math.sin(clamp((m-SNORT+.25)/.25)*Math.PI/2)*Math.exp(-Math.max(0,m-SNORT-.1)*6):0; // the chest fills before the snort, and the head drops with it
+ p.chest=[p.chest[0],p.chest[1]-5*breath];p.nod+=m>SNORT?1.1*Math.exp(-(((m-SNORT-.3)/.22)**2)):-.5*breath;let z=ZM,x=0,y=0;
+ if(m>MARCH){const s=(m-MARCH)/STEP,i=Math.floor(s),f=s-i,go=ease(clamp(f/.88)),lift=Math.sin(clamp(f/.88)*Math.PI),L=i%2,d=L?1:-1; // i: which step; L: which foot is in the air
+  z=Math.max(-7.45,ZM-STRIDE*(i+go));const lean=(L?-1:1)*7*Math.sin(clamp(f/.88)*Math.PI);p.foot=p.foot.map((q,j)=>j==L?[q[0]+d*3*lift,q[1]-27*lift]:q);p.knee=p.knee.map((q,j)=>j==L?[q[0]+d*9*lift,q[1]-26*lift]:q);
+  for(const k of['pelvis','chest','head'])p[k]=[p[k][0]+lean*(k=='pelvis'?.6:1),p[k][1]-4*lift+(k=='pelvis'?0:3)];p.elbow=p.elbow.map((q,j)=>[q[0]+lean,q[1]-4*lift+(j?d*5*lift:0)]);p.hand=p.hand.map((q,j)=>[q[0]+lean,q[1]-4*lift+(j?d*8*lift:0)]);p.nod+=.5}
+ return{y,z,p}}
+// how hard the picture shakes: at his landing, and at every step, more as he comes nearer
+function shake(m){let v=0;const hit=(t,a)=>{if(m>t)v+=a*Math.exp(-(m-t)*9)*Math.cos((m-t)*62)};hit(LANDS,7);for(let i=1;MARCH+i*STEP<END;i++)hit(MARCH+(i-.12)*STEP,1.6+i*.8);return v}
+function beast(c,m,fire){const{y,z,p}=beastAt(m),k=S0*scaleAt(z,y+1.4)/100,[,mid]=at(0,y+1.4,z),pose=()=>{c.translate(opening.W/2,mid+140*k);c.scale(k,k)};
+ // the night comes in behind him, so his shadow falls towards us; and the dust that he raises
+ if(y<1.5){const near=clamp(1-y/1.5),q=(x,w)=>at(x,0,Math.max(-7.25,w)),g=[q(-.55,z+.12),q(.55,z+.12),q(1.15,z-3.4),q(-1.15,z-3.4)];c.save();c.beginPath();g.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.closePath();const h=c.createLinearGradient(0,g[0][1],0,g[2][1]);h.addColorStop(0,`rgba(3,4,9,${.72*near})`);h.addColorStop(1,'rgba(3,4,9,0)');c.fillStyle=h;c.fill();
+  const[fx,fy]=at(0,0,z);c.beginPath();c.ellipse(fx,fy,78*k,17*k,0,0,7);c.fillStyle=`rgba(3,4,9,${.7*near})`;c.fill();c.restore()}
+ const l=m-LANDS;if(l>0&&l<1.1)for(let i=0;i<18;i++){const d=i%2?1:-1,h=Math.sin(i*7.3)*.5+.5,far=(.45+(1.1+h)*(1-Math.exp(-l*4)))*d,[x,yy]=at(far,.05+.16*h*(1-Math.exp(-l*3)),ZM+Math.sin(i*3.1)*.35),r=(6+15*h)*(.5+l);c.beginPath();c.arc(x,yy,r,0,7);c.fillStyle=`rgba(120,128,150,${.17*(1-l/1.1)})`;c.fill()}
+ // by the light of the torches for a moment, and then only a silhouette
+ if(fire>.02){const s=I.beast,x=s.getContext('2d'),q=s.k;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,s.width,s.height);x.setTransform(q,0,0,q,s.width/2,320*q);bull.draw(x,p);
+   x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,150,50,.13)';x.fillRect(0,0,s.width,s.height);x.fillStyle=`rgba(3,4,8,${1-fire*.94})`;x.fillRect(0,0,s.width,s.height);
+   c.save();pose();c.drawImage(s,-s.width/2/q,-320,s.width/q,s.height/q);bull.eyes(c,p);c.restore()}
+ else{c.save();pose();bull.draw(c,p,true);bull.eyes(c,p);
+  const s=m-SNORT;if(s>0&&s<1.3)bull.nostrils(p).forEach(([x,y],j)=>{const d=j?1:-1;for(let i=0;i<16;i++){const a=s-(i<5?i*.02:.22+(i-5)*.028);if(a<=0||a>.8)continue;const out=1-Math.exp(-a*5),h=Math.sin(i*5.7+j)*.5+.5;c.beginPath();c.arc(x+d*(8+26*h)*out,y+(16+34*(1-h))*out-14*a*a,1.6+8*out*(.6+h*.6),0,7);c.fillStyle=`rgba(190,196,210,${.2*(1-a/.8)})`;c.fill()}}); // his breath
+  c.restore()}}
+// the smoke of the torches: circles the size of golf balls, light gray, 70% there. The wind carries them away from him until it dies down, and then they rise
+const GOLF=1.68/66;
+function smoke(c,m){const wind=t=>Math.exp(-Math.max(0,t)/.2);for(const q of TORCHES)for(let j=0;j<74;j++){const born=GUST+TORN-.03+(j<16?j*.004:(j-16)/58*SMOKE),a=m-born,n=i=>{const v=Math.sin((j+1)*(i*31.7+q.d*7.9))*43758.5;return v-Math.floor(v)},life=1.5+n(1)*.9;if(a<=0||a>life)continue;
+  const b=born-GUST-TORN,blown=1.9*(wind(b)-wind(b+a))*(.75+.5*n(2))+(j<16?n(3)*.45:0),rise=.62*(a-.35*(1-Math.exp(-a/.35)))*(.8+.4*n(4)),sway=(Math.sin(a*2.6+n(5)*6.3)*.05+(n(6)-.5)*.09)*clamp(a/.5);
+  const[x,y]=at(q.x+q.d*blown+sway,q.y-.04+(n(7)-.5)*.05+rise,q.z),r=GOLF/2*S0*scaleAt(q.z,q.y);c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=`rgba(205,205,208,${.7*clamp((life-a)/.5)})`;c.fill()}}
+
 // ---- the picture at one moment, t seconds after the doors begin to move
-function draw(t){const c=I.ctx,k=opening.size(),p=walkAt(t),f=t-REACHED,fire=f<=0?0:clamp(f/.45)*(1-.22*Math.exp(-f*3)*Math.sin(f*31)**2);c.setTransform(k,0,0,k,0,0);
+function draw(t){const c=I.ctx,k=opening.size(),p=walkAt(t),f=t-REACHED,m=t-DROP,out=m-GUST-TORN;c.setTransform(k,0,0,k,0,0);
+ let fire=f<=0?0:clamp(f/KINDLE)*(1-.22*Math.exp(-f*3)*Math.sin(f*31)**2);if(m>GUST)fire*=out<0?1-.4*clamp((m-GUST)/TORN):.6*(1-clamp(out/DARK));
  const who=()=>{if(!p.gone)person(c,p,fire)};
- if(fire){opening.scene(c,75,()=>{});opening.blaze(c,clamp(fire));who()}else opening.scene(c,doorsAt(t),who);
- const F=I.fire;F.setTransform(k,0,0,k,0,0);const grow=[f,f-.13].map(q=>q<=0?0:clamp(q/.3)*(1+.45*Math.exp(-q*4)));fire?opening.flames(F,I.t,grow):F.clearRect(0,0,opening.W,opening.H);
+ if(fire){opening.scene(c,75,()=>{});opening.blaze(c,clamp(fire))}else opening.scene(c,doorsAt(t),who);
+ const F=I.fire;F.setTransform(k,0,0,k,0,0);const grow=[f,f-.13].map(q=>q<=0?0:clamp(q/.3)*(1+.45*Math.exp(-q*4)));
+ if(fire&&m<=GUST)opening.flames(F,I.t,grow);else F.clearRect(0,0,opening.W,opening.H);
+ if(m>GUST){if(out<0)opening.flames(c,I.t,grow.map(g=>g*(1-.45*clamp((out+.06)/.06))),ease(clamp((m-GUST)/.1)),true);smoke(c,m)} // these are behind him
+ if(fire)who();
+ if(m>0){beast(c,m,fire);const v=shake(m);for(const e of[el.iset,el.ifire])e.style.transform=v?`translate(${(v*.35).toFixed(2)}px,${v.toFixed(2)}px) scale(${(1+Math.abs(v)/440).toFixed(5)})`:''}
+ if(m>END-.45){c.fillStyle=`rgba(3,4,8,${clamp((m-END+.45)/.3)})`;c.fillRect(0,0,opening.W,opening.H)} // the last chinks of light
  if(t<.4){c.fillStyle=`rgba(0,0,0,${1-t/.4})`;c.fillRect(0,0,opening.W,opening.H)}
- return p.gone}
+ return m>=END}
 
 // ---- running it
 function fit(){if(!I)return;const{W:w,H:h,tall}=STAGE,s=tall?w/760:Math.max(w/opening.W,h/opening.H); // upright phones: the doors and both torches, black above and below
  for(const c of[el.iset,el.ifire])Object.assign(c.style,{width:opening.W*s+'px',height:opening.H*s+'px',left:(w-opening.W*s)/2+'px',top:(h-opening.H*s)*(tall?.42:.5)+'px'});return s}
 const sharp=()=>clamp(fit()*(devicePixelRatio||1)*STAGE.scale,.7,2);
-function*prepare(){yield*opening.build(sharp());const k=opening.size();for(const c of[el.iset,el.ifire]){c.width=opening.W*k;c.height=opening.H*k}
- for(const[n,v]of[['far',1.9],['near',4.2]]){yield;I[n]={k:v*k,c:sprite(v*k)};dress(I[n].c,v*k,0,lamplight(1,0))}yield;draw(.2);yield;draw(REACHED+1)} // the last two only warm things up, unseen
+function*prepare(){yield*opening.build(sharp());const k=opening.size(),b=I.beast=document.createElement('canvas');b.k=1.8*k;b.width=300*b.k;b.height=345*b.k;for(const c of[el.iset,el.ifire]){c.width=opening.W*k;c.height=opening.H*k}
+ for(const[n,v]of[['far',1.9],['near',4.2]]){yield;I[n]={k:v*k,c:sprite(v*k)};dress(I[n].c,v*k,0,lamplight(1,0))}yield;draw(.2);yield;draw(REACHED+1);yield;draw(DROP+GUST+.1);yield;draw(DROP+UP)} // these only warm things up, unseen
 function play(w){if(I)return;audio();for(const id of['intro','iveil','iset','ifire','iwords','iname','iskip'])el[id]=$(id);
  const words=speech(w.name),end=words.at(-1).at+words.at(-1).d;
  I={w,t:0,last:0,words,said:FADE+BLACK,open:FADE+BLACK+end+HOLD,ctx:el.iset.getContext('2d'),fire:el.ifire.getContext('2d'),n:0,skip:null};I.score=score(I.open,words);wire();
@@ -1902,8 +2027,8 @@ function step(dt){
  const t=I.t-I.said,o=I.t-I.open,spans=el.iwords.querySelectorAll('span'),going=clamp(1-o/.35);let loud=0;
  I.words.forEach((q,i)=>{const a=t-q.at;spans[i].style.opacity=clamp(a/.12)*going;if(a>0)loud=Math.max(loud,Math.exp(-a*5))});
  el.iwords.style.transform=`translate(-50%,-50%) translate(${Math.sin(I.t*83)*2.5*loud}px,${Math.sin(I.t*97)*2.5*loud}px)`; // the voice shakes the words
- if(o>=0){el.iset.hidden=el.ifire.hidden=false;el.iname.style.opacity=ease(clamp(o/.6));if(draw(o)){leave();start(I.w);stop()}}}
-function leave(){el.iset.hidden=el.ifire.hidden=el.iskip.hidden=true;el.iwords.innerHTML=el.iname.textContent=''}
+ if(o>=0){el.iset.hidden=el.ifire.hidden=false;el.iname.style.opacity=ease(clamp(o/.6))*clamp((DROP+END-.9-o)/.7);if(draw(o)){leave();start(I.w);stop()}}}
+function leave(){el.iset.style.transform=el.ifire.style.transform='';el.iset.hidden=el.ifire.hidden=el.iskip.hidden=true;el.iwords.innerHTML=el.iname.textContent=''}
 function hushed(){if(bus){const g=bus.gain;g.setValueAtTime(1,AC.currentTime);g.linearRampToValueAtTime(0,AC.currentTime+.4)}bus=null}
 function skip(){if(!I||!I.dark||I.skip!=null)return;I.skip=0;hushed()}
 function stop(){el.intro.hidden=true;el.iveil.style.zIndex='';I=null}
