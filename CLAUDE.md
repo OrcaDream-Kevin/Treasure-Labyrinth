@@ -315,8 +315,9 @@ go straight to their rooms. The run begins only when the cutscene ends (`start`)
 2. The words appear one at a time, in quotation marks, with a rumble for each syllable (`rumble`), shaped by its vowel but not understandable.
 3. A crack, and the doors open outward: 20 degrees in half a second, then on in seven lurches to 75 over four seconds, with one low, constant rumble (`grind`;
    creaks that followed the lurches sounded like laughter). The words fade in .2 s, and the wizard's name appears in the bottom left corner.
-   **The first 1.4 seconds are a close-up** (`closeUp`, `CUT`): the parting doors frame the wizard, better lit than they have a right to be, from the knees up, with the edge of the landing hiding the rest. (A first
-   version, from the chest up, was a little too close for the owner, who asked for 60% of that size.) They take their first step, and the picture cuts to the hallway, with no transition, where the landing hides only their legs below the knees (`DOWN`). (The owner knows that the two views do not agree.)
+   **The first 1.4 seconds are a close-up** (`closeUp`, `CUT`): the very same view of the doors as the hallway's, `ZOOM` (3.28) times larger, with the wizard in full light. They take their first
+   step, and the picture pops out to the whole hallway, where they are in shadow again. The owner explains the light: we do see things more clearly from close by. They chose this distance from a cropped
+   screenshot, after two versions that were much closer: **the wizards have too little detail to be seen any larger than this**. The landing hides their legs below the knees (`DOWN`).
 4. Seen from the hallway, which lightens with the doors, the wizard climbs the stairs into view: `LEGS` has the speeds of the walk (stairs, landing, hallway).
 5. As they step over the threshold (1/3 the height of the doors) the torches blaze up, the left one just before the right. They do not stop there: the owner tried a pause and dropped it for
    the close-up. They walk under the camera with the same bare footsteps as in the game.
@@ -334,8 +335,8 @@ hallway) and the two shadows from the torches.
 
 How it is kept fast: see the comments above `gapAt` in `opening`. In short, three finished paintings are blended, only the doorway is put together for each frame, and the
 light is worked out a little at a time while the title screen is up. The rest is painted during the black, which lasts longer if a slow machine needs it.
-The wizard is drawn at two sizes and scaled, and once more, very large, for the close-up, which is the slowest single job (`portraitOf`). In the close-up the doors are the real ones seen by a
-second camera (`LENS`), opened 1.4 times as far as in the hallway, so that the face shows sooner. `intro.step(seconds)` moves it by hand, which is how to film it frame by frame.
+The wizard is drawn at two sizes and scaled, and once more in full light for the close-up (`portraitOf`), which has finished paintings of its own (`set.near`).
+`intro.step(seconds)` moves it by hand, which is how to film it frame by frame.
 
 The Minotaur is a set of joints in `POSES`, blended from one pose to the next, so new movements only need new poses. He is only drawn from the front. The one in the rooms
 (`minotaur`, `axe`) is still the old drawing. To look at him: `python3 tools/draw.py minotaur out.png`.

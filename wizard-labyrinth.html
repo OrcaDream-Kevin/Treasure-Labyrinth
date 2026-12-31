@@ -1574,7 +1574,7 @@ const OUTSIDE=[-1,1].map(d=>({d,x:d*2.5,y:2.1,z:.95})),LAND=2.35; // the two tor
 let seed=7;const rnd=(a=0,b=1)=>a+(seed=seed*16807%2147483647)/2147483647*(b-a);
 
 // ---- light: for every point of the picture, find what is there, then add up what falls on it
-function*lightRows(deg,lit,[x0,y0,x1,y1]=[0,0,W,H],n=1){const w=(x1-x0)/n,h=(y1-y0)/n,im=new ImageData(w,h),a=deg*Math.PI/180,C=Math.cos(a),S=Math.sin(a);
+function*lightRows(deg,lit,[x0,y0,x1,y1]=[0,0,W,H],n=1,near){const w=Math.round((x1-x0)/n),h=Math.round((y1-y0)/n),im=new ImageData(w,h),a=deg*Math.PI/180,C=Math.cos(a),S=Math.sin(a);
  const lamp=(p,N,t)=>{const l=[t.x-p[0],t.y-p[1],t.z-p[2]],d=Math.hypot(...l),f=(l[0]*N[0]+l[1]*N[1]+l[2]*N[2])/d;return Math.max(0,.34+.66*f)/(1+(d/1.3)**2)};
  const corner=d=>1-.42*Math.exp(-Math.max(0,d)/.2); // corners gather shadow
  const gap=Math.min(1,(1-C)*1.5); // how much of the night the doors let in
@@ -1617,7 +1617,8 @@ function*lightRows(deg,lit,[x0,y0,x1,y1]=[0,0,W,H],n=1){const w=(x1-x0)/n,h=(y1-
    else{const amb=(1-.75*far)*dim*(.25+.75*gap);r=27*amb+E*92+warm*44;g=33*amb+E*132+warm*22;b=54*amb+E*205+warm*6;
     if(floor){ // the night falls through the doorway in a widening cone, with a very soft edge. The torches drown it
      const half=.95+.27*-p[2],soft=.42+.2*-p[2],e=1/(1+Math.exp((Math.abs(p[0])-half)/soft*3.6)),K=e*gap*Math.exp(p[2]/4.2)*.84;r=r*.5+K*112;g=g*.5+K*138;b=b*.5+K*186}}}
-  im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=255}
+  if(near&&own>=0&&p[1]>.03){const e=((DOOR-Math.abs(p[0]))/(DOOR*C))**2;r=34+54*e;g=32+48*e;b=46+50*e} // close by, the doors are easier to make out, their edges above all
+   im.data[k]=r;im.data[k+1]=g;im.data[k+2]=b;im.data[k+3]=255}
  const s=document.createElement('canvas');s.width=w;s.height=h;s.getContext('2d').putImageData(im,0,0);return s}
 const lightMap=(...a)=>{const g=lightRows(...a);let r;while(!(r=g.next()).done);return r.value};
 
@@ -1625,10 +1626,10 @@ const lightMap=(...a)=>{const g=lightRows(...a);let r;while(!(r=g.next()).done);
 // 'beyond' it, the 'doors' (onto `into`; returns the lines of their inner edges), or its 'frame'
 const WAY=[616,208,984,652];                   // the part of the picture that holds the doorway
 let doorSeed,frameSeed;                        // so that the grain of the wood is the same in every layer
-// `eye`: seen from somewhere else. It has its own `at`, and `thick` says how many times larger the lines are; its points are in the same enlarged units
-function paint(k,{deg=75,lit=true,map,layer,into,eye}={}){
- const cv=into?null:document.createElement('canvas'),part=layer?WAY:[0,0,W,H];if(cv){cv.width=(part[2]-part[0])*k;cv.height=(part[3]-part[1])*k}
- const A=into||cv.getContext('2d');eye?A.setTransform(k*eye.thick,0,0,k*eye.thick,0,0):A.setTransform(k,0,0,k,-part[0]*k,-part[1]*k);A.lineJoin=A.lineCap='round';seed=11;
+// `area`: only this much of the picture
+function paint(k,{deg=75,lit=true,map,layer,into,area}={}){
+ const cv=into?null:document.createElement('canvas'),part=area||(layer?WAY:[0,0,W,H]);if(cv){cv.width=(part[2]-part[0])*k;cv.height=(part[3]-part[1])*k}
+ const A=into||cv.getContext('2d');A.setTransform(k,0,0,k,-part[0]*k,-part[1]*k);A.lineJoin=A.lineCap='round';seed=11;
  const trace=(p,c=A)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()};
  const fill=(p,f)=>{trace(p);A.fillStyle=f;A.fill()};
  const stroke=(p,s,w)=>{A.beginPath();p.forEach((q,i)=>i?A.lineTo(...q):A.moveTo(...q));A.strokeStyle=s;A.lineWidth=w;A.stroke()};
@@ -1721,7 +1722,7 @@ function paint(k,{deg=75,lit=true,map,layer,into,eye}={}){
  // ---- the doors, opening away from us. This is their inner side: the same panels and iron as outside, without the rings
  const a=deg*Math.PI/180;
 const glints=[];if(layer!='frame')for(const d of[-1,1]){const h=d*DOOR,fx=d*(DOOR-DOOR*Math.cos(a)),fz=THICK+DOOR*Math.sin(a);
-  const P=(u,v)=>{const x=h+(fx-h)*u,z=THICK+(fz-THICK)*u;return(eye?eye.at:at)(x,TALL-.02-(TALL-.04)*v,z)},Q=l=>l.map(([u,v])=>P(u,v)),q=Q([[0,0],[1,0],[1,1],[0,1]]);
+  const P=(u,v)=>{const x=h+(fx-h)*u,z=THICK+(fz-THICK)*u;return at(x,TALL-.02-(TALL-.04)*v,z)},Q=l=>l.map(([u,v])=>P(u,v)),q=Q([[0,0],[1,0],[1,1],[0,1]]);
   fill(q,'#8a6450');within(q,()=>{for(let i=0;i<150;i++){const u=rnd(),v=rnd();stroke(Q([[u,v],[u+rnd(-.01,.01),v+rnd(.02,.09)]]),rnd()<.55?'#00000034':'#d9966426',rnd(.7,1.7))}
    const iron='#a07b64',hi='#dba578',lo='#120b09',cl=1-Math.sin(a)*.45; // cl: lines get thinner as the door turns away
    const raised=(l,c=iron)=>{const p=Q(l);fill(p.map(([x,y])=>[x+1.6,y+2.4]),'#000000a0');fill(p,c);stroke([...p,p[0]],lo,1.1);stroke([p.at(-1),p[0],p[1]],hi+'b0',1.2)};
@@ -1799,7 +1800,7 @@ const glints=[];if(layer!='frame')for(const d of[-1,1]){const h=d*DOOR,fx=d*(DOO
  // where the vault meets the end wall and the sides
  {const e=[];for(let i=0;i<=40;i++){const x=-HALL+HALL*2*i/40;e.push(at(x,arch(x),0))}stroke(e,'#0b080a',4);for(const d of[-1,1]){stroke([at(d*HALL,0,0),at(d*HALL,SPRING,0)],'#0b080a',3.4);stroke([at(d*HALL,0,0),at(d*HALL,0,NEAR)],'#0b080a',4);stroke([at(d*HALL,SPRING,0),at(d*HALL,SPRING,NEAR)],'#0b080a',3)}stroke([at(-HALL,0,0),at(-DOOR,0,0)],'#0b080a',3.4);stroke([at(DOOR,0,0),at(HALL,0,0)],'#0b080a',3.4)}
  // ---- colour and light together, as on the title screen
- A.save();A.setTransform(1,0,0,1,0,0);A.globalCompositeOperation='multiply';A.imageSmoothingQuality='high';A.drawImage(map||lightMap(deg,lit),0,0,cv.width,cv.height);A.restore();
+ A.save();A.setTransform(1,0,0,1,0,0);A.globalCompositeOperation='multiply';A.imageSmoothingQuality='high';{const m=map||lightMap(deg,lit);area?A.drawImage(m,area[0],area[1],area[2]-area[0],area[3]-area[1],0,0,cv.width,cv.height):A.drawImage(m,0,0,cv.width,cv.height)}A.restore();
  A.globalCompositeOperation='screen';A.fillStyle='#080a14';A.fillRect(0,0,W,H);A.globalCompositeOperation='source-over';
  for(const l of glints)stroke(l,'#07050a',2.6);
  for(const t of TORCHES){const[x,y]=at(t.x,t.y,t.z);bracket(x,y,scaleAt(t.z,t.y)*.92)}
@@ -1826,38 +1827,28 @@ function flames(c,t,grow=[1,1],wind=0,over){if(!over)c.clearRect(0,0,W,H);const 
 // with the doors wide open. Only the doorway itself is put together each time. `lit` is the third painting, with the torches burning.
 const OPEN=75,gapAt=deg=>Math.min(1,(1-Math.cos(deg*Math.PI/180))*1.5);
 let maps=null,set=null;
+// the first moment is seen from the same place through a longer lens: this part of the picture fills the whole of it
+const ZOOM=3.28,CLOSE=[CX-W/ZOOM/2,535-H/ZOOM/2,CX+W/ZOOM/2,535+H/ZOOM/2];
 // a list of small jobs. The light does not depend on the size of the picture, so it can be done while the title screen is up
 const work=(function*(){const m=[];for(const a of[[0,false],[OPEN,false],[OPEN,true]])m.push(yield*lightRows(...a));maps=m})();
 function*light(){while(!maps&&!work.next().done)yield}
 function*build(k){if(set&&Math.abs(set.k/k-1)<.12)return;yield*light();const s={k};yield;
  s.shut=paint(k,{deg:0,lit:false,map:maps[0]});yield;s.night=paint(k,{lit:false,map:maps[1]});yield;s.lit=paint(k,{map:maps[2]});yield;
- s.vista=paint(Math.min(5,k*VISTA),{layer:'beyond'});yield;s.beyond=paint(k,{layer:'beyond'});s.frame=paint(k,{layer:'frame'});s.way=document.createElement('canvas');s.way.width=s.beyond.width;s.way.height=s.beyond.height;set=s}
+ {const z=k*ZOOM,area=CLOSE,n=s.near={k:z,area};n.night=paint(z,{lit:false,map:maps[1],area});yield;n.beyond=paint(z,{layer:'beyond',area});yield;n.frame=paint(z,{layer:'frame',area});n.way=document.createElement('canvas');n.way.width=n.beyond.width;n.way.height=n.beyond.height}yield;s.beyond=paint(k,{layer:'beyond'});s.frame=paint(k,{layer:'frame'});s.way=document.createElement('canvas');s.way.width=s.beyond.width;s.way.height=s.beyond.height;set=s}
 const doorway=c=>{c.beginPath();[[-DOOR,TALL],[DOOR,TALL],[DOOR,0],[-DOOR,0]].forEach(([x,y],i)=>i?c.lineTo(...at(x,y,0)):c.moveTo(...at(x,y,0)));c.closePath()};
-// the hallway with the doors at any angle. `who` draws whoever is outside: only what shows between the doors is seen
-function scene(c,deg,who){const{k,shut,night,beyond,frame,way}=set,g=gapAt(deg),[x0,y0,x1,y1]=WAY;
+// the hallway with the doors at any angle. `who` draws whoever is outside: only what shows between the doors is seen. `near`: the close-up
+function scene(c,deg,who,near){const{k,shut,night,beyond,frame,way,area}=near?set.near:set,g=gapAt(deg),[x0,y0,x1,y1]=area||WAY;
  if(deg>=OPEN)c.drawImage(night,0,0,W,H);
- else{c.drawImage(shut,0,0,W,H);c.globalAlpha=g;c.drawImage(night,0,0,W,H);c.globalAlpha=1;
-  const v=way.getContext('2d');v.setTransform(1,0,0,1,0,0);v.drawImage(beyond,0,0);const edges=paint(k,{deg,layer:'doors',into:v});v.setTransform(1,0,0,1,0,0);v.drawImage(frame,0,0);
-  v.globalCompositeOperation='multiply';v.drawImage(lightMap(deg,false,WAY,2),0,0,way.width,way.height);v.globalCompositeOperation='screen';v.fillStyle='#080a14';v.fillRect(0,0,way.width,way.height);v.globalCompositeOperation='source-over';
+ else{if(near)c.drawImage(night,x0,y0,x1-x0,y1-y0);else{c.drawImage(shut,0,0,W,H);c.globalAlpha=g;c.drawImage(night,0,0,W,H);c.globalAlpha=1}
+  const v=way.getContext('2d');v.setTransform(1,0,0,1,0,0);v.drawImage(beyond,0,0);const edges=paint(k,{deg,layer:'doors',into:v,area});v.setTransform(1,0,0,1,0,0);v.drawImage(frame,0,0);
+  v.globalCompositeOperation='multiply';v.drawImage(lightMap(deg,false,area||WAY,near?1:2,near),0,0,way.width,way.height);v.globalCompositeOperation='screen';v.fillStyle='#080a14';v.fillRect(0,0,way.width,way.height);v.globalCompositeOperation='source-over';
   v.setTransform(k,0,0,k,-x0*k,-y0*k);v.strokeStyle='#07050a';v.lineWidth=2.6;for(const e of edges){v.beginPath();v.moveTo(...e[0]);v.lineTo(...e[1]);v.stroke()}
   c.save();doorway(c);c.clip();c.drawImage(way,x0,y0,x1-x0,y1-y0);c.restore();doorway(c);c.strokeStyle='#070404';c.lineWidth=2.4;c.stroke();
   c.save();c.beginPath();const[l,r]=edges;[[l[0][0],0],l[0],l[1],at(-DOOR,0,THICK),at(-DOOR,0,-.5),at(DOOR,0,-.5),at(DOOR,0,THICK),r[1],r[0],[r[0][0],0]].forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.clip();who();c.restore();return}
  who()}
-// the first moment, much closer: whoever stands outside (`who`), framed by the doors as they part. This camera is just inside the doorway, with a long lens,
-// and low enough for the far edge of the landing to lie at EDGE, where it hides the wizard from the knees down
-const VISTA=2.3,EDGE=810,LENS={z:-1,f:1767,thick:4.2};LENS.y=(EDGE-CY)*(LAND-LENS.z)/LENS.f;LENS.at=(x,y,z)=>{const s=LENS.f/(z-LENS.z)/LENS.thick;return[CX/LENS.thick+x*s,CY/LENS.thick-(y-LENS.y)*s]};
-function closeUp(c,deg,who){const k=set.k,[x0,y0,x1,y1]=WAY,V=VISTA,T=LENS.thick,to=(x,y,z)=>LENS.at(x,y,z).map(v=>v*T),shape=q=>{c.beginPath();q.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath()};
- c.fillStyle='#0a1024';c.fillRect(0,0,W,H);c.drawImage(set.vista,CX+(x0-CX)*V,(y0-222)*V,(x1-x0)*V,(y1-y0)*V);who(EDGE);
- // the landing, in the light of the torches outside
- seed=77;const Z=[LAND,2.02,1.74,1.5,1.3];for(let i=0;i<4;i++){const cut=[-1.3,...[-.62,.1,.74].map(x=>x+(i%2?.33:0)+rnd(-.06,.06)),1.3];for(let j=0;j<4;j++){const q=[to(cut[j],0,Z[i]),to(cut[j+1],0,Z[i]),to(cut[j+1],0,Z[i+1]),to(cut[j],0,Z[i+1])],v=rnd(.9,1.08);shape(q);c.fillStyle=`rgb(${118*v|0},${88*v|0},${80*v|0})`;c.fill();
-   c.save();c.clip();for(let n=0;n<14;n++){const x=rnd(q[0][0],q[1][0]),y=rnd(q[0][1],q[2][1]);c.beginPath();c.moveTo(x,y);c.lineTo(x+rnd(10,46),y+rnd(-2,2));c.strokeStyle=rnd()<.6?'#00000030':'#ffd9b024';c.lineWidth=rnd(1,2.6);c.stroke()}c.restore();shape(q);c.strokeStyle='#120c10';c.lineWidth=5;c.stroke()}}
- c.beginPath();c.moveTo(...to(-1.3,0,LAND));c.lineTo(...to(1.3,0,LAND));c.strokeStyle='#0b070a';c.lineWidth=7;c.stroke();
- c.save();seed=doorSeed;paint(k,{deg,layer:'doors',into:c,eye:LENS});c.restore();
- c.save();c.setTransform(k,0,0,k,0,0);const a=deg*Math.PI/180;for(const d of[-1,1]){const P=(u,y)=>to(d*(DOOR-DOOR*Math.cos(a)*u),y,THICK+DOOR*Math.sin(a)*u),q=[P(0,TALL),P(1,TALL),P(1,0),P(0,0)],x=q[1][0];
-  const g=c.createLinearGradient(x,0,x+d*560,0);g.addColorStop(0,'#8f8fb0');g.addColorStop(.25,'#5d5f7c');g.addColorStop(1,'#23253a');shape(q);c.globalCompositeOperation='multiply';c.fillStyle=g;c.fill();c.globalCompositeOperation='source-over';
-  c.beginPath();c.moveTo(...q[1]);c.lineTo(...q[2]);c.strokeStyle='#07050a';c.lineWidth=9;c.stroke()}c.restore()}
+function closeUp(c,deg,who){const z=set.near.k;c.save();c.setTransform(z,0,0,z,-CLOSE[0]*z,-CLOSE[1]*z);scene(c,deg,who,true);c.restore()}
 const blaze=(c,a)=>{c.globalAlpha=a;c.drawImage(set.lit,0,0,W,H);c.globalAlpha=1};
-return{W,H,LAND,EYE,CAM,TORCHES,S0,paint,flames,at,scaleAt,light,build,scene,closeUp,blaze,ready:()=>!!set,size:()=>set.k}})();
+return{W,H,LAND,EYE,CAM,TORCHES,S0,paint,flames,at,scaleAt,light,build,scene,closeUp,blaze,ready:()=>!!set,size:()=>set.k,ZOOM}})();
 
 // ---- the Minotaur of the opening cutscene, seen from the front. He is a set of joints (100 = a wizard's height, y runs down, the ground is 0),
 // and a pose says where they are, so any moment lies somewhere between two poses. `dark` leaves only his silhouette; the eyes are drawn by `eyes`
@@ -2001,12 +1992,9 @@ function person(c,{z,steps},fire){const y=heightAt(z),s=S0*scaleAt(z,y+.5),feet=
  c.save();if(z>LAND){c.beginPath();c.rect(0,0,opening.W,at(0,0,LAND)[1]-1);c.clip()} // still on the stairs: the landing hides the rest
  else if(fire&&z<OVER)shadows(c,z,fire);else{c.beginPath();c.ellipse(opening.W/2,feet,26*q,9*q,0,0,7);c.fillStyle='#0007';c.fill()}
  c.imageSmoothingQuality='high';c.drawImage(near.c,opening.W/2+BOX[0]*q,feet+BOX[1]*q,BOX[2]*q,BOX[3]*q);c.restore()}
-// for the close-up: the wizard from the knees up, in full light, whatever the night would say. The bigger the hat, the further off they are
-const KNEES=22;
-function portraitOf(k){const s=I.far.c,q=I.far.k,x=s.getContext('2d'),a=(-BOX[0]-14)*q|0,w=28*q|0,d=x.getImageData(a,0,w,s.height).data;let row=0;while(row<s.height&&!d.subarray(row*w*4,(row+1)*w*4).some((v,i)=>i%4==3&&v>200))row++;
- const top=row/q+BOX[1]-6,size=.6*opening.H/Math.max(64,-37-top),r=Math.min(9,size*1.05)*k,box=[BOX[0],Math.floor(top)-6,BOX[2],Math.ceil(-top)-KNEES+16],c=document.createElement('canvas');c.width=box[2]*r;c.height=box[3]*r; // only the part that will be seen: outlines are slow to make at this size
- const y=c.getContext('2d');y.setTransform(r,0,0,r,-box[0]*r,-box[1]*r);wizard(y,I.w,0,0,1,true,false,0,{noShadow:true,light:{base:[1,.98,.95],lamp:[1,1,.97]},box});return{c,size,box}}
-function portrayed(c,t,edge){const{c:s,size,box}=I.close,u=clamp((t-STAND)/PACE),q=size*(1+.05*ease(u)),y=edge+(KNEES-1.5*ease(u))*q-Math.sin(u*Math.PI)*4*q;c.save();c.beginPath();c.rect(0,0,opening.W,edge);c.clip();c.imageSmoothingQuality='high';c.drawImage(s,opening.W/2+box[0]*q,y+box[1]*q,box[2]*q,box[3]*q);c.restore()}
+// for the close-up: the same figure in the same place, but in full light, whatever the night would say. That is how the eye sees what is near
+function portraitOf(k){const{z}=walkAt(CUT),q=S0*scaleAt(z,heightAt(z)+.5)/91,r=q*opening.ZOOM*k,box=[BOX[0],BOX[1],BOX[2],BOX[3]-6],c=sprite(r),y=c.getContext('2d');y.setTransform(r,0,0,r,-BOX[0]*r,-BOX[1]*r);wizard(y,I.w,0,0,1,true,false,0,{noShadow:true,light:{base:[1,.98,.95],lamp:[1,1,.97]},box});return c}
+function portrayed(c,{z,steps}){const y=heightAt(z),q=S0*scaleAt(z,y+.5)/91,feet=at(0,y+.5,z)[1]+45.5*q-Math.abs(Math.sin(steps*Math.PI))*1.5*q;c.save();c.beginPath();c.rect(0,0,opening.W,at(0,0,LAND)[1]-1);c.clip();c.imageSmoothingQuality='high';c.drawImage(I.close,opening.W/2+BOX[0]*q,feet+BOX[1]*q,BOX[2]*q,BOX[3]*q);c.restore()}
 // one shadow away from each torch, as a single shape, so that they do not darken each other
 function shadows(c,z,fire){const p=new Path2D();let far=0;for(const t of TORCHES){const x=-t.x,d=z-t.z,l=Math.hypot(x,d),u=[x/l,d/l],n=[-u[1]*.2,u[0]*.2],L=Math.min(1.9,l*.8),q=(a,b)=>{const x=u[0]*a+n[0]*b,q=Math.max(-7.2,z+u[1]*a+n[1]*b);return at(q>0?clamp(x,-1.2,1.2):x,0,q)};
   const l1=[q(0,-1),q(L*.7,-1.15),q(L,-.8),q(L*1.04,0),q(L,.8),q(L*.7,1.15),q(0,1)];p.moveTo(...l1[0]);l1.slice(1).forEach(a=>p.lineTo(...a));p.closePath();far=Math.max(far,L)}
@@ -2048,7 +2036,7 @@ function smoke(c,m){const wind=t=>Math.exp(-Math.max(0,t)/.2);for(const q of TOR
 function draw(t){const c=I.ctx,k=opening.size(),p=walkAt(t),f=t-REACHED,m=t-DROP,out=m-GUST-TORN;c.setTransform(k,0,0,k,0,0);
  let fire=f<=0?0:clamp(f/KINDLE)*(1-.22*Math.exp(-f*3)*Math.sin(f*31)**2);if(m>GUST)fire*=out<0?1-.4*clamp((m-GUST)/TORN):.6*(1-clamp(out/DARK));
  const who=()=>{if(!p.gone)person(c,p,fire)};
- if(t<CUT){opening.closeUp(c,doorsAt(t)*1.4,edge=>portrayed(c,t,edge));I.fire.clearRect(0,0,opening.W*k,opening.H*k);if(t<.2){c.fillStyle=`rgba(0,0,0,${1-t/.2})`;c.fillRect(0,0,opening.W,opening.H)}return false}
+ if(t<CUT){opening.closeUp(c,doorsAt(t),()=>portrayed(c,p));I.fire.clearRect(0,0,opening.W*k,opening.H*k);if(t<.2){c.fillStyle=`rgba(0,0,0,${1-t/.2})`;c.fillRect(0,0,opening.W,opening.H)}return false}
  if(fire){opening.scene(c,75,()=>{});opening.blaze(c,clamp(fire))}else opening.scene(c,doorsAt(t),who);
  const F=I.fire;F.setTransform(k,0,0,k,0,0);const grow=[f,f-.13].map(q=>q<=0?0:clamp(q/.3)*(1+.45*Math.exp(-q*4)));
  if(fire&&m<=GUST)opening.flames(F,I.t,grow);else F.clearRect(0,0,opening.W,opening.H);
