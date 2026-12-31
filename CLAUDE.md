@@ -87,10 +87,10 @@ This has worked better than any description:
 The file is dense and lightly commented. A commenting and reorganising pass for human readers is
 planned once features settle. Search by function name; line numbers move.
 
-There are four `<script>` blocks sharing one global scope. The first holds shared art, sound, records
+There are five `<script>` blocks sharing one global scope. The first holds shared art, sound, records
 and single player. The second holds local multiplayer, the key setup, the keyboard handler for both
-modes and the debug bots. The third is the opening cutscene: its set (`opening`),
-its Minotaur (`bull`) and what happens there (`intro`). The fourth is the title screen's scene. These last two are wrapped up so that nothing else leaks out.
+modes and the debug bots. The third is custom wizards (`creator`), the locked buttons and the check on names. The fourth is the opening cutscene: its set (`opening`),
+its Minotaur (`bull`) and what happens there (`intro`). The fifth is the title screen's scene. These last three are wrapped up so that nothing else leaks out.
 
 **The split is not clean.** All the hallway code (`buildHalls`, `runGroup`, `stepHalls`,
 `drawHalls`, `drawHallScene`) is in the second block, and single player depends on it, so a change
@@ -110,6 +110,7 @@ loaded.
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
 | Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
 | Opening cutscene | `opening` (`paint`, `build`, `scene`, `blaze`, `flames`), `bull` (`POSES`, `draw`, `eyes`), `intro` (`play`, `step`, `draw`, `speech`, `doorsAt`, `walkAt`, `beastAt`, `beast`, `smoke`, `score`); `#intro` in the HTML |
+| Custom wizards | `creator` (`make`, `pick`, `draft`, `roll`, `dice`, `build`, `show`, `scene`), `nameAllowed`, `locks`, `bestScore`; `#create` and `#roster` in the HTML |
 | Title screen | `entrance` (`paint`, `flames`, `gold`); the menu itself is HTML and CSS (`#title`, `#tmenu`) |
 | Records | `rec` (localStorage key `wizlab`), `score`, `askInitials`, `showScores`, `statue` |
 | Meadow ending | `startMeadow`, `meadow`, `paintMeadow`, `happyTune` |
@@ -184,6 +185,26 @@ cutscene's skip prompt, by contrast, pauses.
 
 **Saved records.** Players already have records in their browsers. If the `wizlab` format or a saved
 name changes, migrate the old data, as was done for Merlin.
+
+## Custom wizards
+
+The menu: Enter Labyrinth, High Scores, then three buttons that are locked (dark, and "50 Points to Unlock" over them when pointed at): Multiplayer (50), Create Custom Wizard (50) and
+Use Custom Wizard (100). They open when the high score list has a run of that many points, Merlin's not counting, so resetting the records locks them again. The wizards themselves are kept
+separately (localStorage key `wizlab-custom`) and survive that.
+
+**Create** is laid out after a sketch by the owner, who wanted nothing but the layout taken from it. `D` is the wizard being made. It keeps every colour, even of what cannot be seen just now, as asked:
+the hair colour of a bald wizard is there when they get hair. `build` turns it into an ordinary wizard, with two more fields: `custom`, and `beard`, a colour of its own for all facial hair (rolled
+wizards have no `beard`). Each change makes a new object, because pictures are kept by object.
+
+- The owner's rules: names at most 20 characters a field, in Arial or the nearest free font; everything is editable, rare features included; dark skin does not turn hair black; the skin tone slider and the
+  wheel both work, and the last one touched decides; hair and beard change together or separately (the link between them); the dice leave a name that was typed, and roll one that was rolled or emptied.
+- **Names:** no swear words "spelled plainly and singly", and no n-word in any form, even nested. Longer names that contain a swear word are fine, so are "A55hole", bastard and crap. The owner calls it a
+  soft-edged rule and will test it. The words are from two public lists (MIT), less the mild ones, in base64 (`SWEARS`). To see them: `atob(SWEARS)`.
+- Names can hold any character, so **put `esc` round every name that goes into HTML**.
+- Claude's own choices: the question before unsaved changes are lost, the counter for each feature including the rare ones, "Enter again" sending in the same custom wizard, eyebrows taking a chosen hair colour,
+  size staying as rolled, the cave behind both screens (`HALL`, a room with `plain`: no tunnels, number or decorations), and a long name being made smaller in the corner of the screen (`fitName`).
+- Both screens are 900 high and at least 1440 wide, scaled to the stage, on phones too (`layout`).
+- Not asked for yet: custom wizards in multiplayer.
 
 ## The caves
 
@@ -283,7 +304,7 @@ Things the owner settled by looking, which should stay as they are:
   pinches it at the brim (`pinch`). A bald skull is as tall as a head of hair, and its curve is halfway
   between the squarer first version and a perfect half circle (`SCALP`).
 - No shading around the eyes, except the fold between angry brows and the lids of sleepy eyes. No clown noses.
-- The two corners of a reptile eye are level (`REPTILE`), and its pupil is upright.
+- The two corners of a reptile eye are level (`REPTILE`), and its pupil is upright. The eyes give off a faint light (`eyeGlow`), stronger in the dark, where they also keep their colour. The brim of a hat stays dark.
 - The rare nose is only ever called the reptile nose. It lies under facial hair; the other noses lie over it.
 - Mouths are thin lines, black except where that would not show (`mouthLine`). Mustaches tilt with a smirk.
   The soul patch is a sharp triangle. With the fangs, it and the pencil mustache move apart: the mustache clears the teeth, and skin shows between the mouth and the patch.
@@ -476,6 +497,8 @@ The treasure and the pedestal are also still in their raw first form. The title 
 
 **Next, says the owner:** the treasures and the pedestal; their drawings of cave entrances, and of the glow inside them.
 
+The owner expects most of what is left to be their own redrawings, for Claude to add, and small adjustments. They may put a pre-alpha build on itch.io.
+
 **Now:** the caves, in their second version (the owner likes the style, how the walls join, and the light in the hallways) and still being adjusted by eye, with more random variety to come. Also open: the meadow and the 33-treasure cutscene do not have the title screen's
 proportions yet, the owner's sketch of the opening cutscene's mountains, and the lore paragraph, with the short story behind it.
 
@@ -490,8 +513,6 @@ Wizards, a to-do list from the owner, who is stepping away from character design
 - A pulsing orb of energy in the hand, as the 1 in 20 held item.
 - Many more titles (`Y`). The owner curates the list.
 - A fourth ordinary hat, which the owner is still thinking of.
-
-- Reptile eyes that give off a faint light: three strengths were shown to the owner, who has not chosen yet.
 
 Everything else raised by the owner and not yet built:
 

@@ -6,9 +6,12 @@ GAME = (Path(__file__).resolve().parent.parent / 'wizard-labyrinth.html').as_uri
 errors = []
 
 
-def fresh(browser):
-    """A new page with empty records."""
-    page = browser.new_context(viewport={'width': 720, 'height': 720}).new_page()
+def fresh(browser, best=0, size=(720, 720)):
+    """A new page with empty records, or with one run that scored `best`, to unlock things."""
+    page = browser.new_context(viewport={'width': size[0], 'height': size[1]}).new_page()
+    if best:
+        page.add_init_script("if(!localStorage.getItem('wizlab'))localStorage.setItem('wizlab',JSON.stringify("
+                             f"{{plays:0,multi:0,list:[{{name:'Test the Seer',ini:'TST',score:{best},w:{{}}}}]}}))")
     page.on('pageerror', lambda x: errors.append(str(x)))
     page.goto(GAME)
     return page
@@ -68,7 +71,7 @@ def opening_cutscene(b):
 
 
 def multiplayer_round(b):
-    g = fresh(b)
+    g = fresh(b, 50)
     g.click('#multi')
     for key in ['a', 'k', 'ArrowRight', 'Numpad1', 'Enter']:
         g.keyboard.press(key)
@@ -87,7 +90,7 @@ def multiplayer_round(b):
 
 
 def key_setup(b):
-    g = fresh(b)
+    g = fresh(b, 50)
     g.click('#multi')
     g.click('#add')
     for key in ['F2', 'u', 'i', 'o', 'Enter']:
@@ -151,6 +154,86 @@ def cutscene(b):
     check('cutscene plays through and advances on a key', g.evaluate("W.state=='end'"))
 
 
+def unlocking(b):
+    shut = "[...document.querySelectorAll('#title nav .locked')].map(e=>e.id).join()"
+    check('Merlin unlocks nothing', fresh(b).evaluate(shut) == 'multi,makew,usew')
+    check('49 points unlock nothing', fresh(b, 49).evaluate(shut) == 'multi,makew,usew')
+    check('50 points unlock multiplayer and creating a wizard', fresh(b, 50).evaluate(shut) == 'usew')
+    g = fresh(b, 100)
+    check('100 points unlock everything', g.evaluate(shut) == '')
+    g.click('#hsb')
+    g.click('#reset')
+    g.click('#reset')
+    check('resetting the records locks them again', g.evaluate(shut) == 'multi,makew,usew')
+    g = fresh(b)
+    g.evaluate("$('multi').click();$('makew').click();$('usew').click()")
+    check('locked buttons do nothing', g.evaluate("!$('title').hidden && $('lobby').hidden && $('create').hidden && $('roster').hidden"))
+
+
+def names(b):
+    g = fresh(b)
+    fine = ['Cassidy', 'Mishita', 'Bastard', 'Crap', 'A55hole', 'Nigel', 'Nigerian', 'Finnegan', 'Hancock', 'Dickens', 'Monique', '']
+    check('ordinary and borderline names pass', g.evaluate("a=>a.every(nameAllowed)", fine))
+    check('every name and title that can be rolled passes, and fits', g.evaluate("[...X,...Y].every(n=>nameAllowed(n)&&n.length<=20)"))
+    check('plain swear words do not', g.evaluate("a=>!a.some(nameAllowed)", ['Shit', 'the Asshole', 'FUCK-face']))
+    # the n-word, plain, nested and disguised, built from pieces so that it is not written here
+    n = 'n' + 'ig' + 'g'
+    check('nor does the n-word in any form', g.evaluate("a=>!a.some(nameAllowed)",
+          [n + 'er', 'S' + n + 'er', 'xx' + n.upper() + 'Axx', 'n1' + 'gg3r', ' '.join(n + 'er'), 'n!' + '99@', '.'.join(n + 'a')]))
+
+
+def custom_wizards(b):
+    g = fresh(b, 100, (1600, 900))
+    g.click('#makew')
+    check('without wizards there is only the + sign', g.is_visible('#cfirstplus') and not g.is_visible('#cmid'))
+    g.click('#cfirstplus')
+    check('it rolls a wizard with a name', g.input_value('#cfirst') != '' and g.input_value('#ctitle') != '')
+    g.click('.copt:nth-child(1) button:last-child')
+    g.fill('#cfirst', 'A name that is far too long')
+    check('names are at most 20 characters', len(g.input_value('#cfirst')) == 20)
+    g.fill('#cfirst', 'John')
+    g.click('#cdice')
+    check('the dice leave a typed name alone', g.input_value('#cfirst') == 'John')
+    g.fill('#ctitle', '')
+    g.click('#cdice')
+    check('and fill an empty field', g.input_value('#ctitle') != '')
+    g.fill('#ctitle', 'Shit')
+    check('a swear word cannot be saved', g.is_disabled('#cadd'))
+    g.fill('#ctitle', '<b>Mechanic')
+    if g.evaluate("creator.now.link"):
+        g.click('#clink')
+    g.click('[data-k=hair]')
+    g.mouse.click(*g.evaluate("(()=>{const r=$('cwheel').getBoundingClientRect();return[r.left+r.width/2+20,r.top+r.height/2-20]})()"))
+    hair = g.evaluate("creator.now.c.hair")
+    g.click('[data-k=skin]')
+    g.locator('#ctone').click(position={'x': 250, 'y': 15})
+    check('dark skin leaves the hair and the beard as they were', g.evaluate("creator.now.c.hair") == hair)
+    g.click('#clink')
+    check('the link gives hair and beard one colour', g.evaluate("creator.now.c.hair==creator.now.c.beard"))
+    g.click('#cadd')
+    g.click('.cplus')
+    g.click('#cadd')
+    check('two wizards are on the roster', g.evaluate("creator.list.length") == 2 and g.locator('.cw').count() == 2)
+    g.click('.cw:nth-child(1) .cgo')
+    check('a click opens one for editing', g.input_value('#cfirst') == 'John')
+    g.hover('.cw:nth-child(2)')
+    g.click('.cw:nth-child(2) .cdel')
+    check('deleting asks first', g.is_visible('#confirmq') and g.evaluate("creator.list.length") == 2)
+    g.click('#qyes')
+    check('and then deletes', g.evaluate("creator.list.length") == 1)
+    g.click('#cmenu')
+    g.reload()
+    g.click('#usew')
+    g.click('.rw')
+    g.wait_for_selector('#iskip', state='visible')
+    g.keyboard.press('Space')
+    g.wait_for_function("!intro.on && W && W.state=='room'", timeout=8000)
+    check('a saved wizard survives a reload and enters the labyrinth', g.evaluate("W.w.name") == 'John the <b>Mechanic')
+    g.evaluate("W.door=W.rooms[0].doors.findIndex(d=>d.out=='doom')")
+    g.wait_for_function("W.state=='end'", timeout=20000)
+    check('their name is shown as typed', 'John the <b>Mechanic' in g.text_content('#dead h1'))
+
+
 def every_shape(b):
     """Rooms and hallways on screens of different shapes, with every style of hallway."""
     g = fresh(b)
@@ -172,7 +255,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, opening_cutscene, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, every_shape, bots]:
+    for test in [single_player, opening_cutscene, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, every_shape, bots]:
         test(browser)
     browser.close()
 

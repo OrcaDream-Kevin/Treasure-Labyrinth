@@ -29,10 +29,31 @@ button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #
 /* the title screen fills the window; the menu's amber is sampled from the torch flames */
 #title:not([hidden]){position:fixed;display:block;padding:0;overflow:hidden;text-align:left;background:#0a1226}#title>canvas{position:absolute}#tshade{position:absolute;inset:0;background:radial-gradient(ellipse 44% 40% at 8% 62%,#040814a8,#04081460 55%,#04081400)}
 #tmenu{--u:min(calc(1*var(--vw)),calc(1.7778*var(--vh)));position:absolute;inset:0;pointer-events:none}#tmenu button{pointer-events:auto}#title h1{position:absolute;margin:0;left:calc(3.44*var(--u));top:calc(10.9*var(--vh));line-height:0}
-#title nav{position:absolute;left:calc(3.75*var(--u));top:calc(45.3*var(--vh));display:flex;flex-direction:column;align-items:flex-start;gap:calc(3.3*var(--u))}#title nav button{background:none;border:0;border-radius:4px;padding:0;color:#fab229;font-size:max(19px,calc(2.82*var(--u)));line-height:1.35;font-weight:600;text-align:left;text-shadow:0 2px 4px #000b;transition:color .12s}
+#title nav{position:absolute;left:calc(3.75*var(--u));top:calc(43.6*var(--vh));display:flex;flex-direction:column;align-items:flex-start;gap:calc(2.2*var(--u))}#title nav button{background:none;border:0;border-radius:4px;padding:0;color:#fab229;font-size:max(19px,calc(2.82*var(--u)));line-height:1.35;font-weight:600;text-align:left;text-shadow:0 2px 4px #000b;transition:color .12s}
 #title nav button:hover,#title nav button:focus-visible{color:#ffdc94;box-shadow:none}#title nav button:focus-visible{outline:2px solid #ffdc94;outline-offset:6px}
 #tdebug{position:absolute;right:12px;bottom:10px;display:flex;gap:6px}#tdebug button{font-size:11px;padding:4px 8px;opacity:.55}
 #stage.tall #title:not([hidden]){background:#000}#stage.tall #title h1{left:24px;top:max(56px,calc(7*var(--vh)))}#stage.tall #title nav{left:24px;top:auto;bottom:max(76px,calc(9*var(--vh)));gap:max(4px,calc(1*var(--vh)))}#stage.tall #title nav button{font-size:clamp(21px,calc(6.4*var(--vw)),44px)}#stage.tall #tshade{display:none}#stage.tall #tdebug{left:12px;right:auto;flex-wrap:wrap}
+/* what the high scores have not unlocked yet is dark, and says why when pointed at */
+#title nav button{position:relative;white-space:nowrap}#title nav button.locked{color:#6d4e18;cursor:default}#title nav button.locked:hover{color:#6d4e18}
+#title nav button.locked::after{content:attr(data-need) " Points to Unlock";position:absolute;inset:-.12em -.4em;display:flex;align-items:center;justify-content:center;background:#000000c4;border-radius:6px;color:#efe6d2;font-size:.74em;opacity:0;transition:opacity .12s}#title nav button.locked:is(:hover,:focus-visible)::after{opacity:1}
+/* custom wizards. Both screens are laid out 900 high and at least 1440 wide, and scaled to the stage, phones included (creator.layout) */
+#create,#roster{background:none;padding:0;overflow:hidden}:is(#create,#roster):not([hidden]){display:block}:is(#create,#roster) [hidden]{display:none!important}#cbox,#rbox{position:absolute;left:0;top:0;transform-origin:0 0;text-align:left}#cbox>*{position:absolute}
+#create button,#roster button{line-height:1.2;text-shadow:0 2px 4px #000b}#create{--line:#7a6343}
+#clist{left:48px;top:48px;width:382px;max-height:804px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scroll-padding:16px 0 106px;background:#17110ee0;border:1px solid var(--line);border-radius:12px;scrollbar-color:#7a6343 #0000;scrollbar-width:thin}#clist>*{flex-shrink:0}
+.cw{position:relative}.cgo{display:flex;align-items:flex-end;gap:12px;width:100%;height:88px;padding:0 12px 0 8px;overflow:hidden;text-align:left;background:#0d0a09;border-radius:10px}.cgo canvas{width:80px;height:84px;flex-shrink:0}.cgo span{flex:1;min-width:0;align-self:center;white-space:nowrap}.cgo b{display:block;font-weight:600}.cw.on .cgo{border-color:#fab229;background:#33250f;color:#ffdc94}
+.cdel{position:absolute;right:8px;top:22px;width:44px;height:44px;padding:0;line-height:0!important;display:flex;align-items:center;justify-content:center;background:#0d0a09e8;opacity:0}.cdel svg{width:26px;height:26px}.cw:hover .cdel,.cdel:focus-visible{opacity:1}.cdel:hover{color:#ff8a78;border-color:#ff8a78;box-shadow:none}@media(hover:none){.cdel{opacity:.75}}
+.cplus{height:72px;padding:0;border-style:dashed;background:#0d0a09;position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 16px #17110e,0 -12px 14px 14px #17110e;display:flex;align-items:center;justify-content:center;color:#fab229}.cplus:is(:hover,:focus-visible){box-shadow:0 0 0 16px #17110e}.cplus svg{width:44px;height:44px}
+#cnone{left:0;right:0;top:120px;text-align:center}#cnone p{margin:44px auto 0;font-size:34px;line-height:1.5;width:720px;text-shadow:0 2px 6px #000}#cfirstplus{width:128px;height:128px;padding:18px;border-radius:26px;color:#fab229;background:#17110ee0;border-width:2px}
+#cmid{left:calc(50% - 50px);top:0;width:0;height:900px}#cmid>*{position:absolute}#cmid input{left:-190px;width:380px;height:58px;padding:0 10px;text-align:center;font:30px Arial,'Liberation Sans',Arimo,Helvetica,sans-serif;color:#f6ecd8;background:#17110eee;border:1px solid var(--line);border-radius:8px;outline:none}#cmid input:focus{border-color:#fab229;box-shadow:0 0 10px #e8b84a66}
+#cfirst{top:598px}#cthe{left:-60px;width:120px;top:660px;text-align:center;font-size:27px;line-height:36px;text-shadow:0 2px 4px #000}#ctitle{top:700px}#cdice{left:206px;top:645px;width:66px;height:66px;padding:9px;border-radius:14px;color:#fab229}#cdice svg{display:block;width:100%;height:100%}#cdice svg.go{animation:tumble .45s ease-out}@keyframes tumble{from{transform:rotate(-360deg) scale(.7)}}
+#cadd{left:-250px;width:500px;top:782px;height:72px;padding:0;display:flex;align-items:center;justify-content:center;gap:14px;background:none!important;border:0;box-shadow:none!important;font-size:22px;font-weight:600}#cadd i{flex-shrink:0;width:52px;height:52px;padding:8px;border-radius:13px;background:#2f8a3c;border:1px solid #7fd08a;color:#fff;line-height:0;transition:background .12s}#cadd:hover:enabled i{background:#3dab4d;box-shadow:0 0 14px #58d06a88}#cadd span{max-width:430px;white-space:nowrap}#cadd:disabled{cursor:default;opacity:1;color:#cfc3ab}#cadd:disabled i{background:#23422a;border-color:#4c6f52;color:#b8d2bb}#cadd.no i{display:none}#cadd.no span{color:#ffa08c;max-width:none}
+#copts{right:352px;top:38px;width:200px;display:flex;flex-direction:column;gap:26px}.copt{text-align:center;text-shadow:0 2px 4px #000}.copt>span{font-size:27px;line-height:36px;font-weight:600}.copt>div{display:flex;align-items:center;justify-content:space-between}.copt b{font-size:25px;font-weight:600;font-variant-numeric:lining-nums}.copt button{width:50px;height:50px;padding:0 0 0 1px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#8d7a62;color:#1b120c;border:1px solid #c9b796;text-shadow:none!important}.copt button:hover{background:#fab229;border-color:#ffdc94}.copt svg{filter:none}
+#cright{right:40px;top:36px;width:290px;height:828px}#cright>*{position:absolute;left:0;width:290px}.ctick{display:flex;align-items:center;gap:14px;font-size:25px;font-weight:600;line-height:40px;cursor:pointer;text-shadow:0 2px 4px #000}.ctick input{appearance:none;flex-shrink:0;width:34px;height:34px;margin:0;border:2px solid #c9b796;border-radius:8px;background:#17110ee0 center/26px no-repeat;cursor:pointer}.ctick input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2358d06a' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 13 5.5 5.5L20 5.5'/%3E%3C/svg%3E")}.ctick input:focus-visible{outline:2px solid #ffdc94;outline-offset:3px}
+#cpal{top:112px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.ccol,#clink{padding:3px 0;border:0;background:none;box-shadow:none!important}.ccol{display:flex;align-items:center;gap:13px;font-size:23px;font-weight:600;color:#a59b88;white-space:nowrap}.ccol i{width:26px;height:26px;border:2px solid #0008;outline:1px solid #a59b88;border-radius:50%}.ccol:hover{color:#eadfc8}.ccol.on{color:#ffe14d}.ccol.on i{outline:2px solid #ffe14d}#clink{color:#8d8271;margin:0 0 0 38px;height:28px;line-height:0!important}#clink.on{color:#ffe14d}#clink:hover{filter:brightness(1.25)}
+#cwheel{top:380px;left:20px!important;width:250px!important;height:250px;touch-action:none;cursor:crosshair}#ctone{top:654px;left:14px!important;width:262px!important;height:34px;border:2px solid #8a7a66;border-radius:9px;background:linear-gradient(90deg,#f6d3b8,#e0bc94 14%,#4a2c1a);touch-action:none;cursor:pointer}#ctone i{position:absolute;top:-6px;width:18px;height:42px;margin-left:-9px;border:2px solid #fff;border-radius:7px;box-shadow:0 0 0 2px #000}
+.cback{font-size:24px!important;font-weight:600;padding:14px 20px!important;border-radius:9px!important;background:#1c1713e8!important;border-color:#8a7a66}.cback:hover{border-color:var(--gold)}#cmenu{bottom:0}#cnmenu{right:40px;bottom:36px;width:290px}
+#rrow{position:absolute;left:0;right:0;top:118px;height:650px;display:flex;gap:18px;padding:0 90px;overflow-x:auto;overflow-y:hidden;scrollbar-color:#7a6343 #0000}#rrow::before,#rrow::after{content:"";margin:auto}.rw{flex:0 0 330px;height:580px;padding:0 8px;display:flex;flex-direction:column;align-items:center;background:none;border:1px solid #0000;border-radius:16px}.rw canvas{width:346px;margin:0 -16px}.rw span{font-size:25px;font-weight:600;color:#fab229;line-height:1.35;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}.rw:hover,.rw:focus-visible{background:#fab22914;border-color:#fab22988;box-shadow:none}.rw:hover span{color:#ffdc94}
+#rhead,#rnone{position:absolute;left:0;right:0;text-align:center;font-size:34px;font-weight:600;text-shadow:0 2px 6px #000}#rhead{top:42px}#rnone{top:300px;line-height:1.5}#rnone button{display:block;margin:40px auto 0}#rmenu{position:absolute;right:40px;bottom:32px;width:290px}.rgo{position:absolute;top:340px;width:62px;height:62px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#8d7a62;color:#1b120c;border-color:#c9b796;z-index:1}.rgo:disabled{opacity:.25;cursor:default}#rprev{left:18px}#rnext{right:18px}
 /* the opening cutscene: a black veil, then the picture, then the words, the wizard's name (75% of the size of the menu's buttons) and the Skip key */
 #intro:not([hidden]){--u:min(calc(1*var(--vw)),calc(1.7778*var(--vh)));position:fixed;display:block;padding:0;overflow:hidden;background:none;z-index:2}#intro>*{position:absolute}#intro [hidden]{display:none}#iveil{inset:0;background:#000}
 #iwords{left:50%;top:50%;width:min(92%,calc(76*var(--u)));margin:0;transform:translate(-50%,-50%);font-size:max(26px,calc(4*var(--u)));line-height:1.45;font-weight:600;color:#f3e3c3;text-shadow:0 0 .7em #b9762a66;text-wrap:balance}#iwords b{display:inline-block;font-weight:inherit}#iwords span{opacity:0}
@@ -59,7 +80,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 <canvas id="game" width="720" height="720"></canvas>
 <div id="hud"><div id="hrow"><canvas id="bust"></canvas><canvas id="hoard"></canvas></div><div id="hname"></div></div>
 <div class="scr" id="start" hidden><h1>Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
-<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Enter Labyrinth</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgpick">Debug: choose from 4 wizards</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
+<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Enter Labyrinth</button><button id="hsb">High Scores</button><button id="multi" data-need="50" data-name="Multiplayer (Local)">Multiplayer (Local)</button><button id="makew" data-need="50" data-name="Create Custom Wizard">Create Custom Wizard</button><button id="usew" data-need="100" data-name="Use Custom Wizard">Use Custom Wizard</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgpick">Debug: choose from 4 wizards</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
 <div class="scr" id="dead" hidden></div>
 <div class="scr" id="lobby" hidden><h2>Each player, choose your control buttons.</h2><div id="schemes"></div><p>Press Enter When Ready.</p><button id="lback">Back</button><small>Tip: For a large number of players, a single computer can accommodate multiple keyboards.</small></div>
 <div class="scr" id="setup" hidden><h2 id="stitle"></h2><h3 id="sprompt"></h3><div id="ssub"></div><small>Adjacent Keys Recommended</small><div class="row" id="squares"></div><div id="serr"></div><div class="row"><button id="sok">OK</button><button id="scancel">Cancel</button></div></div>
@@ -67,6 +88,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 <div class="scr" id="scores" hidden></div>
 <div id="confirmq" hidden><p>Are you sure you want to quit?</p><small>Enter to quit · Esc to keep playing</small><div class="row"><button id="qyes">Quit</button><button id="qno">Keep playing</button></div></div>
 <div class="scr" id="initials" hidden><h2>You made the high score list!</h2><div>Enter your initials</div><div id="inirows"></div><button id="iniok">OK</button></div>
+<div class="scr" id="create" hidden><div id="cbox"><div id="clist"></div><div id="cnone"><button id="cfirstplus" aria-label="Create a wizard"></button><p>You don’t have any custom wizards. Click the + sign to create one!</p></div>
+<div id="cmid"><input id="cfirst" autocomplete="off" spellcheck="false" aria-label="First name"><div id="cthe">the</div><input id="ctitle" autocomplete="off" spellcheck="false" aria-label="Title"><button id="cdice" aria-label="Roll a random wizard" title="Roll a random wizard"><svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="4.6" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="7.4" cy="7.4" r="1.9"/><circle cx="16.6" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.4" cy="16.6" r="1.9"/><circle cx="16.6" cy="16.6" r="1.9"/></g></svg></button><button id="cadd"><i></i><span></span></button></div>
+<div id="copts"></div><div id="cright"><label class="ctick" style="top:0"><input type="checkbox" id="cspecs">Spectacles?</label><label class="ctick" style="top:50px"><input type="checkbox" id="clefty">Lefty?</label><div id="cpal"></div><canvas id="cwheel"></canvas><div id="ctone"><i></i></div><button id="cmenu" class="cback">Main Menu</button></div><button id="cnmenu" class="cback" hidden>Main Menu</button></div></div>
+<div class="scr" id="roster" hidden><div id="rbox"><div id="rhead">Who will enter the labyrinth?</div><div id="rnone">You don’t have any custom wizards yet.<button id="rmake" class="cback">Create Custom Wizard</button></div><button id="rprev" class="rgo" aria-label="Scroll left"></button><div id="rrow"></div><button id="rnext" class="rgo" aria-label="Scroll right"></button><button id="rmenu" class="cback">Main Menu</button></div></div>
 <div class="scr" id="intro" hidden><div id="iveil"></div><canvas id="iset"></canvas><canvas id="ifire"></canvas><p id="iwords"></p><div id="iname"></div><button id="iskip" aria-label="Skip"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v8H5M10 8l-5 5 5 5"/></svg>Skip</button></div>
 <button id="mute" aria-label="Sound on" title="Sound on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
 </div></div>
@@ -146,6 +171,7 @@ function floorLight(c,w,x,y,body){const s=w.size||1,X=66*s,Y=31*s;c.save();c.tra
 function lanternLight(c,w,x,y,front,up){if(w.item!=LANTERN)return;const s=w.size||1,a=(up?-40.5:front?27.7:-30.3)*(w.left?-1:1),b=up?5:-1;floorLight(c,w,x+a*s,y+b*s,[-a,-b])}
 const wizard=(()=>{
 const OUTER=1.75,INNER=.8; // the widths of the outlines
+let eyeSheet=null; // the same for the eyes of a reptile
 let gemSheet=null; // while a picture is made: where the staff's gem goes a second time, by itself, because it glows
 let fine=0; // the scale by which the thinnest lines of a face are measured, where it is not the picture's own (`thinnest`)
 const thinnest=t=>fine||Math.hypot(t.a,t.b);
@@ -608,7 +634,8 @@ function eye(c,w,d,cast){const kind=w.eyes,reptile=kind==RARE_EYES;if(kind==4)sk
  eyePath(c,kind,d);c.fillStyle=reptile?'#e4be5e':'#fff';c.fill();
  let shaded=false;cast(()=>{shaded=true;eyePath(c,kind,d,1/HEAD_W)});
  if(shaded&&!reptile){eyePath(c,kind,d);c.fillStyle='#ffffff80';c.fill()} // whites only half take the shadow, or they vanish into pale skin
- if(reptile){oval(c,d*5.97,-70.36,.86,2.28,'#000');eyePath(c,kind,d);eyeLine(c);oval(c,d*5.97+1.7,-71.25,.3,.3,'#fff');return}
+ if(reptile){oval(c,d*5.97,-70.36,.86,2.28,'#000');eyePath(c,kind,d);eyeLine(c);oval(c,d*5.97+1.7,-71.25,.3,.3,'#fff');
+  if(eyeSheet&&!masking&&!tracing){const x=eyeSheet.x,m=c.getTransform(),n=x.getTransform();x.setTransform(m);eyePath(x,kind,d);x.fillStyle='#ffd45a';x.fill();oval(x,d*5.97,-70.36,.86,2.28,'#000');eyePath(x,kind,d);eyeLine(x);eyeSheet.at.push([(m.a*d*5.97+m.e-n.e)/n.a,(m.d*-70.4+m.f-n.f)/n.d]);x.setTransform(n)}return}
  const e=EYES[kind];c.save();c.beginPath();lidPath(c,e,d);c.lineTo(e.lid[e.lid.length-1][0]*d,-66);c.lineTo(e.lid[0][0]*d,-66);c.closePath();c.clip(); // only the upper lid cuts the pupil off
  oval(c,d*e.pupil[0],e.pupil[1],1.12,1.12,'#000');c.restore();
  eyePath(c,kind,d);eyeLine(c);const t=c.getTransform();c.beginPath();lidPath(c,e,d);c.strokeStyle='#000';c.lineCap=c.lineJoin='round';c.lineWidth=Math.max(e.wide,.8/thinnest(t));c.stroke()}
@@ -740,12 +767,12 @@ function figure(c,w,front,up,pose){sil={};
   if(pose.shut)for(const d of[-6,6])line(c,[[d-3.5,-72],[d,-69.5],[d+3.5,-72]],'#111',1.6);
   flat(()=>{if(w.eyes==3&&!pose.shut)skinShade(c,w,FROWN_LINE);if(!pose.shut)for(const d of[-1,1])eye(c,w,d,wide);brows(c,w,pose.shut&&w.eyes!=RARE_EYES?0:w.eyes,wide);
    if(shading&&w.eyes!=RARE_EYES)for(const h of BROWS[w.eyes]){const u=w.left?1:-1,e=h.mid,up=e.map(([x,y],i)=>[x+u*1.5,y-1-2.1*Math.sin(Math.PI*(.12+.76*i/(e.length-1)))]);darkOn(outlined(c,[...e.map(([x,y])=>[x,y]),...up.reverse()]))}});
-  const own=w.brow&&!bushy(w)?{...w,hair:w.brow}:w; // with rare hair, a long beard matches it; mustaches and stubble take the eyebrows' colour
+  const own=w.beard?{...w,hair:w.beard,apart:w.beard!=w.hair}:w.brow&&!bushy(w)?{...w,hair:w.brow}:w; // a custom wizard's beard can have a colour of its own; with rare hair, a long beard matches it; mustaches and stubble take the eyebrows' colour
   if(w.nose==RARE_NOSE)flat(()=>reptileNose(c,w));
   flat(()=>beard(c,own,wide));
   flat(()=>{drawMouth(c,own);mustache(c,own)});
   drawNose(c,w); // in front of beards and mustaches, except the reptile's
-  if(w.specs)flat(()=>spectacles(c,w.specs===true?'#0d0a09':w.specs));
+  if(w.specs)flat(()=>{spectacles(c,w.specs===true?'#0d0a09':w.specs);if(eyeSheet&&!tracing){const x=eyeSheet.x;x.save();x.setTransform(c.getTransform());x.globalCompositeOperation='destination-out';spectacles(x,'#000');x.restore()}});
  }
  if(w.hat=='pointy')pointyHat(c,w,front,backHair);
  if(hood)flat(()=>front?hoodBrow(c,w):hoodBack(c,w,up));
@@ -773,7 +800,7 @@ function lineFrom(c,shape,r,y0,end){const x=ring(shape,r),m=c.getTransform(),Y=M
  c.save();c.setTransform(1,0,0,1,0,0);c.save();c.beginPath();c.rect(0,Math.min(Y,m.d*end+m.f),shape.width,Math.abs(m.d*end+m.f-Y));c.clip();c.drawImage(x.canvas,0,0);c.restore();
  let a=0,b=shape.width-1;while(a<b&&row[a*4+3]<128)a++;while(b>a&&row[b*4+3]<128)b--;if(a<b){oval(c,a+r/2,Y,r/2,r/2,'#000');oval(c,b+1-r/2,Y,r/2,r/2,'#000')}c.restore()}
 const mute=a=>typeof a=='function'?()=>{}:a;
-const bushy=w=>w.face==STRAIGHT||w.face==CURLY,joined=w=>bushy(w)&&w.len,JAW=-62; // a beard the colour of the hair shares one line with it
+const bushy=w=>w.face==STRAIGHT||w.face==CURLY,joined=w=>bushy(w)&&w.len&&!w.apart&&(!w.beard||w.beard==w.hair),JAW=-62; // a beard the colour of the hair shares one line with it
 function inked(fn,kind,weight=1){return function(c,...rest){if(!pen)return fn(c,...rest);const w=rest[0],r=pen*weight,keep=pen,x=like(c);
  pen=0;masking=true;fn(x,...rest.map(mute));masking=false;let role=kind;
  if(kind=='hair'){const p=rest[2];role=Object.values(BEHIND_PAINT).includes(p)?'back':p===FRINGE_PAINT||p===LONG_FRINGE_PAINT?'fringe':Object.values(HOOD_PAINT).includes(p)?'drape':'hair'}
@@ -806,15 +833,19 @@ function picture(w,k,front,up,pose){let mine=kept.get(w);if(!mine)kept.set(w,min
  const held=w.item==LANTERN&&front&&!up&&!pose.sit;let shade=null;gemSheet=w.item==STAFF&&!bare?sheetFor(k,box):null;
  if(!bare){tracing=true;figure(under.x,w,front,up,pose);tracing=false;stamp(whole.x,ring(solid(under.canvas),OUTER*k).canvas);pen=INNER*k}
  if(held&&pose.light&&!pose.box){shade=sheetFor(k,box);const m=shade.x.getTransform();shade.x.setTransform(1,0,0,1,0,0);shading={x:shade.x,k,m,side:w.left?-1:1,X:m.a*(w.left?-1:1)*27.7+m.e,Y:m.d*-10+m.f}}
- fine=pose.fine||0;figure(whole.x,w,front,up,pose);fine=0;
+ eyeSheet=w.eyes==RARE_EYES&&front&&!bare&&!pose.shut?{...sheetFor(k,box),at:[]}:null;fine=pose.fine||0;figure(whole.x,w,front,up,pose);fine=0;
  let fist=null;if(held){fist=sheetFor(k,box);lanternFist(fist.x,w)}
  if(shading){shadeOn('hand',solid(fist.canvas),w.left?-29:29,w);carve(shade.x,solid(under.canvas),'destination-in');shading=null}
- pen=0;const p={whole,fist,shade,gem:gemSheet&&gemSheet.at?gemSheet:null};gemSheet=null;mine.set(key,p);return p}
+ pen=0;const eyes=eyeSheet;eyeSheet=null;const p={eyes,whole,fist,shade,gem:gemSheet&&gemSheet.at?gemSheet:null};gemSheet=null;mine.set(key,p);return p}
 function lanternLine(k){const key=k.toFixed(2);if(!lanternLines.has(key)){if(lanternLines.size>9)lanternLines.clear();const box=[-10,-25,20,29],a=sheetFor(k,box);lantern(a.x,{name:''},0,0,true);const t=solid(a.canvas);lanternLines.set(key,[OUTER,INNER].map(v=>({...a,canvas:ring(t,v*k,true).canvas})))}return lanternLines.get(key)}
 // a picture in the colour of the light that falls on it, or only the part of it that `mask` covers
 const tint=newSheet(1,1);
 function lit(q,[r,g,b],mask){const x=tint,{width:W,height:H}=q.canvas;if(x.canvas.width!=W||x.canvas.height!=H){x.canvas.width=W;x.canvas.height=H}
  x.globalCompositeOperation='copy';x.drawImage(q.canvas,0,0);x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${r*255|0},${g*255|0},${b*255|0})`;x.fillRect(0,0,W,H);carve(x,q.canvas,'destination-in');if(mask)carve(x,mask.canvas,'destination-in');return{...q,canvas:x.canvas}}
+// a reptile's eyes give off a faint light: a little in ordinary light, more in the dark, where they also keep their colour. `light`: the colour of the light all round, in the opening cutscene
+function eyeGlow(c,w,p,light){const u=light?Math.max(0,Math.min(1,(.8-(light[0]+light[1]+light[2])/3)/.4)):0,R=8+u,q=p.eyes;c.save();if(light){c.globalAlpha=.45+.3*u;c.drawImage(q.canvas,q.l,q.t,q.w,q.h)}
+ c.globalCompositeOperation='lighter';c.globalAlpha=.16+.14*u;if(w.hat=='pointy'||w.hat=='hood'){c.beginPath();c.rect(-60,-73.6,120,60);c.clip()} // the brim stays dark
+ for(const[x,y]of q.at){const e=c.createRadialGradient(x,y,0,x,y,R);for(const[a,b]of[[0,'#ffc23c'],[.35,'#ffae2890'],[.7,'#ff9a1826'],[1,'#ff9a1800']])e.addColorStop(a,b);c.fillStyle=e;c.fillRect(x-R,y-R,R*2,R*2)}c.restore()}
 // the staff's gem gives off light, but casts none
 function gemGlow(c,w,p,dark){const[x,y]=p.gem.at,[h,s,l]=(w.robe.match(/[\d.]+/g)||[]).map(Number),plain=!w.robe.startsWith('hsl')||l<10||l>90,col=a=>`hsla(${plain?215:h},${plain?35:95}%,${plain?78:62}%,${a})`,R=(dark?21:19)*reach;
  if(dark)c.drawImage(p.gem.canvas,p.gem.l,p.gem.t,p.gem.w,p.gem.h);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.45;c.drawImage(p.gem.canvas,p.gem.l,p.gem.t,p.gem.w,p.gem.h);c.globalAlpha=1;
@@ -825,11 +856,11 @@ function wizard(c,w,x,y,s,front,up,bob=0,pose={}){
  let m=c.getTransform();const k=Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d)),side=w.left?-1:1,p=picture(w,k,!!front,!!up,pose),put=q=>c.drawImage(q.canvas,q.l,q.t,q.w,q.h),L=pose.light,paste=q=>{if(!L)return put(q);put(lit(q,p.shade?L.lamp:L.base));if(p.shade)put(lit(q,L.base,p.shade))};
  if(!m.b&&!m.c)c.setTransform(m.a,0,0,m.d,Math.round(m.e),Math.round(m.f)); // whole pixels keep the picture crisp
  const at=w.item!=LANTERN?null:pose.drop?[0,0]:pose.sit?[63,7.5]:up?[-40.5,6]:front?[27.7,-3.2]:[-30.3,-1.1];
- if(!at){paste(p.whole);if(p.gem&&!pose.day)gemGlow(c,w,p,!!L)}
+ if(!at){paste(p.whole);if(p.gem&&!pose.day)gemGlow(c,w,p,!!L);if(p.eyes&&!pose.day)eyeGlow(c,w,p,L&&L.base)}
  else{const lx=at[0]*side,ly=at[1],held=!up&&!pose.sit&&!pose.drop,swing=held?bob*.07:0,lines=lanternLine(k),place=q=>{c.save();c.translate(lx,ly-19.4);c.rotate(swing);c.translate(0,19.4);put(q);c.restore()};
   if(!held)oval(c,lx-.8,ly+.1,7.4,1.9,'#0005');
   if(!pose.still)place(lines[0]);paste(p.whole);if(!pose.still)place(lines[1]);lantern(c,w,lx,ly,pose.still,swing);
-  if(p.fist)paste(p.fist);if(pose.sit)blades(c,lx-7.5,ly+1.6,lx+7.5,ly+1.6,11,8)}
+  if(p.eyes&&!pose.day)eyeGlow(c,w,p,L&&L.lamp);if(p.fist)paste(p.fist);if(pose.sit)blades(c,lx-7.5,ly+1.6,lx+7.5,ly+1.6,11,8)}
  c.restore()}
 return wizard})();
 const COL=['#ff5a4a','#4ac8ff','#7dff6a','#ffd23e','#c77bff','#ff8ad0','#fff1d0']; // sparks
@@ -921,7 +952,7 @@ function geo(rm){let q=geos.get(rm);if(q&&q.W==view.W)return q;const W=view.W,rn
   // rings: the outline, the inner edge of the broken stone round it, and then the passage, turning away to one side
   const turn=rnd()<.5?-1:1,ring=(f,shift,lift)=>arch.map(([u,h])=>[u*f+turn*shift+(rnd()-.5)*7,h<0?lift:lift+h*f+(rnd()-.5)*8]).map(on),shape=arch.map(on),inner=arch.map(([u,h])=>[u*(1-(.11+rnd()*.17)/thin),h<0?h-6:h*(1-(.08+rnd()*.12)/thin)]).map(on);
   return{x,y,slope,wide,size,on,shape,inner,turn,rings:[inner,ring(.63,6,9),ring(.48,15,18),ring(.33,26,27)],sign:on([0,60])}});
- const fires=[0,1].map(i=>{const x=(mouths[i].x+mouths[i+1].x)/2,y=yAt(x);return{x,y:y+30,h:135,i:.95,r:150,at:roomPut(x,y,112)}});
+ const fires=[0,1].map(i=>{const x=rm.plain?360+(i*2-1)*172:(mouths[i].x+mouths[i+1].x)/2,y=yAt(x);return{x,y:y+30,h:135,i:.95,r:150,at:roomPut(x,y,112)}});
  const floor=[...line,[360+W,900],[360-W,900]];
  q={W,line,yAt,mouths,fires,floor,bulge:b};geos.set(rm,q);return q}
 // a smooth closed line through some points
@@ -1014,10 +1045,11 @@ function*paintRoom(rm){if(!ground)yield*paintFloor();const q=geo(rm),c=canvas(),
  // where the wall meets the floor
  c.save();trace(c,q.floor);c.clip();c.beginPath();q.line.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));for(const[l,a]of[[34,.1],[22,.14],[11,.22]]){c.strokeStyle=`rgba(5,3,4,${a})`;c.lineWidth=l;c.stroke()}c.restore();
  c.beginPath();q.line.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=INKY;c.lineWidth=3;c.stroke();
- const lit=[];for(const m of q.mouths){paintMouth(c,m,q.fires,base,dim,rnd);lit.push(paintGlow(m,base,rnd,q.floor));
+ const lit=[],mouths=rm.plain?[]:q.mouths;for(const m of mouths){paintMouth(c,m,q.fires,base,dim,rnd);lit.push(paintGlow(m,base,rnd,q.floor));
   for(const d of[-1,1])for(let i=0;i<3+m.size;i++){const u=d*(57*m.size+i*13+rnd()*8-4),x=m.x+u*m.wide;boulder(c,x,q.yAt(x)+3+rnd()*5,(6+rnd()*9-i)*(.75+m.size*.3),base,q.fires,dim+.1,rnd)}yield}
- const clear=x=>q.mouths.every(m=>Math.abs(x-m.x)>(62*m.size+26)*m.wide);
+ const clear=x=>mouths.every(m=>Math.abs(x-m.x)>(62*m.size+26)*m.wide);
  for(let i=0;i<20;i++){const x=360+(rnd()-.5)*W*1.05;if(clear(x))boulder(c,x,q.yAt(x)+4+rnd()*rnd()*26,5+rnd()*rnd()*22,base,q.fires,dim+.1,rnd)}yield;
+ if(rm.plain)return{all:c.canvas,lit}; // the cave behind the screens for custom wizards has nothing else in it
  carve(c,rm.no,rnd);yield;yield*scatter(c,rm,q,base,dim);
  // the near side of the cave: dark rock in the two bottom corners, with the way in between them
  for(const d of[-1,1]){const n=waves(rnd),p=[];for(let i=0;i<=26;i++){const u=i/26,x=360+d*(W*.53-u*W*.33),y=560+175*u**1.25+n(u*7)*13+n(u*19+40)*6;p.push([x,y])}const E=360+d*W*.6;
@@ -1112,11 +1144,12 @@ const dadum=()=>[[196,0,.2],[196,.25,.2],[92,.55,1.6]].forEach(([f,w,d])=>{tone(
 $('mute').onclick=()=>{muted=!muted;const b=$('mute');b.classList.toggle('muted',muted);b.title=muted?'Sound off':'Sound on';b.setAttribute('aria-label',b.title);b.blur();if(AC)muted?AC.suspend():AC.resume()};
 // records
 const MERLIN={name:'Merlin the Top Dog',ini:'MER',score:3**15,w:{robe:'hsl(240,33%,30%)',item:STAFF,hat:'pointy',eyes:1,nose:1,mouth:0,face:STRAIGHT,len:3,skin:'#f6d3b8',hair:'#eeeae4'}};
+const isMerlin=e=>e.name==MERLIN.name&&e.score==MERLIN.score; // a custom wizard may have his name
 let rec={plays:0,multi:0,list:[MERLIN]}; // plays: single-player runs; multi: multiplayer runs, one per player per match
 try{const s=JSON.parse(localStorage.getItem('wizlab'));if(s&&s.list){rec={multi:0,...s};}
  // rename the Merlin saved by earlier versions
  for(const e of rec.list)if(e.name=='Merlin'&&e.score==MERLIN.score){e.name=MERLIN.name;e.ini=MERLIN.ini}
- for(const e of rec.list)if(e.name==MERLIN.name)e.w=MERLIN.w; // always his present looks
+ for(const e of rec.list)if(isMerlin(e))e.w=MERLIN.w; // always his present looks
 }catch(e){}
 const runs=(n,mode)=>`${n.toLocaleString()} ${mode} ${n==1?'Run':'Runs'}`;
 const save=()=>{try{localStorage.setItem('wizlab',JSON.stringify(rec))}catch(e){}};
@@ -1125,7 +1158,7 @@ function score(n,k){let c=1,sum=0;for(let j=0;j<=n;j++){if(j>=k)sum+=c;c=c*(n-j)
 function askInitials(entries,after=()=>{},list=rec.list){const made=list.filter(e=>entries.includes(e)),box=$('initials'),rows=$('inirows');
  if(!made.length)return after();
  rows.className=made.length>6?'two':'';
- rows.innerHTML=made.map(e=>`<label><span><b>${e.by||''}</b>${e.name} · ${e.score.toLocaleString()}${e.keys?`<span class="mini">${e.keys.map(k=>`<i>${esc(k)}</i>`).join('')}</span>`:''}</span><input maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`).join('');
+ rows.innerHTML=made.map(e=>`<label><span><b>${e.by||''}</b>${esc(e.name)} · ${e.score.toLocaleString()}${e.keys?`<span class="mini">${e.keys.map(k=>`<i>${esc(k)}</i>`).join('')}</span>`:''}</span><input maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>`).join('');
  const inputs=[...rows.querySelectorAll('input')];
  const done=()=>{made.forEach((e,i)=>{e.ini=inputs[i].value.trim().toUpperCase();delete e.by;delete e.keys});save();box.hidden=true;after()};
  // typing here must not reach the game's keyboard controls; Enter moves down the list, then finishes
@@ -1139,18 +1172,20 @@ function start(w){audio();rec.plays++;save();W={w,rooms:pending,n:0,k:0,t:0,gap:
 function finish(res,skipped){$('confirmq').hidden=true;W.state='end';const s=score(W.n,W.k),mine={name:W.w.name,score:s,w:W.w};rec.list.unshift(mine);rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
  const many=(n,a,b)=>`${n} ${n==1?a:b}`,rooms=many(W.n,'room','rooms'),low=s<rec.plays;
  const story=`They made it ${rooms} into the labyrinth`+(W.k?`, collecting ${many(W.k,'piece','pieces')} of treasure.`:'. But they did not find any of the treasure!');
- const head=res=='dead'?`${W.w.name} has fallen!`:res=='gold'?`${W.w.name} found every single treasure!`:`${W.w.name} has escaped the labyrinth, one of the greatest wizards that has ever lived!`;
+ const who=esc(W.w.name),head=res=='dead'?`${who} has fallen!`:res=='gold'?`${who} found every single treasure!`:`${who} has escaped the labyrinth, one of the greatest wizards that has ever lived!`;
  const d=$('dead');d.style.background=res=='dead'?'':'#3d3010';
  d.innerHTML=`<div class="runs">${runs(rec.plays,'Single Player')} Total</div><h1>${head}</h1><p>${story}</p>${low&&s<10?'':`<h2>This is a 1 in ${s.toLocaleString()} performance${low?'.':'!'}</h2>`}<button id="again">Enter again</button><button id="see">High Scores</button><button id="quit">Main menu</button>`;
- d.hidden=false;$('again').onclick=enterLabyrinth;$('see').onclick=showScores;$('quit').onclick=toTitle;
+ const run=W;d.hidden=false;$('again').onclick=()=>enterLabyrinth(run.w.custom?run.w:null); // a custom wizard goes in again as themselves
+ $('see').onclick=showScores;$('quit').onclick=toTitle;
  // after any initials, a winner who made the table gets to see it, once the news has sunk in
- const run=W;askInitials([mine],()=>{if(skipped)showScores();else if(res!='dead'&&rec.list.includes(mine))setTimeout(()=>{if(W===run&&!d.hidden)showScores()},6000)})}
+ askInitials([mine],()=>{if(skipped)showScores();else if(res!='dead'&&rec.list.includes(mine))setTimeout(()=>{if(W===run&&!d.hidden)showScores()},6000)})}
 let pending;
 // ---- the corner of the screen during a run: the wizard's bust above their name, and their treasure in a heap beside it
 const HEAP=[8,7,6,5,4,3]; // how many pieces lie in each layer, from the bottom: 33 in all
 let shown={};
+function fitName(e){e.style.fontSize='';const w=e.offsetWidth,most=STAGE.W*(STAGE.tall?.85:.36);if(w>most)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*most/w+'px'}
 function hud(ms){const on=!!W&&!M&&['room','fade','halls','out','mino'].includes(W.state),e=$('hud');e.classList.toggle('on',on);if(!on){shown.w=null;return}
- const px=$('hrow').offsetHeight,k=px*STAGE.scale*(devicePixelRatio||1),n=W.hoard.length;if(shown.w!==W.w)$('hname').textContent=W.w.name;const wide=$('hname').offsetWidth;
+ const px=$('hrow').offsetHeight,k=px*STAGE.scale*(devicePixelRatio||1),n=W.hoard.length;if(shown.w!==W.w||shown.k!==k){$('hname').textContent=W.w.name;fitName($('hname'))}const wide=$('hname').offsetWidth;
  if(shown.w!==W.w||shown.k!==k||shown.wide!=wide){shown={w:W.w,k,n,wide,since:-1e9};bust($('bust'),W.w,px,k,wide/2);heap(px,k,1);return}
  if(n!=shown.n){shown.since=n==shown.n+1?ms:-1e9;shown.n=n;shown.still=false}
  if(!shown.still){const u=Math.min(1,(ms-shown.since)/450);heap(px,k,u);shown.still=u==1}}
@@ -1166,8 +1201,8 @@ function bust(c,w,px,k,mid){const CX=80,CUT=102,sheet=(s,who)=>{const q=document
 function heap(px,k,u){const c=$('hoard'),x=c.getContext('2d'),q=k/180;c.width=300*q;c.height=k;x.setTransform(q,0,0,q,0,0);const at=[];HEAP.forEach((n,row)=>{for(let i=0;i<n;i++)at.push([28+(i+(8-n)/2)*30,155-row*24.5])});
  for(let i=W.hoard.length;i--;){const[X,Y]=at[i%33],v=Math.sin((i+1)*127.1)*43758.5,z=(v-Math.floor(v)-.5)*.6,fresh=i==W.hoard.length-1&&u<1;x.save();x.translate(X,Y-(fresh?34*(1-u*u):0));x.rotate(z);x.scale(.62,.62);if(fresh)x.globalAlpha=Math.min(1,u*2.5);loot(W.hoard[i],0,0,x,'#000');x.restore()}}
 function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=true;pending=newRooms()}
-// begin a run with whichever wizard turns up. The opening cutscene plays first, and then calls `start`
-function enterLabyrinth(){intro.play(newWiz(rec.list.map(e=>e.name)))}
+// begin a run with whichever wizard turns up, or with a custom one. The opening cutscene plays first, and then calls `start`
+function enterLabyrinth(w){intro.play(w||newWiz(rec.list.map(e=>e.name)))}
 // the debug screen of wizards to choose from, each from the front and, below that, from behind. Its Reload button calls this again; the labyrinth itself stays the same
 function rollPicks(){$('picks').innerHTML='';const taken=rec.list.map(e=>e.name);
  for(let i=0;i<4;i++){const w=newWiz(taken);taken.push(w.name);const b=document.createElement('button');b.className='pick';
@@ -1181,16 +1216,16 @@ function portrait(c,draw,live){let made=0;c.style.aspectRatio='120/170';const pa
 function statue(c,w){c.style.filter='grayscale(1)';portrait(c,x=>{if(drawable(w))wizard(x,w,60,160,1.3,true,false,0,{still:true});else{x.font='30px Cinzel,Georgia,serif';x.textAlign='center';x.fillStyle='#fff';x.fillText('error',60,150)}x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,120,170);q.addColorStop(0,'#cbc8c0e8');q.addColorStop(.5,'#8b8882e8');q.addColorStop(1,'#4b4945f0');x.fillStyle=q;x.fillRect(0,0,120,170)})}
 const iniOf=e=>e.ini?esc(e.ini):'—';
 function showScores(){const s=$('scores'),L=rec.list;s.hidden=false;
- s.innerHTML=`<div class="row bar"><button id="back">Back</button><button id="reset">Reset all records</button></div><div style="align-self:flex-start;font-size:13px">${runs(rec.plays,'Single Player')} · ${runs(rec.multi,'Multiplayer')}</div><h2>Hall of seers</h2><div class="pod">${[1,0,2].map(i=>`<div>${L[i]?`<canvas width="120" height="170" data-i="${i}"></canvas><div class="plaque"><b>${iniOf(L[i])}</b><br>${L[i].name}<br>${L[i].score.toLocaleString()}</div>`:''}<div class="step" style="height:${[60,36,20][i]}px">${i+1}</div></div>`).join('')}</div><table><tr><th></th><th>Wizard</th><th>Initials</th><th>Score</th></tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${e.name}</td><td>${iniOf(e)}</td><td>${e.score.toLocaleString()}</td></tr>`).join('')}</table>`;
+ s.innerHTML=`<div class="row bar"><button id="back">Back</button><button id="reset">Reset all records</button></div><div style="align-self:flex-start;font-size:13px">${runs(rec.plays,'Single Player')} · ${runs(rec.multi,'Multiplayer')}</div><h2>Hall of seers</h2><div class="pod">${[1,0,2].map(i=>`<div>${L[i]?`<canvas width="120" height="170" data-i="${i}"></canvas><div class="plaque"><b>${iniOf(L[i])}</b><br>${esc(L[i].name)}<br>${L[i].score.toLocaleString()}</div>`:''}<div class="step" style="height:${[60,36,20][i]}px">${i+1}</div></div>`).join('')}</div><table><tr><th></th><th>Wizard</th><th>Initials</th><th>Score</th></tr>${L.map((e,i)=>`<tr><td>${i+1}</td><td>${esc(e.name)}</td><td>${iniOf(e)}</td><td>${e.score.toLocaleString()}</td></tr>`).join('')}</table>`;
  s.querySelectorAll('canvas').forEach(c=>statue(c,L[c.dataset.i].w));
  $('back').onclick=()=>s.hidden=true;
- $('reset').onclick=e=>{const b=e.target;if(b.dataset.sure){rec={plays:0,multi:0,list:[MERLIN]};save();showScores()}else{b.dataset.sure=1;b.textContent='Are you sure? Reset'}}}
+ $('reset').onclick=e=>{const b=e.target;if(b.dataset.sure){rec={plays:0,multi:0,list:[MERLIN]};save();locks();showScores()}else{b.dataset.sure=1;b.textContent='Are you sure? Reset'}}}
 $('reload').onclick=rollPicks;
 $('hsb').onclick=()=>{audio();showScores()};
 // debug: a random wizard on the last floor with 15 treasures (counts as a real run)
 $('dbg33').onclick=()=>{$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)));W.n=32;W.k=15;W.hoard=[...Array(15)].map(()=>R(4))};
 $('dbgcut').onclick=()=>{$('title').hidden=true;start(newWiz(rec.list.map(e=>e.name)));W.n=33;W.k=33;startCut()};
-$('choose').onclick=enterLabyrinth;
+$('choose').onclick=()=>enterLabyrinth();
 // debug: choose from four wizards
 $('dbgpick').onclick=()=>{audio();$('title').hidden=true;rollPicks();$('start').hidden=false};
 $('home').onclick=()=>{$('start').hidden=true;$('title').hidden=false};
@@ -1549,8 +1584,8 @@ const conflicted=()=>SCHEMES.some((s,i)=>s.keys.some(c=>usedBy(c,i)>=0));
 const BACK_Y=600,FRONT_Y=460;
 let lobby={},picking=null,roster=[];
 let edit=null; // the key setup popup
-function hideAll(){edit=null;for(const id of['title','start','dead','scores','lobby','mpick','setup','initials','confirmq'])$(id).hidden=true}
-function toTitle(){endDebug();M=null;picking=null;hideAll();menu();$('title').hidden=false}
+function hideAll(){edit=null;for(const id of['title','start','dead','scores','lobby','mpick','setup','initials','confirmq','create','roster'])$(id).hidden=true}
+function toTitle(){endDebug();M=null;picking=null;hideAll();menu();$('title').hidden=false;locks()}
 function openLobby(){audio();document.activeElement.blur();M=null;W=null;picking=null;SCHEMES.forEach(s=>s.on=null);hideAll();$('lobby').hidden=false;drawLobby()}
 const esc=t=>t.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const TRASH='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
@@ -1760,8 +1795,141 @@ addEventListener('keydown',e=>{if(intro.on)return intro.key(e);if(edit)return se
  const hit=keyOf(e.code),enter=e.code=='Enter'||e.code=='NumpadEnter';if(!hit&&!enter)return;e.preventDefault();if(e.repeat)return;
  if(!$('lobby').hidden){if(enter){const ids=SCHEMES.flatMap((s,i)=>s.on!=null?[i]:[]);if(ids.length&&!conflicted())openPick(ids)}else{const[s,k]=hit,c=SCHEMES[s];c.on=c.on===k?null:k;tone(440,.12,'triangle',.1);drawLobby()}return}
  if(hit){if(picking)pickKey(...hit);else if(M)chooseDoor(...hit)}});
-$('multi').onclick=openLobby;$('dbg').onclick=startDebug;$('lback').onclick=toTitle;$('pback').onclick=openLobby;
+$('dbg').onclick=startDebug;$('lback').onclick=toTitle;$('pback').onclick=openLobby;
 $('sok').onclick=lockIn;$('scancel').onclick=closeSetup;
+</script>
+<script>
+// ---- custom wizards: the screen where they are made (#create) and the one where they are chosen (#roster). Both stand in a cave of their own, drawn on
+// the game's canvas behind the page. The menu's locked buttons are here too, and the check on names.
+// ---- what the high scores unlock. Merlin, who is there from the start, does not count
+function bestScore(){return Math.max(0,...rec.list.filter(e=>!isMerlin(e)).map(e=>e.score))}
+function locks(){const best=bestScore();document.querySelectorAll('#title nav [data-need]').forEach(b=>{const shut=best<+b.dataset.need;b.classList.toggle('locked',shut);b.setAttribute('aria-disabled',shut);shut?b.setAttribute('aria-label',`${b.dataset.name}: ${b.dataset.need} points to unlock`):b.removeAttribute('aria-label')})}
+const unlocked=b=>!b.classList.contains('locked');
+// ---- names. No swear words spelled plainly and singly, and no n-word in any form, whatever it is nested in. Anything else goes.
+// The words are from two public lists, leo-profanity and badwords-list (their licences are at the end of this file), without the mild ones, such as
+// bastard and crap, and with a few compounds added. They are in base64 only so that nobody has to read them here: atob(SWEARS) shows them
+const SWEARS='YWNyb3RvbW9waGlsaWEgYW5hbCBhbmlsaW5ndXMgYW51cyBhcGVzaGl0IGFyc2UgYXJzZWhvbGUgYXNzIGFzc2VzIGFzc2Z1Y2tlciBhc3NmdWtrYSBhc3NoYXQgYXNzaG9sZSBhc3Nob2xlcyBhc3NtdW5jaCBhc3N3aG9sZSBhc3N3aXBlIGF1dG9lcm90aWMgYmFsbGJhZyBiYWxsc2FjayBiYW5nYnJvcyBiYncgYmRzbSBiZWFuZXIgYmVhbmVycyBiZWFzdGlhbCBiZWFzdGlhbGl0eSBiZWxsZW5kIGJlc3RpYWwgYmVzdGlhbGl0eSBiaWF0Y2ggYml0Y2ggYml0Y2hlciBiaXRjaGVycyBiaXRjaGVzIGJpdGNoaW4gYml0Y2hpbmcgYml0Y2h5IGJsb3dqb2IgYmxvd2pvYnMgYmx1bXBraW4gYm9sbG9jayBib25lciBib29vYnMgYm9vb29icyBib29vb29icyBib29vb29vb2JzIGJ1a2tha2UgYnVsbGR5a2UgYnVsbHNoaXQgYnVuZ2hvbGUgYnV0dGhvbGUgYnV0dG11Y2ggYnV0dHBsdWcgY2FtZ2lybCBjYW1zbHV0IGNhbXdob3JlIGNhcnBldG11bmNoZXIgY2F3ayBjaGluayBjaGlua3MgY2lyY2xlamVyayBjbGl0IGNsaXRvcmlzIGNsaXRzIGNsdXN0ZXJmdWNrIGNudXQgY29jayBjb2NrZmFjZSBjb2NraGVhZCBjb2NrbXVuY2ggY29ja211bmNoZXIgY29ja3MgY29ja3N1Y2sgY29ja3N1Y2tlZCBjb2Nrc3Vja2VyIGNvY2tzdWNrZXJzIGNvY2tzdWNraW5nIGNvY2tzdWNrcyBjb2Nrc3VrYSBjb2Nrc3Vra2EgY29rIGNva211bmNoZXIgY29rc3Vja2EgY29vbiBjb29ucyBjb3Byb2xhZ25pYSBjb3Byb3BoaWxpYSBjb3JuaG9sZSBjcmVhbXBpZSBjdW0gY3VtbWVyIGN1bW1pbmcgY3Vtc2hvdCBjdW5pbGluZ3VzIGN1bmlsbGluZ3VzIGN1bm5pbGluZ3VzIGN1bnQgY3VudGxpY2sgY3VudGxpY2tlciBjdW50bGlja2luZyBjdW50cyBjdW50eSBjeWJlcmZ1YyBjeWJlcmZ1Y2sgY3liZXJmdWNrZWQgY3liZXJmdWNrZXIgY3liZXJmdWNrZXJzIGN5YmVyZnVja2luZyBkYXJraWUgZGF0ZXJhcGUgZGVlcHRocm9hdCBkaWNrIGRpY2tmYWNlIGRpY2toZWFkIGRpY2toZWFkcyBkaWNrd2FkIGRpbGRvIGRpbGRvcyBkbGNrIGRvZ2dpZXN0eWxlIGRvZ2d5c3R5bGUgZG9ua2V5cmliYmVyIGRvb3NoIGR1Y2hlIGR1bWJhc3MgZHVtYmZ1Y2sgZHlrZSBlamFjdWxhdGUgZWphY3VsYXRlZCBlamFjdWxhdGVzIGVqYWN1bGF0aW5nIGVqYWN1bGF0aW5ncyBlamFjdWxhdGlvbiBlamFrdWxhdGUgZmFnIGZhZ2dpbmcgZmFnZ2l0dCBmYWdnb3QgZmFnZ3MgZmFnb3QgZmFnb3RzIGZhZ3MgZmFubnlmbGFwcyBmYW5ueWZ1Y2tlciBmYW55eSBmYXRhc3MgZmN1ayBmY3VrZXIgZmN1a2luZyBmZWNhbCBmZWxjaCBmZWxjaGluZyBmZWxsYXRlIGZlbGxhdGlvIGZlbHRjaCBmZW1kb20gZmluZ2VyYmFuZyBmaW5nZXJmdWNrIGZpbmdlcmZ1Y2tlZCBmaW5nZXJmdWNrZXIgZmluZ2VyZnVja2VycyBmaW5nZXJmdWNraW5nIGZpbmdlcmZ1Y2tzIGZpbmdlcmluZyBmaXN0ZnVjayBmaXN0ZnVja2VkIGZpc3RmdWNrZXIgZmlzdGZ1Y2tlcnMgZmlzdGZ1Y2tpbmcgZmlzdGZ1Y2tpbmdzIGZpc3RmdWNrcyBmaXN0aW5nIGZvb3Rqb2IgZnJvdHRpbmcgZnVjayBmdWNrYSBmdWNrYm95IGZ1Y2tlZCBmdWNrZXIgZnVja2VycyBmdWNrZXJ5IGZ1Y2tmYWNlIGZ1Y2tmYWNlcyBmdWNraGVhZCBmdWNraGVhZHMgZnVja2luIGZ1Y2tpbmcgZnVja2luZ3MgZnVja2luZ3NoaXRtb3RoZXJmdWNrZXIgZnVja21lIGZ1Y2tudXQgZnVja251dHMgZnVja3MgZnVja3RhcmQgZnVja3RhcmRzIGZ1Y2t3aGl0IGZ1Y2t3aXQgZnVkZ2VwYWNrZXIgZnVrIGZ1a2VyIGZ1a2tlciBmdWtraW4gZnVrcyBmdWt3aGl0IGZ1a3dpdCBmdXRhbmFyaSBnYW5nYmFuZyBnYW5nYmFuZ2VkIGdhbmdiYW5ncyBnYXlsb3JkIGdheXNleCBnZW5pdGFscyBnb2F0Y3ggZ29hdHNlIGdva2t1biBnb29rIGdvb2tzIGdvcmVnYXNtIGhhbmRqb2IgaGFyZGNvcmVzZXggaGVzaGUgaG9tbyBob25rZXkgaG9yZSBob3JuaWVzdCBob3JueSBob3RzZXggaW5jZXN0IGphY2tvZmYgamFpbGJhaXQgamFwIGppZ2Fib28gamlnZ2Fib28gamlnZ2VyYm9vIGppc20gaml6IGppem0gaml6eiBqdWdncyBraWtlIGtpa2VzIGtpbmJha3Uga25vYmVhZCBrbm9iZWQga25vYmVuZCBrbm9iaGVhZCBrbm9iam9ja3kga25vYmpva2V5IGtvY2sga29uZHVtIGtvbmR1bXMga3VtbWVyIGt1bW1pbmcga3VuaWxpbmd1cyBsYWJpYSBsb2xpdGEgbWFzdGVyYmF0ZSBtYXN0ZXJiYXRpb24gbWFzdGVyYmF0aW9ucyBtYXN0dXJiYXRlIG1pbGYgbW9mbyBtb3RoYWZ1Y2sgbW90aGFmdWNrYSBtb3RoYWZ1Y2thcyBtb3RoYWZ1Y2theiBtb3RoYWZ1Y2tlZCBtb3RoYWZ1Y2tlciBtb3RoYWZ1Y2tlcnMgbW90aGFmdWNraW4gbW90aGFmdWNraW5nIG1vdGhhZnVja2luZ3MgbW90aGFmdWNrcyBtb3RoZXJmdWNrIG1vdGhlcmZ1Y2tlZCBtb3RoZXJmdWNrZXIgbW90aGVyZnVja2VycyBtb3RoZXJmdWNraW4gbW90aGVyZnVja2luZyBtb3RoZXJmdWNraW5ncyBtb3RoZXJmdWNra2EgbW90aGVyZnVja3MgbXVmZmRpdmluZyBtdXRoYWZlY2tlciBtdXRoYWZ1Y2trZXIgbXV0aGVyIG11dGhlcmZ1Y2tlciBuYW1ibGEgbmF3YXNoaSBuYXppIG5lZ3JvIG5lb25hemkgbmlnIG5pZ2dhIG5pZ2dhaCBuaWdnYXMgbmlnZ2F6IG5pZ2dlciBuaWdnZXJzIG5pZ3MgbmltcGhvbWFuaWEgbmlwcGxlIG5pcHBsZXMgbm9iaGVhZCBub2Jqb2NreSBub2Jqb2tleSBudW1ibnV0cyBudXRzYWNrIG55bXBobyBueW1waG9tYW5pYSBvY3RvcHVzc3kgb21vcmFzaGkgb3JnYXNpbSBvcmdhc2ltcyBvcmdhc20gb3JnYXNtcyBvcmd5IHBhZWRvcGhpbGUgcGFraSBwZWNrZXIgcGVkb2JlYXIgcGVkb3BoaWxlIHBlZ2dpbmcgcGVuaXMgcGVuaXNmdWNrZXIgcGhvbmVzZXggcGh1Y2sgcGh1ayBwaHVrZWQgcGh1a2luZyBwaHVra2VkIHBodWtraW5nIHBodWtzIHBodXEgcGlnZnVja2VyIHBpbXBpcyBwaXNzIHBpc3NlZCBwaXNzZXIgcGlzc2VycyBwaXNzZXMgcGlzc2ZsYXBzIHBpc3NpbiBwaXNzaW5nIHBpc3NvZmYgcGlzc3BpZyBwb255cGxheSBwb29mIHBvb24gcG9vbnRhbmcgcG9vcGNodXRlIHBvcm4gcG9ybm8gcG9ybm9ncmFwaHkgcG9ybm9zIHByaWNrIHByaWNrcyBwdGhjIHB1YmUgcHViZXMgcHVuYW55IHB1c3NlIHB1c3NpIHB1c3NpZXMgcHVzc3kgcHVzc3lzIHF1ZWFmIHF1ZWVmIHF1aW0gcmFnaGVhZCByYXBlIHJhcGluZyByYXBpc3QgcmVjdHVtIHJldGFyZCByZXRhcmRlZCByZXRhcmRzIHJpbWphdyByaW1qb2IgcmltbWluZyBzY2hsb25nIHNjcm90ZSBzY3JvdHVtIHNlbWVuIHNleCBzaGVtYWxlIHNoaWJhcmkgc2hpdCBzaGl0YmFnIHNoaXRibGltcCBzaGl0ZGljayBzaGl0ZSBzaGl0ZWQgc2hpdGV5IHNoaXRmYWNlIHNoaXRmdWNrIHNoaXRmdWxsIHNoaXRoZWFkIHNoaXRoZWFkcyBzaGl0aG9sZSBzaGl0aW5nIHNoaXRpbmdzIHNoaXRzIHNoaXR0ZWQgc2hpdHRlciBzaGl0dGVycyBzaGl0dGluZyBzaGl0dGluZ3Mgc2hpdHR5IHNrZWV0IHNsYW50ZXllIHNsdXQgc2x1dHMgc21lZ21hIHNvZG9taXplIHNvZG9teSBzcGljIHNwaWNzIHNwbG9vZ2Ugc3RyYXBvbiBzdHJhcHBhZG8gc3dhc3Rpa2EgdGVleiB0ZXN0aWNhbCB0ZXN0aWNsZSB0aXQgdGl0ZnVjayB0aXRzIHRpdHRpZWZ1Y2tlciB0aXR0aWVzIHRpdHR5IHRpdHR5ZnVjayB0aXR0eXdhbmsgdGl0d2FuayB0b3dlbGhlYWQgdHJhbm5pZXMgdHJhbm55IHRyaWJhZGlzbSB0d2F0IHR3YXRoZWFkIHR3YXRzIHR3YXR0eSB0d2luayB0d2lua2llIHR3dW50IHR3dW50ZXIgdXBza2lydCB1cm9waGlsaWEgdmFnaW5hIHZpYnJhdG9yIHZvcmFyZXBoaWxpYSB2dWx2YSB3YW5rIHdhbmtlciB3YW5rZXJzIHdhbmt5IHdldGJhY2sgd2hvYXIgd2hvcmUgd2hvcmVzIHpvb3BoaWxpYQ==';
+const nameAllowed=(()=>{const bad=new Set(atob(SWEARS).split(' ')),
+ // look-alikes, for the n-word only: digits, signs, and the commonest Cyrillic and Greek letters. An asterisk stands for any letter
+ like={'1':'i','!':'i','|':'i','¡':'i','і':'i','ι':'i','l':'i','n':'n','и':'n','п':'n','η':'n','ν':'n','3':'e','€':'e','е':'e','ε':'e','4':'a','@':'a','а':'a','α':'a','0':'o','о':'o','ο':'o','6':'g','9':'g','q':'g','г':'g','я':'r','®':'r','*':'?'},
+ letters=t=>[...t].map(q=>like[q]||q).join('').replace(/[^a-z?]/g,''),slur=/[n]+[iye?]+g[g?]+[eaourh?]/;
+ return text=>{const t=text.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff]/g,'');
+  if(t.split(/[^a-z0-9]+/).some(w=>bad.has(w)))return false;
+  // short pieces are also read together, in case it was spelled out
+  let run='';const parts=[];for(const w of t.split(/\s+/)){const l=letters(w);if(l.length<4)run+=l;else{parts.push(run,l);run=''}}parts.push(run);return!parts.some(p=>slur.test(p))}})();
+const creator=(()=>{
+const KEY='wizlab-custom',MAX=20,HAIRY=[STRAIGHT,CURLY];
+let list=[];try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))list=s.filter(e=>e&&drawable(e.w))}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}};
+const tick=()=>tone(440,.07,'triangle',.05);
+// ---- colours. They are kept as #rrggbb, except the robe's, which other code expects as hsl()
+const probe=document.createElement('canvas').getContext('2d'),hexOf=s=>{probe.fillStyle='#000';probe.fillStyle=s;return probe.fillStyle};
+const rgbOf=s=>[1,3,5].map(i=>parseInt(hexOf(s).slice(i,i+2),16)),hex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const toHsv=([r,g,b])=>{const M=Math.max(r,g,b),d=M-Math.min(r,g,b),h=!d?0:M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4;return[h*60,M?d/M:0,M/255]};
+const fromHsv=([h,s,v])=>[5,3,1].map(n=>{const k=(n+h/60)%6;return 255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))});
+const toHsl=([h,s,v])=>{const l=v*(1-s/2),q=l&&l<1?(v-l)/Math.min(l,1-l):0;return`hsl(${+h.toFixed(1)},${+(q*100).toFixed(1)}%,${+(l*100).toFixed(1)}%)`};
+const TONES=[[0,[246,211,184]],[.14,[224,188,148]],[1,[74,44,26]]]; // skin, from light to dark: the shades that are rolled
+const toneAt=t=>{let i=1;while(t>TONES[i][0]&&i<TONES.length-1)i++;const[a,p]=TONES[i-1],[b,q]=TONES[i];return hex(mix(p,q,(t-a)/(b-a)))};
+// ---- the wizard being made: D. `c` holds every colour, also of what cannot be seen at the moment (the hair of a bald wizard, say), `own` says which names the player typed,
+// `at` is their place in the list, or -1 for a new one, and `dirty` that something would be lost by leaving
+let D=null,look=null,part='robe',by='wheel',open=null;
+const OPTIONS=[['hat','Hat',[...HATS,RARE_HAT]],['len','Hair',LENGTHS],['eyes','Eyes',[...EYE_KINDS,RARE_EYES]],['nose','Nose',[...NOSES,RARE_NOSE]],['mouth','Mouth',[...MOUTHS,RARE_MOUTH]],['face','Beard',[NO_BEARD,...BEARDS]],['item','Held',ITEMS]];
+const COLOURS=[['robe','Robe Color'],['skin','Skin Tone'],['specs','Spectacles Color'],['hair','Hair Color'],['beard','Beard Color']];
+const nameOf=e=>{const a=e.first.trim(),b=e.title.trim();return a&&b?`${a} the ${b}`:a||b&&'The '+b};
+function draft(w){const hair=hexOf(w.hair),beard=w.beard?hexOf(w.beard):HAIRY.includes(w.face)||w.face==NO_BEARD?hair:hexOf(w.brow||w.hair);
+ return{f:Object.fromEntries(OPTIONS.map(([k])=>[k,w[k]??EMPTY])),size:w.size||1,left:!!w.left,specs:!!w.specs,brow:w.brow,c:{robe:w.robe,skin:hexOf(w.skin),specs:hexOf(w.specs||frameColour()),hair,beard},link:hair==beard}}
+function roll(){const w=newWiz([TSUUL.name,...rec.list.map(e=>e.name),...list.map(e=>e.w.name)]),[first,title]=w.name.split(' the ');return{...draft(w),first,title}}
+const build=()=>({name:nameOf(D),robe:D.c.robe,...D.f,size:D.size,specs:D.specs&&D.c.specs,left:D.left,skin:D.c.skin,hair:D.c.hair,beard:D.c.beard,brow:D.brow,custom:true});
+function changed(dirty=true){if(dirty)D.dirty=true;look=build();show(!dirty)}
+function fresh(){D={...roll(),own:{},at:-1};part='robe';changed(false)}
+function edit(i){const e=list[i];D={...draft(e.w),c:{...draft(e.w).c,specs:e.specs},link:e.link,first:e.first,title:e.title,own:{...e.own},at:i};changed(false)}
+// the dice. A name that the player typed stays; one that was rolled, or a field they have emptied, is rolled again
+function dice(){const r=roll(),{own,at,first,title,dirty}=D;D={...r,own,at,first:own.first?first:r.first,title:own.title?title:r.title,dirty};changed(dirty||at>=0)}
+function add(){const name=nameOf(D);if(!okay())return;const e={first:D.first.trim(),title:D.title.trim(),own:{...D.own},link:D.link,specs:D.c.specs,w:{...look,name}};
+ if(D.at<0)D.at=list.push(e)-1;else list[D.at]=e;keep();D.dirty=false;[523,659,784].forEach((f,i)=>tone(f,.22,'triangle',.09,i*.09));show(true);$('clist').children[D.at].scrollIntoView({block:'nearest'})}
+function remove(i){list.splice(i,1);keep();if(!list.length&&(!D||D.at==i))D=null;else if(D&&D.at==i)return edit(Math.min(i,list.length-1));else if(D&&D.at>i)D.at--;show(true)}
+const okay=()=>!!nameOf(D)&&nameAllowed(D.first)&&nameAllowed(D.title);
+// a question in the box that the game also uses for quitting
+function ask(q,yes,then){const b=$('confirmq');b.querySelector('p').textContent=q;b.querySelector('small').textContent='';$('qyes').textContent=yes;$('qno').textContent='Cancel';b.hidden=false;$('qno').onclick=()=>b.hidden=true;$('qyes').onclick=()=>{b.hidden=true;then()};document.activeElement.blur()}
+const leave=then=>D&&D.dirty?ask(D.at<0?`Leave without adding ${nameOf(D)||'this wizard'} to the roster?`:`Leave without saving the changes to ${list[D.at].w.name}?`,'Leave',then):then();
+// ---- the page
+const ARROW=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d<0?'M14.5 5.5 8 12l6.5 6.5':'M9.5 5.5 16 12l-6.5 6.5'}"/></svg>`;
+const PLUS='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',TICK='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 5 5 9-11"/></svg>';
+const CHAIN=on=>`<svg viewBox="0 0 48 24" width="48" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="${on?'M21 6h-8a6 6 0 0 0 0 12h8M27 6h8a6 6 0 0 1 0 12h-8M17 12h14':'M18 6h-7a6 6 0 0 0 0 12h7M30 6h7a6 6 0 0 1 0 12h-7M22 5l-1-3M26 5l1-3M22 19l-1 3M26 19l1 3'}"/></svg>`;
+{const box=$('copts');for(const[k,label,all]of OPTIONS){const d=document.createElement('div');d.className='copt';d.innerHTML=`<span>${label}</span><div><button aria-label="${label}: previous">${ARROW(-1)}</button><b></b><button aria-label="${label}: next">${ARROW(1)}</button></div>`;
+  const[a,b]=d.querySelectorAll('button'),turn=s=>()=>{D.f[k]=all[(all.indexOf(D.f[k])+s+all.length)%all.length];tick();changed()};a.onclick=turn(-1);b.onclick=turn(1);d.show=()=>d.querySelector('b').textContent=`${all.indexOf(D.f[k])+1}/${all.length}`;box.append(d)}
+ const pal=$('cpal');for(const[k,label]of COLOURS){if(k=='beard'){const l=document.createElement('button');l.id='clink';l.onclick=()=>{D.link=!D.link;if(D.link&&D.c.hair!=D.c.beard)part=='beard'?paint('hair',D.c.beard):paint('beard',D.c.hair);tick();changed()};pal.append(l)}
+  const b=document.createElement('button');b.className='ccol';b.dataset.k=k;b.innerHTML=`<i></i>${label}`;b.onclick=()=>{part=k;by='wheel';tick();show()};pal.append(b)}}
+// a line of text, made smaller if it would not fit
+function fit(e,max,size){e.style.fontSize=size+'px';const w=e.scrollWidth;if(w>max)e.style.fontSize=Math.max(7,size*max/w)+'px'}
+// head and shoulders, for the buttons on the left
+const kept=new WeakMap();function face(w){if(!kept.has(w)){const c=document.createElement('canvas'),k=3;c.width=74*k;c.height=78*k;const x=c.getContext('2d');x.scale(k,k);wizard(x,{...w,item:EMPTY},37,127,1.08,true,false,0,{noShadow:true});kept.set(w,c)}return kept.get(w)}
+function rows(){const L=$('clist'),top=L.scrollTop;L.innerHTML='';list.forEach((e,i)=>{const d=document.createElement('div');d.className='cw'+(D&&D.at==i?' on':'');d.innerHTML=`<button class="cgo"><span>${[e.first&&esc(e.first)+(e.title?' the':''),e.title&&esc((e.first?'':'The ')+e.title)].filter(Boolean).map(t=>`<b>${t}</b>`).join('')}</span></button><button class="cdel" aria-label="Delete ${esc(e.w.name)}">${TRASH}</button>`;
+  const[go,del]=d.querySelectorAll('button');go.prepend(face(e.w));go.onclick=()=>{if(D&&D.at==i&&!D.dirty)return;leave(()=>{tick();edit(i)})};del.onclick=()=>ask(`Are you sure you want to delete ${e.w.name}?`,'Delete',()=>remove(i));L.append(d);const s=go.querySelector('span');fit(s,s.clientWidth,21)});
+ const p=document.createElement('button');p.className='cplus';p.setAttribute('aria-label','Create a new wizard');p.innerHTML=PLUS;p.onclick=()=>leave(()=>{tick();fresh()});L.append(p);L.scrollTop=top}
+// brings the whole page up to date; `all`: the list on the left as well
+function show(all){const none=!D;$('cnone').hidden=!none;for(const id of['clist','cmid','copts','cright'])$(id).hidden=none;$('cnmenu').hidden=!none;if(none)return;if(all)rows();
+ for(const k of['first','title']){const f=$('c'+k);if(f.value!=D[k])f.value=D[k]}
+ for(const d of $('copts').children)d.show();$('cspecs').checked=D.specs;$('clefty').checked=D.left;
+ for(const b of document.querySelectorAll('.ccol')){const k=b.dataset.k,on=k==part||D.link&&['hair','beard'].includes(k)&&['hair','beard'].includes(part);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.firstChild.style.background=D.c[k]}
+ const l=$('clink');l.innerHTML=CHAIN(D.link);l.classList.toggle('on',D.link);l.title=D.link?'Hair and beard change together':'Hair and beard change separately';l.setAttribute('aria-label',l.title);
+ $('ctone').hidden=part!='skin';wheel();button()}
+// the button that saves, which says what is wrong if the name will not do
+function button(){const b=$('cadd'),t=b.querySelector('span'),name=nameOf(D),good=okay(),done=good&&D.at>=0&&!D.dirty;b.disabled=!good||done;b.classList.toggle('no',!good);b.firstElementChild.innerHTML=done||D.at>=0?TICK:PLUS;
+ t.textContent=!name?'Every wizard needs a name.':!good?'That name can’t be used. Please choose another.':done?`${name} is on the roster.`:D.at>=0?`Save the changes to ${name}!`:`Add ${name} to the roster!`;fit(t,good?430:500,22)}
+for(const k of['first','title']){const f=$('c'+k);f.maxLength=MAX;f.oninput=()=>{D[k]=f.value;D.own[k]=!!f.value.trim();D.dirty=true;look=build();button()};f.onkeydown=e=>{e.stopPropagation();if(e.key=='Enter'||e.key=='Escape'){e.preventDefault();f.blur()}}}
+$('cspecs').onchange=e=>{D.specs=e.target.checked;tick();changed()};$('clefty').onchange=e=>{D.left=e.target.checked;tick();changed()};
+$('cdice').onclick=()=>{[330,415,370].forEach((f,i)=>tone(f,.06,'triangle',.07,i*.06));const s=$('cdice').firstElementChild;s.style.animation='none';void s.getBoundingClientRect();s.style.animation='';s.classList.add('go');dice()};
+$('cadd').onclick=add;$('cfirstplus').innerHTML=PLUS;$('cfirstplus').onclick=()=>{tick();fresh()};
+for(const id of['cmenu','cnmenu'])$(id).onclick=()=>leave(toTitle);
+// ---- the colour wheel, a ring of hues round a square of shades, and the slider of skin tones. Whichever was touched last decides
+const RING=[92,118],HALF=61;let hsv=[0,0,0],hsvOf='',tonePos=.3,held=false,cost=0; // held: a colour is being dragged. cost: how long the wizard took to draw last time
+function paint(k,colour){D.c[k]=colour;if(k=='hair')D.brow=undefined} // eyebrows go with the hair, once somebody has chosen its colour
+function choose(colour){const ks=D.link&&(part=='hair'||part=='beard')?['hair','beard']:[part];for(const k of ks)paint(k,colour);changed()}
+function wheel(){const c=$('cwheel'),k=Math.min(3,Math.max(1.5,STAGE.scale*zoom*(devicePixelRatio||1))),S=Math.round(240*k),x=c.getContext('2d'),now=hexOf(D.c[part]);if(now!=hsvOf){const q=toHsv(rgbOf(now));if(!q[1])q[0]=hsv[0];hsv=q;hsvOf=now}
+ if(c.width!=S)c.width=c.height=S;x.setTransform(k,0,0,k,S/2,S/2);x.clearRect(-120,-120,240,240);
+ x.beginPath();x.arc(0,0,RING[0]+1,0,7);x.fillStyle='#0d0a09e0';x.fill();for(let i=0;i<180;i++){x.beginPath();x.arc(0,0,(RING[0]+RING[1])/2,(i*2-91.6)*Math.PI/180,(i*2-88.4)*Math.PI/180);x.lineWidth=RING[1]-RING[0];x.strokeStyle=`hsl(${i*2},100%,50%)`;x.stroke()}
+ x.lineWidth=2;x.strokeStyle='#8a7a66';for(const r of RING){x.beginPath();x.arc(0,0,r,0,7);x.stroke()}
+ for(const[col,x1,y1]of[['#fff',HALF,-HALF],['#000',-HALF,HALF]]){const g=x.createLinearGradient(-HALF,-HALF,x1,y1);if(col=='#fff'){g.addColorStop(0,'#fff');g.addColorStop(1,`hsl(${hsv[0]},100%,50%)`)}else{g.addColorStop(0,'#0000');g.addColorStop(1,'#000')}x.fillStyle=g;x.fillRect(-HALF,-HALF,HALF*2,HALF*2)}
+ x.strokeRect(-HALF,-HALF,HALF*2,HALF*2);const a=(hsv[0]-90)*Math.PI/180,r=(RING[0]+RING[1])/2,mark=(X,Y,R,f)=>{x.beginPath();x.arc(X,Y,R,0,7);x.fillStyle=f;x.fill();x.lineWidth=4.5;x.strokeStyle='#000';x.stroke();x.lineWidth=2.2;x.strokeStyle='#fff';x.stroke()};
+ x.globalAlpha=part=='skin'&&by=='tone'?.45:1;mark(Math.cos(a)*r,Math.sin(a)*r,11,`hsl(${hsv[0]},100%,50%)`);mark((hsv[1]*2-1)*HALF,(1-hsv[2]*2)*HALF,7,now);x.globalAlpha=1;
+ if(by!='tone'){const s=rgbOf(D.c.skin);let best=1e9;for(let u=0;u<=1;u+=.02){const d=rgbOf(toneAt(u)).reduce((a,v,i)=>a+(v-s[i])**2,0);if(d<best){best=d;tonePos=u}}} // the nearest tone
+ const h=$('ctone').firstElementChild;h.style.left=tonePos*100+'%';h.style.background=toneAt(tonePos);h.style.opacity=by=='tone'?1:.45}
+const drag=(e,down,move)=>{let how=null;e.addEventListener('pointerdown',q=>{q.preventDefault();document.activeElement.blur();e.setPointerCapture(q.pointerId);const r=e.getBoundingClientRect(),at=v=>[(v.clientX-r.left)/r.width,(v.clientY-r.top)/r.height];how=down(at(q));if(how==null)return;held=true;move(how,at(q));e.onpointermove=v=>move(how,at(v))});for(const n of['pointerup','pointercancel'])e.addEventListener(n,()=>{e.onpointermove=null;held=false})};
+const unit=v=>Math.max(0,Math.min(1,v));
+drag($('cwheel'),([u,v])=>{const X=u*240-120,Y=v*240-120,r=Math.hypot(X,Y);return Math.max(Math.abs(X),Math.abs(Y))<HALF+7?'square':r>RING[0]-9&&r<RING[1]+4?'ring':null},(how,[u,v])=>{const X=u*240-120,Y=v*240-120;by='wheel';
+ if(how=='ring'){hsv=[(Math.atan2(Y,X)*180/Math.PI+450)%360,hsv[1],hsv[2]]}else hsv=[hsv[0],unit((X/HALF+1)/2),unit((1-Y/HALF)/2)];
+ const c=part=='robe'?toHsl(hsv):hex(fromHsv(hsv));hsvOf=hexOf(c);choose(c)});
+drag($('ctone'),()=>1,(_,[u])=>{by='tone';tonePos=unit(u);choose(toneAt(tonePos))});
+// ---- behind the page: a cave without tunnels, and in the first screen the wizard, standing in it
+const HALL={plain:true,rock:20261231,base:[132,124,118],spots:[1,1,1],sizes:[1,1,1],doors:[],decor:[],no:0};let zoom=1;
+let turn=0,drawn=null;const rough=document.createElement('canvas');function scene(ms,mine){if(mine!=turn)return;if($(open).hidden){open=null;return}requestAnimationFrame(m=>scene(m,mine));const t=ms/1000,Z=1.16;
+ g.save();g.translate(360,300);g.scale(Z,Z);g.translate(-360,-318);if(open=='create'){const r=$('cmid').hidden?null:$('cmid').offsetLeft*zoom,q=720/STAGE.H;g.translate(((r==null?STAGE.W/2:r)-STAGE.W/2)*q/Z,0)}
+ g.fillStyle='#070505';g.fillRect(view.L-300,-60,view.W+600,900);caves.room(HALL);for(const f of caves.geo(HALL).fires)torch(...f.at,t,0);g.restore();
+ // darker towards the edges, where the lists are
+ const v=g.createRadialGradient(360,300,120,360,300,view.W*.6);v.addColorStop(0,'#05030300');v.addColorStop(1,'#050303e0');g.fillStyle=v;g.fillRect(view.L,0,view.W,720);if(open=='roster'){g.fillStyle='#0503036e';g.fillRect(view.L,0,view.W,720)}
+ if(open=='create'&&D){const q=720/STAGE.H*zoom,x=360+($('cmid').offsetLeft-STAGE.W/2/zoom)*q,z=look.size,d=look.left?-1:1;g.save();g.translate(x,574*q);g.scale(3.75*q,3.75*q);if(look.item==LANTERN)floorLight(g,look,27.7*d*z,-z,[-27.7*d,1]);
+  // on a slow machine the wizard is drawn coarsely while a colour is being dragged, so that it keeps up
+  if(held&&cost>30){const k=1.6,x=rough.getContext('2d');rough.width=190*k;rough.height=180*k;x.scale(k,k);wizard(x,look,95,150,1,true,false,0);g.drawImage(rough,-95,-150,190,180)}
+  else{const a=performance.now(),fresh=drawn!=look;wizard(g,look,0,0,1,true,false,0);if(fresh)cost=performance.now()-a;drawn=look}g.restore()}}
+
+function layout(){const S=STAGE;zoom=Math.min(S.H/900,S.W/1440);for(const id of['cbox','rbox']){const q=$(id).style;q.width=S.W/zoom+'px';q.height=S.H/zoom+'px';q.transform=`scale(${zoom})`}if(open=='create'&&D)show(true)}
+addEventListener('stagefit',layout);
+const enter=id=>{audio();document.activeElement.blur();hideAll();W=null;$(id).hidden=false;open=id;layout();const mine=++turn;requestAnimationFrame(m=>scene(m,mine))};
+function make(){enter('create');D=null;if(list.length)edit(0);else show(true)}
+// ---- the screen where one of them is chosen: all of them side by side, in full
+function pick(){enter('roster');const r=$('rrow');r.innerHTML='';$('rnone').hidden=!!list.length;$('rhead').hidden=r.hidden=!list.length;
+ for(const e of list){const b=document.createElement('button'),c=document.createElement('canvas'),n=document.createElement('span');b.className='rw';portrait(c,x=>wizard(x,e.w,60,160,1.13,true,false,0,{reach:.66}),e.w.item==LANTERN);n.textContent=e.w.name;b.append(c,n);b.onclick=()=>enterLabyrinth({...e.w});r.append(b)}
+ r.scrollLeft=0;sides()}
+function sides(){const r=$('rrow'),far=r.scrollWidth-r.clientWidth;$('rprev').hidden=$('rnext').hidden=far<2;$('rprev').disabled=r.scrollLeft<2;$('rnext').disabled=r.scrollLeft>far-2}
+$('rrow').onscroll=sides;addEventListener('stagefit',()=>open=='roster'&&sides());const slide=d=>$('rrow').scrollBy({left:d*330*2,behavior:'smooth'});$('rprev').innerHTML=ARROW(-1);$('rnext').innerHTML=ARROW(1);$('rprev').onclick=()=>slide(-1);$('rnext').onclick=()=>slide(1);
+$('rrow').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();$('rrow').scrollLeft+=e.deltaY}},{passive:false});$('rmenu').onclick=toTitle;$('rmake').onclick=make;
+addEventListener('keydown',e=>{if(!open||intro.on||$(open).hidden)return;const box=$('confirmq');
+ if(!box.hidden){if(e.code=='Escape'){e.preventDefault();box.hidden=true}else if(e.code=='Enter'||e.code=='NumpadEnter'){e.preventDefault();if(!e.repeat)$('qyes').click()}return}
+ if(e.code=='Escape'){e.preventDefault();if(!e.repeat)leave(toTitle)}else if(open=='roster'&&(e.code=='ArrowLeft'||e.code=='ArrowRight')){e.preventDefault();slide(e.code=='ArrowLeft'?-.5:.5)}});
+$('makew').onclick=e=>unlocked(e.currentTarget)&&make();$('usew').onclick=e=>unlocked(e.currentTarget)&&pick();
+return{get list(){return list},get now(){return D},get look(){return look},hall:HALL}})();
+$('multi').onclick=e=>unlocked(e.currentTarget)&&openLobby();locks();
 </script>
 <script>
 // ---- the set of the opening cutscene: the inside of the labyrinth's doors, at the end of an arched hallway. The stone, wood and fire
@@ -2277,14 +2445,14 @@ function play(w){if(I)return;audio();for(const id of['intro','iveil','iset','ifi
  const words=speech(w.name),end=words.at(-1).at+words.at(-1).d;
  I={w,t:0,last:0,words,said:FADE+BLACK,open:FADE+BLACK+end+HOLD,ctx:el.iset.getContext('2d'),fire:el.ifire.getContext('2d'),n:0,skip:null};I.score=score(I.open,words);wire();
  const n=words.findIndex(q=>/,/.test(q.text))+1,row=l=>`<b>${l.map(q=>`<span>${esc(q.text)}</span>`).join(' ')}</b>`;el.iwords.innerHTML=row(words.slice(0,n))+' '+row(words.slice(n)); // if it takes two lines, the second begins after the name
- el.iname.textContent=w.name;el.iname.style.opacity=el.iveil.style.opacity=0;el.iset.hidden=el.ifire.hidden=el.iskip.hidden=true;el.iset.style.opacity=el.ifire.style.opacity=1;
+ el.iname.textContent=w.name;fitName(el.iname);el.iname.style.opacity=el.iveil.style.opacity=0;el.iset.hidden=el.ifire.hidden=el.iskip.hidden=true;el.iset.style.opacity=el.ifire.style.opacity=1;
  el.iwords.style.opacity=1;el.intro.hidden=false;el.iskip.onclick=skip;document.activeElement.blur();I.work=prepare();requestAnimationFrame(tick)}
 function tick(ms){if(!I)return;requestAnimationFrame(tick);const dt=I.last?Math.min(.05,(ms-I.last)/1000):0;I.last=ms;step(dt)}
 function step(dt){
  if(I.skip!=null){I.skip+=dt;const s=I.skip;if(s<.5){if(el.iset.hidden)el.iwords.style.opacity=1-s/.5;else{el.iveil.style.zIndex=1;el.iveil.style.opacity=s/.5}return} // before the doors open there is nothing but the words to fade: the black must stay, since the last run is still behind it
   if(!I.begun){I.begun=true;leave();start(I.w)}el.iveil.style.opacity=1-(s-.5)/.5;if(s>=1)stop();return}
  const dark=I.t>=FADE;
- if(dark&&!I.dark){I.dark=true;if(W)menu();$('title').hidden=true;g.fillStyle='#000';g.fillRect(view.L,0,view.W,720);el.iskip.hidden=false} // whatever was on the screen is covered now
+ if(dark&&!I.dark){I.dark=true;if(W)menu();$('title').hidden=$('roster').hidden=true;g.fillStyle='#000';g.fillRect(view.L,0,view.W,720);el.iskip.hidden=false} // whatever was on the screen is covered now
  if(I.dark&&!I.done){const a=performance.now();while(performance.now()-a<24&&!(I.done=I.work.next().done));}
  if(I.done&&I.t<I.open-.2)caves.prepare([[pending[0],'room']],4); // the first room, while there is little else to do
  I.t+=dt;if(!I.done)I.t=Math.min(I.t,I.said-.05); // it stays black for as long as the painting takes
@@ -2689,6 +2857,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+Word lists behind the check on names: leo-profanity, Copyright (c) 2017 Nathachai Thongniran, and badwords-list, Copyright (c) 2013 Maurice Butler, both under the MIT License:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 -->
 <style>
 @font-face{font-family:'Numerals';src:url(data:font/woff2;base64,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) format('woff2')}
