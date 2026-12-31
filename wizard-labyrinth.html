@@ -1978,8 +1978,9 @@ const BOX=[-62,-142,124,152];
 function sprite(k){const c=document.createElement('canvas');c.width=BOX[2]*k;c.height=BOX[3]*k;return c}
 function dress(s,k,bob,light){const c=s.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,s.width,s.height);c.setTransform(k,0,0,k,-BOX[0]*k,-BOX[1]*k);wizard(c,I.w,0,0,1,true,false,bob,{noShadow:true,light})}
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-function lightOn(z,fire){const far=[.5,.47,.55],torch=[.95,.76,.6],dark=[.34,.38,.54],hot=[1,.92,.76],back=[.74,.58,.44];
- const o=z>1.2?mix(torch,far,clamp((z-1.6)/1.6)):mix(dark,torch,ease(clamp((z-.1)/1.1)));return mix(o,mix(hot,back,ease(clamp(-z/3.5))),fire)}
+// the light on the wizard: the torches outside, all the way up the stairs (whether or not they could really reach), then the shadow of the doorway, then the hallway's own
+function lightOn(z,fire){const torch=[1,.85,.69],dark=[.34,.38,.54],hot=[1,.92,.76],back=[.74,.58,.44];
+ const o=mix(dark,torch,ease(clamp((z-.8)/1.1)));return mix(o,mix(hot,back,ease(clamp(-z/3.5))),fire)}
 // what the wizard's own lantern adds: their normal colours on the side it reaches. The other side stays as dark as it would be without it.
 // Once the torches burn, they drown three quarters of the difference
 const LAMP=[1,.95,.84],lamplight=(z,fire)=>{const base=lightOn(z,fire);return{base,lamp:mix(base,LAMP,1-.75*fire)}};

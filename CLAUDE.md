@@ -316,9 +316,11 @@ go straight to their rooms. The run begins only when the cutscene ends (`start`)
 3. A crack, and the doors open outward: 20 degrees in half a second, then on in seven lurches to 75 over four seconds, with one low, constant rumble (`grind`;
    creaks that followed the lurches sounded like laughter). The words fade in .2 s, and the wizard's name appears in the bottom left corner.
    **The first 1.4 seconds are a close-up** (`closeUp`, `CUT`): the very same view of the doors as the hallway's, `ZOOM` (3.28) times larger, with the wizard in full light. They take their first
-   step, and the picture pops out to the whole hallway, where they are in shadow again. The owner explains the light: we do see things more clearly from close by. They chose this distance from a cropped
+   step, and the picture pops out to the whole hallway. They chose this distance from a cropped
    screenshot, after two versions that were much closer: **the wizards have too little detail to be seen any larger than this**. The landing hides their legs below the knees (`DOWN`).
 4. Seen from the hallway, which lightens with the doors, the wizard climbs the stairs into view: `LEGS` has the speeds of the walk (stairs, landing, hallway).
+   The torches outside light them from the start, whether or not they realistically could: the owner asked to fudge it (`lightOn`). Then they walk through the shadow of the doorway, a
+   moment of darkness that the owner is glad of, above all for the staff's glowing gem, and into the hallway where the torches light up.
 5. As they step over the threshold (1/3 the height of the doors) the torches blaze up, the left one just before the right. They do not stop there: the owner tried a pause and dropped it for
    the close-up. They walk under the camera with the same bare footsteps as in the game.
 6. The Minotaur falls from the hole in the ceiling. The wind of his fall lays the flames flat, stretches them thin and puts them out, so he is seen in full light only for a moment. The
@@ -330,8 +332,7 @@ The owner calls the whole of it phenomenal, close to what they had pictured, and
 redraw the Minotaur in their own style, over the picture from `tools/draw.py minotaur`.
 
 The owner likes the timing as it is and the seven lurches. **The sound of the voice is "absolutely perfect": never change `rumble`**, even when the other sounds are
-rebuilt. The doors' sound is still not right, but is left for that rebuilding. Claude's own choices, not singled out by the owner: the light on a wizard without a lantern (torchlit on the stairs, a dark blue figure in the doorway, warm in the
-hallway) and the two shadows from the torches.
+rebuilt. The doors' sound is still not right, but is left for that rebuilding. Claude's own choices, not singled out by the owner: how dark a wizard without a lantern gets in the doorway and the two shadows from the torches.
 
 How it is kept fast: see the comments above `gapAt` in `opening`. In short, three finished paintings are blended, only the doorway is put together for each frame, and the
 light is worked out a little at a time while the title screen is up. The rest is painted during the black, which lasts longer if a slow machine needs it.
