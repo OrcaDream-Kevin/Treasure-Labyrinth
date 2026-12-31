@@ -40,6 +40,7 @@ source. A Steam version and online multiplayer are possible someday, but not cur
 - The owner directs by eye. Show every visual change as a large PNG, not just the updated game. When a
   choice is a matter of taste, draw the versions side by side, say which you would pick and why, and leave the
   game as it was until they choose.
+- Roll a new wizard for every picture or video that shows one, rather than reusing the last.
 - Look closely at your own renders before sending them. Most mistakes so far were caught that way: things drawn
   in the wrong order, detached from the hand, or cut off.
 - A reference is only a reference. Even out wobbles and lopsidedness in sketches, unless told they matter.
@@ -102,7 +103,7 @@ loaded.
 | Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)` (x,y = feet; `up` = arms raised; `pose` may have `sit`, `shut` (eyes) and `still` (statues), `day` (no glow from the gem), `noShadow` and `light` (the opening cutscene); its parts are private to it), `minotaur`, `axe`, `spider` |
 | Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
-| Sounds with an echo | `cave` (`step`: bare feet on stone or grass, `stomp`: the Minotaur, `clatter`), used by the rooms and the opening cutscene; the older ones are `tone`, `thud`, `fanfare`, `dadum` |
+| Sounds with an echo | `cave` (`step`: bare feet on stone or grass, `stomp`: the Minotaur), used by the rooms and the opening cutscene; the older ones are `tone`, `thud`, `fanfare`, `dadum` |
 | Single player | `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
 | Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
@@ -261,7 +262,7 @@ Things the owner settled by looking, which should stay as they are:
 - The lantern and the staff's gem both give off light (`gemGlow`). Only the lantern casts any: a circle on the floor (`lanternLight`, `floorLight`, `pool`) in rooms and
   hallways, also when it is set down for a treasure. It stops at the walls (`onFloor`), and the wizard casts a shadow in it, so that it is dark under and behind the robe (`lampShadow`, also
   used in the opening cutscene). Neither happens in the meadow, which is in daylight.
-- When the spider takes someone, what they carried falls from their hand and stays on the floor (`lying`, `cave.clatter`). A lantern stays upright and lit, and lands without a sound: the owner did not care for its clink.
+- When the spider takes someone, what they carried falls from their hand and stays on the floor (`lying`), without a sound: the owner had the noises removed. A lantern stays upright and lit.
 - Wand and staff go in the wizard's right hand, the lantern in the left; the other way round for the left-handed. In a treasure
   celebration the wand stays in the raised hand, and a staff or lantern is simply on the floor, on the side where it is held as seen from behind, since they put it down before turning round. In the
   meadow, where they sit facing us, they lie in the grass on the side where they are held from the front (`putDown`), and treasure lands clear of them (`covers`).
@@ -301,6 +302,7 @@ detailed than that picture, more detailed than the wizards. They called the resu
 - The buttons' amber (#fab229) is sampled from a flame in the owner's picture, and lightens on hover.
 - `gold` draws the title: chiselled gold letters in Cinzel at 700 (the owner tried 900 and disliked its wide strokes, the E above all), lit by the torch from the lower right and the sky
   from the upper left. It flickers, and firelight runs across it every seven seconds. The owner likes both the gold and the letters.
+- The emblem over the door has no meaning: a circle in a circle, crossed by a bar, taken from the owner's picture. They may change it.
 - The fonts are declared after this script, so the lettering is drawn again once the page has loaded.
 
 ## The opening cutscene

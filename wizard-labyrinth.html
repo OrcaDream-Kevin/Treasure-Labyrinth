@@ -911,12 +911,7 @@ let hiss,hissOf;function brush(s,d,type,f,q,v,rise,out){if(hissOf!=AC){hissOf=AC
 let foot=0;function step(v=.6,w=0,to=here(),grass){if(!to)return;const s=AC.currentTime+w,out=gain(v,to.bus,gain(grass?0:.16,to.echo)),k=(foot^=1)?1.07:.95,f=k*(.93+Math.random()*.14);
  if(grass){brush(s,.16,'bandpass',1500*f,.6,.16,.05,out);return}
  brush(s,.05,'bandpass',820*f,.9,.34,.004,out);brush(s,.035,'lowpass',210,.7,.5,.004,out);brush(s+.012,.115,'bandpass',4300*f,.7,.23,.022,out)}
-// a staff or wand dropped on the stones. (The owner did not care for the clink of the lantern.)
-function clatter(item){const to=here();if(!to)return;const s=AC.currentTime,out=gain(1,to.bus,gain(.4,to.echo)),hit=(t,v,fs,d)=>{for(const[f,k]of fs){const o=AC.createOscillator(),g=gain(0,out);o.frequency.value=f;g.gain.setValueAtTime(v*k,s+t);g.gain.exponentialRampToValueAtTime(.0008,s+t+d);o.connect(g);o.start(s+t);o.stop(s+t+d)}brush(s+t,.03,'bandpass',fs[0][0]*2,1,v*.9,.002,out)};
- const wood=k=>[[410*k,1],[930*k,.6],[1690*k,.3]];
- if(item==STAFF)for(const[t,v]of[[.5,.3],[.67,.16],[.84,.07]])hit(t,v,wood(1),.09);
- if(item==WAND)for(const[t,v]of[[.3,.17],[.5,.09],[.68,.04]])hit(t,v,wood(2.1),.05)}
-return{space,gain,filter,noise,stomp,step,clatter}})();
+return{space,gain,filter,noise,stomp,step}})();
 const fanfare=()=>[[523,0],[659,.12],[784,.24],[1047,.36],[784,.6],[1047,.72]].forEach(([f,w],i)=>{tone(f,i==5?1.2:.22,'square',.08,w);tone(f/2,i==5?1.2:.22,'sawtooth',.05,w)});
 const dadum=()=>[[196,0,.2],[196,.25,.2],[92,.55,1.6]].forEach(([f,w,d])=>{tone(f,d,'sawtooth',.18,w);tone(f/2,d,'square',.1,w)});
 $('mute').onclick=()=>{muted=!muted;const b=$('mute');b.classList.toggle('muted',muted);b.title=muted?'Sound off':'Sound on';b.setAttribute('aria-label',b.title);b.blur();if(AC)muted?AC.suspend():AC.resume()};
@@ -1438,7 +1433,7 @@ function runGroup(q,dt,n){q.t+=dt;const move=ty=>{const o={x:q.x,y:q.y},there=st
   else if(move(-20)){q.halt=q.y+q.gap;q.state='done'}
   else if(q.out=='doom'&&q.y<190){q.halt=q.y+q.gap;q.state='grab';q.t=0;dadum();q.who.forEach((p,i)=>{p.walking=false;p.x=q.x+(i-(q.who.length-1)/2)*14})}}
  else if(q.state=='burst'){if(q.t>2.2)q.state='walk'}
- else if(q.state=='grab'){if(q.t>DROP_AT&&!q.fell){q.fell=q.y;q.who.forEach(p=>{p.bare={...p.w,item:EMPTY};cave.clatter(p.w.item)})}
+ else if(q.state=='grab'){if(q.t>DROP_AT&&!q.fell){q.fell=q.y;q.who.forEach(p=>{p.bare={...p.w,item:EMPTY}})}
   q.sp=Math.min(q.y-55,q.sp+dt*1500);if(q.t>1.1){q.y-=dt*200;q.sp-=dt*200;q.who.forEach(p=>p.y=q.y)}
   if(q.t>1.9){q.state='done';q.who.forEach(p=>{p.alive=false;p.n=n})}}}
 // advance every hall; true once all of them have played out
