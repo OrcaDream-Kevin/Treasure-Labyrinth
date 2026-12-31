@@ -791,11 +791,11 @@ const kept=new WeakMap(),lanternLines=new Map();
 const tight=[-48,-138,96,152],roomy=[-94,-138,188,176]; // left, top, width and height, in the wizard's own units
 function sheetFor(k,[l,t,w,h]){const x0=Math.round(l*k),y0=Math.round(t*k),x=newSheet(Math.ceil(w*k),Math.ceil(h*k));x.setTransform(k,0,0,k,-x0,-y0);return{x,l:x0/k,t:y0/k,w:x.canvas.width/k,h:x.canvas.height/k,canvas:x.canvas}}
 function picture(w,k,front,up,pose){let mine=kept.get(w);if(!mine)kept.set(w,mine=new Map());
- const key=[k.toFixed(2),front?1:0,up?1:0,pose.sit?1:0,pose.shut?1:0,pose.still?1:0,pose.light?1:0,pose.drop||0].join();if(mine.has(key))return mine.get(key);if(mine.size>9)mine.clear();
- const box=up||pose.sit?roomy:tight,whole=sheetFor(k,box),under=sheetFor(k,box),bare=pose.still;pen=0; // statues have no outlines
+ const key=[k.toFixed(2),front?1:0,up?1:0,pose.sit?1:0,pose.shut?1:0,pose.still?1:0,pose.light?1:0,pose.drop||0,pose.box||0].join();if(mine.has(key))return mine.get(key);if(mine.size>9)mine.clear();
+ const box=pose.box||(up||pose.sit?roomy:tight),whole=sheetFor(k,box),under=sheetFor(k,box),bare=pose.still;pen=0; // statues have no outlines
  const held=w.item==LANTERN&&front&&!up&&!pose.sit;let shade=null;gemSheet=w.item==STAFF&&!bare?sheetFor(k,box):null;
  if(!bare){tracing=true;figure(under.x,w,front,up,pose);tracing=false;stamp(whole.x,ring(solid(under.canvas),OUTER*k).canvas);pen=INNER*k}
- if(held&&pose.light){shade=sheetFor(k,box);const m=shade.x.getTransform();shade.x.setTransform(1,0,0,1,0,0);shading={x:shade.x,k,m,side:w.left?-1:1,X:m.a*(w.left?-1:1)*27.7+m.e,Y:m.d*-10+m.f}}
+ if(held&&pose.light&&!pose.box){shade=sheetFor(k,box);const m=shade.x.getTransform();shade.x.setTransform(1,0,0,1,0,0);shading={x:shade.x,k,m,side:w.left?-1:1,X:m.a*(w.left?-1:1)*27.7+m.e,Y:m.d*-10+m.f}}
  figure(whole.x,w,front,up,pose);
  let fist=null;if(held){fist=sheetFor(k,box);lanternFist(fist.x,w)}
  if(shading){shadeOn('hand',solid(fist.canvas),w.left?-29:29,w);carve(shade.x,solid(under.canvas),'destination-in');shading=null}
@@ -1630,9 +1630,10 @@ const lightMap=(...a)=>{const g=lightRows(...a);let r;while(!(r=g.next()).done);
 // 'beyond' it, the 'doors' (onto `into`; returns the lines of their inner edges), or its 'frame'
 const WAY=[616,208,984,652];                   // the part of the picture that holds the doorway
 let doorSeed,frameSeed;                        // so that the grain of the wood is the same in every layer
-function paint(k,{deg=75,lit=true,map,layer,into}={}){
+// `eye`: seen from somewhere else. It has its own `at`, and `thick` says how many times larger the lines are; its points are in the same enlarged units
+function paint(k,{deg=75,lit=true,map,layer,into,eye}={}){
  const cv=into?null:document.createElement('canvas'),part=layer?WAY:[0,0,W,H];if(cv){cv.width=(part[2]-part[0])*k;cv.height=(part[3]-part[1])*k}
- const A=into||cv.getContext('2d');A.setTransform(k,0,0,k,-part[0]*k,-part[1]*k);A.lineJoin=A.lineCap='round';seed=11;
+ const A=into||cv.getContext('2d');eye?A.setTransform(k*eye.thick,0,0,k*eye.thick,0,0):A.setTransform(k,0,0,k,-part[0]*k,-part[1]*k);A.lineJoin=A.lineCap='round';seed=11;
  const trace=(p,c=A)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()};
  const fill=(p,f)=>{trace(p);A.fillStyle=f;A.fill()};
  const stroke=(p,s,w)=>{A.beginPath();p.forEach((q,i)=>i?A.lineTo(...q):A.moveTo(...q));A.strokeStyle=s;A.lineWidth=w;A.stroke()};
@@ -1725,7 +1726,7 @@ function paint(k,{deg=75,lit=true,map,layer,into}={}){
  // ---- the doors, opening away from us. This is their inner side: the same panels and iron as outside, without the rings
  const a=deg*Math.PI/180;
 const glints=[];if(layer!='frame')for(const d of[-1,1]){const h=d*DOOR,fx=d*(DOOR-DOOR*Math.cos(a)),fz=THICK+DOOR*Math.sin(a);
-  const P=(u,v)=>{const x=h+(fx-h)*u,z=THICK+(fz-THICK)*u;return at(x,TALL-.02-(TALL-.04)*v,z)},Q=l=>l.map(([u,v])=>P(u,v)),q=Q([[0,0],[1,0],[1,1],[0,1]]);
+  const P=(u,v)=>{const x=h+(fx-h)*u,z=THICK+(fz-THICK)*u;return(eye?eye.at:at)(x,TALL-.02-(TALL-.04)*v,z)},Q=l=>l.map(([u,v])=>P(u,v)),q=Q([[0,0],[1,0],[1,1],[0,1]]);
   fill(q,'#8a6450');within(q,()=>{for(let i=0;i<150;i++){const u=rnd(),v=rnd();stroke(Q([[u,v],[u+rnd(-.01,.01),v+rnd(.02,.09)]]),rnd()<.55?'#00000034':'#d9966426',rnd(.7,1.7))}
    const iron='#a07b64',hi='#dba578',lo='#120b09',cl=1-Math.sin(a)*.45; // cl: lines get thinner as the door turns away
    const raised=(l,c=iron)=>{const p=Q(l);fill(p.map(([x,y])=>[x+1.6,y+2.4]),'#000000a0');fill(p,c);stroke([...p,p[0]],lo,1.1);stroke([p.at(-1),p[0],p[1]],hi+'b0',1.2)};
@@ -1835,7 +1836,7 @@ const work=(function*(){const m=[];for(const a of[[0,false],[OPEN,false],[OPEN,t
 function*light(){while(!maps&&!work.next().done)yield}
 function*build(k){if(set&&Math.abs(set.k/k-1)<.12)return;yield*light();const s={k};yield;
  s.shut=paint(k,{deg:0,lit:false,map:maps[0]});yield;s.night=paint(k,{lit:false,map:maps[1]});yield;s.lit=paint(k,{map:maps[2]});yield;
- s.beyond=paint(k,{layer:'beyond'});s.frame=paint(k,{layer:'frame'});s.way=document.createElement('canvas');s.way.width=s.beyond.width;s.way.height=s.beyond.height;set=s}
+ s.vista=paint(Math.min(5,k*VISTA),{layer:'beyond'});yield;s.beyond=paint(k,{layer:'beyond'});s.frame=paint(k,{layer:'frame'});s.way=document.createElement('canvas');s.way.width=s.beyond.width;s.way.height=s.beyond.height;set=s}
 const doorway=c=>{c.beginPath();[[-DOOR,TALL],[DOOR,TALL],[DOOR,0],[-DOOR,0]].forEach(([x,y],i)=>i?c.lineTo(...at(x,y,0)):c.moveTo(...at(x,y,0)));c.closePath()};
 // the hallway with the doors at any angle. `who` draws whoever is outside: only what shows between the doors is seen
 function scene(c,deg,who){const{k,shut,night,beyond,frame,way}=set,g=gapAt(deg),[x0,y0,x1,y1]=WAY;
@@ -1847,8 +1848,15 @@ function scene(c,deg,who){const{k,shut,night,beyond,frame,way}=set,g=gapAt(deg),
   c.save();doorway(c);c.clip();c.drawImage(way,x0,y0,x1-x0,y1-y0);c.restore();doorway(c);c.strokeStyle='#070404';c.lineWidth=2.4;c.stroke();
   c.save();c.beginPath();const[l,r]=edges;[[l[0][0],0],l[0],l[1],at(-DOOR,0,THICK),at(-DOOR,0,-.5),at(DOOR,0,-.5),at(DOOR,0,THICK),r[1],r[0],[r[0][0],0]].forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.clip();who();c.restore();return}
  who()}
+// the first moment, much closer: whoever stands outside (`who`), framed by the doors as they part. This camera is just inside the doorway, with a long lens
+const VISTA=3.1,LENS={z:-1,y:1.62,f:2945,thick:7};LENS.at=(x,y,z)=>{const s=LENS.f/(z-LENS.z)/LENS.thick;return[CX/LENS.thick+x*s,CY/LENS.thick-(y-LENS.y)*s]};
+function closeUp(c,deg,who){const k=set.k,[x0,y0,x1,y1]=WAY,V=VISTA;c.fillStyle='#0a1024';c.fillRect(0,0,W,H);c.drawImage(set.vista,CX+(x0-CX)*V,(y0-222)*V,(x1-x0)*V,(y1-y0)*V);who();
+ c.save();seed=doorSeed;paint(k,{deg,layer:'doors',into:c,eye:LENS});c.restore();
+ c.save();c.setTransform(k,0,0,k,0,0);const a=deg*Math.PI/180,T=LENS.thick;for(const d of[-1,1]){const P=(u,y)=>LENS.at(d*(DOOR-DOOR*Math.cos(a)*u),y,THICK+DOOR*Math.sin(a)*u).map(v=>v*T),q=[P(0,TALL),P(1,TALL),P(1,0),P(0,0)],x=q[1][0];
+  const g=c.createLinearGradient(x,0,x+d*620,0);g.addColorStop(0,'#8f8fb0');g.addColorStop(.25,'#5d5f7c');g.addColorStop(1,'#23253a');c.beginPath();q.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.globalCompositeOperation='multiply';c.fillStyle=g;c.fill();c.globalCompositeOperation='source-over';
+  c.beginPath();c.moveTo(...q[1]);c.lineTo(...q[2]);c.strokeStyle='#07050a';c.lineWidth=13;c.stroke()}c.restore()}
 const blaze=(c,a)=>{c.globalAlpha=a;c.drawImage(set.lit,0,0,W,H);c.globalAlpha=1};
-return{W,H,LAND,EYE,CAM,TORCHES,S0,paint,flames,at,scaleAt,light,build,scene,blaze,ready:()=>!!set,size:()=>set.k}})();
+return{W,H,LAND,EYE,CAM,TORCHES,S0,paint,flames,at,scaleAt,light,build,scene,closeUp,blaze,ready:()=>!!set,size:()=>set.k}})();
 
 // ---- the Minotaur of the opening cutscene, seen from the front. He is a set of joints (100 = a wizard's height, y runs down, the ground is 0),
 // and a pose says where they are, so any moment lies somewhere between two poses. `dark` leaves only his silhouette; the eyes are drawn by `eyes`
@@ -1932,13 +1940,13 @@ function speech(name){const words=`“${name}, enter the labyrinth!”`.split(' 
 // the doors: a quick shove, and then they creak the rest of the way in lurches
 const CREAKS=7,doorsAt=t=>{if(t<=0)return 0;if(t<FAST)return 20*(1-(1-t/FAST)**1.7);const u=Math.min(1,(t-FAST)/SLOW),v=u-Math.sin(u*Math.PI*2*CREAKS)*.8/(Math.PI*2*CREAKS);return 20+55*(1-(1-v)**1.35)};
 // the walk: up the stairs, over the landing, down the hallway. Each leg: where it ends, speed in wizards' heights a second, seconds a step
-// In the doorway, where the light of the two torches will cross, they stop: a moment in the dark, and then in the full light of the torches.
-const START=3.75,DOWN=1.17,STOP=.2,BEAT=.2,KINDLE=.3,BASK=.5,GONE=-6.75;
-const LEGS=[[LAND,.52,(START-LAND)/.52/6.5],[STOP,1.02,(LAND-STOP)/1.02/5.5,BEAT+KINDLE+BASK],[GONE,1.3,.32]]; // whole steps by the time they stop, so that both feet are on the ground
-const walkAt=t=>{let z=START,steps=0;for(const[to,v,s,wait=0]of LEGS){const d=(z-to)/v;if(t<d)return{z:z-t*v,steps:steps+t/s};z=to;t-=d;steps+=d/s;if(t<wait)return{z,steps};t-=wait}return{z,steps,gone:true}};
-const heightAt=z=>z<LAND?0:-DOWN*(z-LAND)/(START-LAND); // the stairs, out of our sight below the edge of the landing
-const REACHED=(START-LAND)/LEGS[0][1]+(LAND-STOP)/LEGS[1][1]+BEAT; // seconds from the doors' first movement until the torches blaze up
-const LEFT=REACHED+KINDLE+BASK+(STOP-GONE)/LEGS[2][1]; // and until the wizard is out of sight
+// They stand for a moment, seen from close by, and take one step; then the picture cuts to the hallway
+const START=3.97,FOOT=3.75,DOWN=1.17,OVER=.3,GONE=-6.75,PACE=.42,CUT=1.4,STAND=CUT-PACE,KINDLE=.3;
+const LEGS=[[LAND,.52,PACE],[OVER,1.02,.36],[GONE,1.3,.32]];
+const walkAt=t=>{let z=START,steps=0;t=Math.max(0,t-STAND);for(const[to,v,s]of LEGS){const d=(z-to)/v;if(t<d)return{z:z-t*v,steps:steps+t/s};z=to;t-=d;steps+=d/s}return{z,steps,gone:true}};
+const heightAt=z=>z<LAND?0:-DOWN*(z-LAND)/(FOOT-LAND); // the stairs, out of our sight below the edge of the landing
+const REACHED=STAND+(START-LAND)/LEGS[0][1]+(LAND-OVER)/LEGS[1][1]; // seconds from the doors' first movement until the torches blaze up
+const LEFT=REACHED+(OVER-GONE)/LEGS[2][1]; // and until the wizard is out of sight
 // the Minotaur. He drops from the hole in the ceiling, out of our sight at first; m counts the seconds from then
 const DROP=LEFT+.1,ZM=-1.4,HIGH=5.2,PULL=5.84,LANDS=Math.sqrt(2*HIGH/PULL); // where he lands, the height he falls from, and gravity, in wizards' heights
 const GUST=LANDS-.34,TORN=.19,DARK=.09,SMOKE=2;                       // the wind of his fall reaches the torches, tears at the flames, and puts them out; then they smoke
@@ -1990,8 +1998,13 @@ function lampOnFloor(c,z,fire){if(I.w.item!=LANTERN||z>LAND)return;const d=I.w.l
 function person(c,{z,steps},fire){const y=heightAt(z),s=S0*scaleAt(z,y+.5),feet=at(0,y+.5,z)[1]+s/2,q=s/91,near=q*opening.size()>I.far.k*1.02?I.near:I.far;
  dress(near.c,near.k,Math.sin(steps*Math.PI),lamplight(z,fire));lampOnFloor(c,z,fire);
  c.save();if(z>LAND){c.beginPath();c.rect(0,0,opening.W,at(0,0,LAND)[1]-1);c.clip()} // still on the stairs: the landing hides the rest
- else if(fire&&z<=STOP)shadows(c,z,fire);else{c.beginPath();c.ellipse(opening.W/2,feet,26*q,9*q,0,0,7);c.fillStyle='#0007';c.fill()}
+ else if(fire&&z<OVER)shadows(c,z,fire);else{c.beginPath();c.ellipse(opening.W/2,feet,26*q,9*q,0,0,7);c.fillStyle='#0007';c.fill()}
  c.imageSmoothingQuality='high';c.drawImage(near.c,opening.W/2+BOX[0]*q,feet+BOX[1]*q,BOX[2]*q,BOX[3]*q);c.restore()}
+// for the close-up: the wizard from the chest to just above the head or hat, in full light, whatever the night would say
+function portraitOf(k){const s=I.far.c,q=I.far.k,x=s.getContext('2d'),a=(-BOX[0]-14)*q|0,w=28*q|0,d=x.getImageData(a,0,w,s.height).data;let row=0;while(row<s.height&&!d.subarray(row*w*4,(row+1)*w*4).some((v,i)=>i%4==3&&v>200))row++;
+ const top=row/q+BOX[1]-6,span=Math.max(64,-37-top),r=Math.min(9*k,15,opening.H/span*k),box=[BOX[0],Math.floor(top)-6,BOX[2],Math.ceil(span)+14],c=document.createElement('canvas');c.width=box[2]*r;c.height=box[3]*r; // only the part that will be seen: outlines are slow to make at this size
+ const y=c.getContext('2d');y.setTransform(r,0,0,r,-box[0]*r,-box[1]*r);wizard(y,I.w,0,0,1,true,false,0,{noShadow:true,light:{base:[1,.98,.95],lamp:[1,1,.97]},box});return{c,top,span,box}}
+function portrayed(c,t){const{c:s,top,span,box}=I.close,u=clamp((t-STAND)/PACE),q=opening.H/span*(1+.05*ease(u)),y=-top*q-Math.sin(u*Math.PI)*4*q;c.imageSmoothingQuality='high';c.drawImage(s,opening.W/2+box[0]*q,y+box[1]*q,box[2]*q,box[3]*q)}
 // one shadow away from each torch, as a single shape, so that they do not darken each other
 function shadows(c,z,fire){const p=new Path2D();let far=0;for(const t of TORCHES){const x=-t.x,d=z-t.z,l=Math.hypot(x,d),u=[x/l,d/l],n=[-u[1]*.2,u[0]*.2],L=Math.min(1.9,l*.8),q=(a,b)=>{const x=u[0]*a+n[0]*b,q=Math.max(-7.2,z+u[1]*a+n[1]*b);return at(q>0?clamp(x,-1.2,1.2):x,0,q)};
   const l1=[q(0,-1),q(L*.7,-1.15),q(L,-.8),q(L*1.04,0),q(L,.8),q(L*.7,1.15),q(0,1)];p.moveTo(...l1[0]);l1.slice(1).forEach(a=>p.lineTo(...a));p.closePath();far=Math.max(far,L)}
@@ -2033,6 +2046,7 @@ function smoke(c,m){const wind=t=>Math.exp(-Math.max(0,t)/.2);for(const q of TOR
 function draw(t){const c=I.ctx,k=opening.size(),p=walkAt(t),f=t-REACHED,m=t-DROP,out=m-GUST-TORN;c.setTransform(k,0,0,k,0,0);
  let fire=f<=0?0:clamp(f/KINDLE)*(1-.22*Math.exp(-f*3)*Math.sin(f*31)**2);if(m>GUST)fire*=out<0?1-.4*clamp((m-GUST)/TORN):.6*(1-clamp(out/DARK));
  const who=()=>{if(!p.gone)person(c,p,fire)};
+ if(t<CUT){opening.closeUp(c,doorsAt(t)*1.4,()=>portrayed(c,t));I.fire.clearRect(0,0,opening.W*k,opening.H*k);if(t<.2){c.fillStyle=`rgba(0,0,0,${1-t/.2})`;c.fillRect(0,0,opening.W,opening.H)}return false}
  if(fire){opening.scene(c,75,()=>{});opening.blaze(c,clamp(fire))}else opening.scene(c,doorsAt(t),who);
  const F=I.fire;F.setTransform(k,0,0,k,0,0);const grow=[f,f-.13].map(q=>q<=0?0:clamp(q/.3)*(1+.45*Math.exp(-q*4)));
  if(fire&&m<=GUST)opening.flames(F,I.t,grow);else F.clearRect(0,0,opening.W,opening.H);
@@ -2040,7 +2054,6 @@ function draw(t){const c=I.ctx,k=opening.size(),p=walkAt(t),f=t-REACHED,m=t-DROP
  if(fire)who();
  if(m>0){beast(c,m,fire);const v=shake(m);for(const e of[el.iset,el.ifire])e.style.transform=v?`translate(${(v*.35).toFixed(2)}px,${v.toFixed(2)}px) scale(${(1+Math.abs(v)/440).toFixed(5)})`:''}
  if(m>END-.45){c.fillStyle=`rgba(3,4,8,${clamp((m-END+.45)/.3)})`;c.fillRect(0,0,opening.W,opening.H)} // the last chinks of light
- if(t<.4){c.fillStyle=`rgba(0,0,0,${1-t/.4})`;c.fillRect(0,0,opening.W,opening.H)}
  return m>=END}
 
 // ---- running it
@@ -2048,7 +2061,7 @@ function fit(){if(!I)return;const{W:w,H:h,tall}=STAGE,s=tall?w/760:Math.max(w/op
  for(const c of[el.iset,el.ifire])Object.assign(c.style,{width:opening.W*s+'px',height:opening.H*s+'px',left:(w-opening.W*s)/2+'px',top:(h-opening.H*s)*(tall?.42:.5)+'px'});return s}
 const sharp=()=>clamp(fit()*(devicePixelRatio||1)*STAGE.scale,.7,2);
 function*prepare(){yield*opening.build(sharp());const k=opening.size(),b=I.beast=document.createElement('canvas');b.k=1.8*k;b.width=300*b.k;b.height=345*b.k;for(const c of[el.iset,el.ifire]){c.width=opening.W*k;c.height=opening.H*k}
- for(const[n,v]of[['far',1.9],['near',4.2]]){yield;I[n]={k:v*k,c:sprite(v*k)};dress(I[n].c,v*k,0,lamplight(1,0))}yield;draw(.2);yield;draw(REACHED+1);yield;draw(DROP+GUST+.1);yield;draw(DROP+UP)} // these only warm things up, unseen
+ for(const[n,v]of[['far',1.9],['near',4.2]]){yield;I[n]={k:v*k,c:sprite(v*k)};dress(I[n].c,v*k,0,lamplight(1,0))}yield;I.close=portraitOf(k);yield;draw(.5);yield;draw(CUT+.1);yield;draw(REACHED+1);yield;draw(DROP+GUST+.1);yield;draw(DROP+UP)} // these only warm things up, unseen
 function play(w){if(I)return;audio();for(const id of['intro','iveil','iset','ifire','iwords','iname','iskip'])el[id]=$(id);
  const words=speech(w.name),end=words.at(-1).at+words.at(-1).d;
  I={w,t:0,last:0,words,said:FADE+BLACK,open:FADE+BLACK+end+HOLD,ctx:el.iset.getContext('2d'),fire:el.ifire.getContext('2d'),n:0,skip:null};I.score=score(I.open,words);wire();
@@ -2065,7 +2078,7 @@ function step(dt){
  I.t+=dt;if(!I.done)I.t=Math.min(I.t,I.said-.05); // it stays black for as long as the painting takes
  if(!I.dark){el.iveil.style.opacity=clamp(I.t/FADE);return}el.iveil.style.opacity=1;
  while(I.n<I.score.length&&I.score[I.n][0]<=I.t)I.score[I.n++][1](0);
- const t=I.t-I.said,o=I.t-I.open,spans=el.iwords.querySelectorAll('span'),going=clamp(1-o/.35);let loud=0;
+ const t=I.t-I.said,o=I.t-I.open,spans=el.iwords.querySelectorAll('span'),going=clamp(1-o/.2);let loud=0;
  I.words.forEach((q,i)=>{const a=t-q.at;spans[i].style.opacity=clamp(a/.12)*going;if(a>0)loud=Math.max(loud,Math.exp(-a*5))});
  el.iwords.style.transform=`translate(-50%,-50%) translate(${Math.sin(I.t*83)*2.5*loud}px,${Math.sin(I.t*97)*2.5*loud}px)`; // the voice shakes the words
  if(o>=0){el.iset.hidden=el.ifire.hidden=false;el.iname.style.opacity=ease(clamp(o/.6))*clamp((DROP+END-.9-o)/.7);if(draw(o)){leave();start(I.w);stop()}}}
