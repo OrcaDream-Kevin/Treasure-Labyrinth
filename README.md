@@ -1,6 +1,6 @@
 # Emperor's Labyrinth
 
-A simple psi-training game. Pick one of three doors, find treasure, and stay ahead of what lives in the labyrinth.
+A simple psi-training game. Pick one of three tunnels, find treasure, and stay ahead of what lives in the labyrinth.
 
 - `wizard-labyrinth.html`: the game
 - `wizard-workshop.html`: wizard art workshop, where the wizards' heads, hats and crowns were designed
