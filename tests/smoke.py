@@ -1,8 +1,21 @@
 """Plays the main paths of the game in a headless browser. Run: python3 tests/smoke.py"""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from playwright.sync_api import sync_playwright
 
-GAME = (Path(__file__).resolve().parent.parent / 'wizard-labyrinth.html').as_uri()
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+# from a web address, because the test browser sometimes forgets what a local file has stored when the page is reloaded
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=Path(__file__).resolve().parent.parent))
+Thread(target=server.serve_forever, daemon=True).start()
+GAME = f'http://127.0.0.1:{server.server_port}/wizard-labyrinth.html'
 errors = []
 
 
@@ -210,7 +223,10 @@ def custom_wizards(b):
     check('dark skin leaves the hair and the beard as they were', g.evaluate("creator.now.c.hair") == hair)
     g.click('#clink')
     check('the link gives hair and beard one colour', g.evaluate("creator.now.c.hair==creator.now.c.beard"))
+    g.fill('#cheight', '115')
+    g.click('#cturn')
     g.click('#cadd')
+    check('the height is saved', g.evaluate("creator.list[0].w.size") == 1.15)
     g.click('.cplus')
     g.click('#cadd')
     check('two wizards are on the roster', g.evaluate("creator.list.length") == 2 and g.locator('.cw').count() == 2)
@@ -234,10 +250,23 @@ def custom_wizards(b):
     check('their name is shown as typed', 'John the <b>Mechanic' in g.text_content('#dead h1'))
 
 
+def one_ratio(b):
+    """The game is 16:9 in any window, with black bars round it."""
+    g = fresh(b)
+    for w, h in [(1600, 900), (1100, 900), (700, 1000), (2560, 1080), (844, 390)]:
+        g.set_viewport_size({'width': w, 'height': h})
+        g.wait_for_timeout(50)
+        ok = g.evaluate("()=>{const r=$('stage').getBoundingClientRect();return Math.abs(r.width/r.height-16/9)<.01&&view.W==1280&&r.width<=innerWidth+1&&r.height<=innerHeight+1&&(Math.abs(r.width-innerWidth)<2||Math.abs(r.height-innerHeight)<2)}")
+        check(f'the picture is 16:9 in a window of {w}x{h}', ok)
+    phone = b.new_context(viewport={'width': 844, 'height': 390}, screen={'width': 844, 'height': 390}, has_touch=True, is_mobile=True).new_page()
+    phone.goto(GAME)
+    check('and on a phone', phone.evaluate("STAGE.phone&&Math.abs(STAGE.W/STAGE.H-16/9)<.01&&view.W==1280"))
+
+
 def every_shape(b):
     """Rooms and hallways on screens of different shapes, with every style of hallway."""
     g = fresh(b)
-    for w, h in [(1440, 900), (1600, 900), (844, 390), (2560, 1080)]:
+    for w, h in [(1600, 900), (844, 390)]:
         g.set_viewport_size({'width': w, 'height': h})
         g.wait_for_timeout(50)
         ok = g.evaluate("""()=>newRooms().slice(0,12).every((rm,i)=>{rm.halls.forEach((h,j)=>h.kind=(i+j)%6);rm.sizes=rm.sizes.map(s=>i%2?s:2);rm.spots=[[2,0,1],[1,2,0],[0,2,0]][i%3];rm.decor=DECOR.map(kind=>({kind,seed:i*99}));caves.room(rm);caves.halls(rm);
@@ -255,7 +284,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, opening_cutscene, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, every_shape, bots]:
+    for test in [single_player, opening_cutscene, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, one_ratio, every_shape, bots]:
         test(browser)
     browser.close()
 

@@ -202,8 +202,11 @@ wizards have no `beard`). Each change makes a new object, because pictures are k
   soft-edged rule and will test it. The words are from two public lists (MIT), less the mild ones, in base64 (`SWEARS`). To see them: `atob(SWEARS)`.
 - Names can hold any character, so **put `esc` round every name that goes into HTML**.
 - Claude's own choices: the question before unsaved changes are lost, the counter for each feature including the rare ones, "Enter again" sending in the same custom wizard, eyebrows taking a chosen hair colour,
-  size staying as rolled, the cave behind both screens (`HALL`, a room with `plain`: no tunnels, number or decorations), and a long name being made smaller in the corner of the screen (`fitName`).
-- Both screens are 900 high and at least 1440 wide, scaled to the stage, on phones too (`layout`).
+  the cave behind both screens (`HALL`, a room with `plain`: no tunnels, number or decorations), and a long name being made smaller in the corner of the screen (`fitName`).
+- Height goes from 15% smaller to 15% larger, more than the 5% that is rolled. Anything drawn round a wizard has to leave room for that (`BOX` in the cutscene, for one).
+- The button above the wizard turns them round. Its two bent arrows are the owner's sketch: plain circular arrows might have meant "undo".
+- The list shows seven whole buttons at a time and stops at whole ones, because the owner wants each to have a hard bottom edge. The + under it does not scroll. The trash cans always show.
+- Both screens are laid out at 1600 by 900 and scaled to the stage, on phones too (`layout`).
 - Not asked for yet: custom wizards in multiplayer.
 
 ## The caves
@@ -437,13 +440,13 @@ Check these before rewording any caption.
 
 ## Size and sharpness
 
-`fitStage` lays everything out on `#stage`, 900 high and as wide as the window's shape asks for (at least 1440), and scales it as one
-piece, so a small window or a chat's preview panel shows the same layout, only smaller. Narrow windows get black bars.
-Phones are left at their own size, and upright ones get the class `tall`.
+**The picture is always 16:9, in every window and on every screen** (the owner's rule, after buttons slid under each other in a narrow window). `fitStage` lays everything out on `#stage`, 1600 by 900, and
+scales it as one piece, with black bars where the window has another shape. So nothing has to adapt to a width: lay things out for 1600 by 900 and they stay put.
+On phones the stage has the same shape at the screen's own size. The one exception is a phone held upright, which still gets the old class `tall`; the game is meant for landscape.
 
 - In the CSS use `calc(N*var(--vw))` and `--vh`, never real `vw`, `vh` or media queries on the window. In code use `STAGE.W` and `STAGE.H`,
   and listen for `stagefit` instead of `resize`.
-- The game canvas fills the screen: 720 units high and `view.W` wide (1280 at 16:9, between 1152 and 1720), with 360 always in the middle, so its left edge is `view.L`, which is negative.
+- The game canvas fills the screen: 720 units high and `view.W` wide (1280), with 360 in the middle, so its left edge is `view.L` (-280).
   It has up to twice as many pixels (`RES`). `isPointInPath` needs real pixels.
 - The meadow and the 33-treasure cutscene are still drawn in the square from 0 to 720, with black on both sides.
 
