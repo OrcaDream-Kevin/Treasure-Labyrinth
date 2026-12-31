@@ -104,7 +104,7 @@ loaded.
 | Rooms and halls | `newRooms`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls`, `swing` |
 | Sounds with an echo | `cave` (`step`: bare feet on stone or grass, `stomp`: the Minotaur), used by the rooms and the opening cutscene; the older ones are `tone`, `thud`, `fanfare`, `dadum` |
-| Single player | `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
+| Single player | `hud`, `bust`, `heap`, `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
 | Multiplayer | `openLobby`, `openSetup`, `openPick`, `startMulti`, `multiRoom`, `mloop`, `drawMulti`, `drawNames`, `endMulti` |
 | Small pictures | `portrait` draws the wizards on the choosing screens and the statues at the screen's own sharpness |
 | Opening cutscene | `opening` (`paint`, `build`, `scene`, `blaze`, `flames`), `bull` (`POSES`, `draw`, `eyes`), `intro` (`play`, `step`, `draw`, `speech`, `doorsAt`, `walkAt`, `beastAt`, `beast`, `smoke`, `score`); `#intro` in the HTML |
@@ -142,6 +142,10 @@ until the screen changes.
 **Hallways.** All three are always shown. An unchosen treasure hall still has its pedestal, and an
 unchosen spider hall gets falling dust and a spider that slides halfway down. Everyone freezes while
 someone celebrates a treasure.
+
+**The corner of the screen** (single player, `hud`; not in the endings): the wizard's name where the opening cutscene put it, their bust above it, a fifth of the screen tall (`bust`; less on upright
+phones, to stay clear of the room), and beside that their treasure in a heap (`heap`), which 33 pieces complete. A staff shows in the bust; a wand or lantern would be cut off, so they do not.
+The owner's idea, still being adjusted by eye.
 
 **Endings** (single player):
 - Fewer than 33 treasures: the meadow. The wizard sits under the oak, treasure scatters, sleep, fade.
@@ -314,10 +318,11 @@ go straight to their rooms. The run begins only when the cutscene ends (`start`)
    second to black, half a second into the first room. Esc goes back to the title.
 2. The words appear one at a time, in quotation marks, with a rumble for each syllable (`rumble`), shaped by its vowel but not understandable.
 3. A crack, and the doors open outward: 20 degrees in half a second, then on in seven lurches to 75 over four seconds, with one low, constant rumble (`grind`;
-   creaks that followed the lurches sounded like laughter). The words fade in .2 s, and the wizard's name appears in the bottom left corner.
-   **The first 1.4 seconds are a close-up** (`closeUp`, `CUT`): the very same view of the doors as the hallway's, `ZOOM` (3.28) times larger, with the wizard in full light. They take their first
+   creaks that followed the lurches sounded like laughter). The words fade in .2 s, and the wizard's name appears in the bottom left corner, where it stays for the whole run.
+   **The first 1.9 seconds are a close-up** (`closeUp`, `CUT`): the very same view of the doors as the hallway's, `ZOOM` (3.61) times larger. **It is the showcase of the wizard**, so that all the work on their faces gets a good look:
+   they are lit more strongly than at any other time (`FULL`, `shine`), which fades into torchlight in the second after it (`EASE_OUT`). They take their first
    step, and the picture pops out to the whole hallway. They chose this distance from a cropped
-   screenshot, after two versions that were much closer: **the wizards have too little detail to be seen any larger than this**. The landing hides their legs below the knees (`DOWN`).
+   screenshot, after two versions that were much closer, and later asked for 10% more: **the wizards have too little detail to be seen any larger than this**. The landing hides their legs below the knees (`DOWN`).
 4. Seen from the hallway, which lightens with the doors, the wizard climbs the stairs into view: `LEGS` has the speeds of the walk (stairs, landing, hallway).
    The torches outside light them from the start, whether or not they realistically could: the owner asked to fudge it (`lightOn`). Then they walk through the shadow of the doorway, a
    moment of darkness that the owner is glad of, above all for the staff's glowing gem, and into the hallway where the torches light up.

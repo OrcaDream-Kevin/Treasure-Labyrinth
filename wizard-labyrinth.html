@@ -36,9 +36,11 @@ button:hover,button:focus-visible{border-color:var(--gold);box-shadow:0 0 10px #
 /* the opening cutscene: a black veil, then the picture, then the words, the wizard's name (75% of the size of the menu's buttons) and the Skip key */
 #intro:not([hidden]){--u:min(calc(1*var(--vw)),calc(1.7778*var(--vh)));position:fixed;display:block;padding:0;overflow:hidden;background:none;z-index:2}#intro>*{position:absolute}#intro [hidden]{display:none}#iveil{inset:0;background:#000}
 #iwords{left:50%;top:50%;width:min(92%,calc(76*var(--u)));margin:0;transform:translate(-50%,-50%);font-size:max(26px,calc(4*var(--u)));line-height:1.45;font-weight:600;color:#f3e3c3;text-shadow:0 0 .7em #b9762a66;text-wrap:balance}#iwords b{display:inline-block;font-weight:inherit}#iwords span{opacity:0}
-#iname{left:calc(3.75*var(--u));bottom:calc(5*var(--vh));font-size:max(14.25px,calc(2.115*var(--u)));line-height:1.35;font-weight:600;color:#fab229;text-shadow:0 2px 4px #000,0 0 12px #000;opacity:0}
+#iname,#hname{font-size:max(14.25px,calc(2.115*var(--u)));line-height:1.35;font-weight:600;color:#fab229;text-shadow:0 2px 4px #000,0 0 12px #000}#iname{left:calc(3.75*var(--u));bottom:calc(5*var(--vh));opacity:0}
+/* the same name in the same place during play, with the wizard's bust above it and their treasure beside that */
+#hud{--u:min(calc(1*var(--vw)),calc(1.7778*var(--vh)));--tall:calc(20*var(--vh));position:fixed;left:calc(3.75*var(--u));bottom:calc(5*var(--vh));pointer-events:none;visibility:hidden}#hud.on{visibility:visible}#hrow{display:flex;align-items:flex-end;height:var(--tall);margin-bottom:calc(.6*var(--vh));opacity:0}#hud.on #hrow{opacity:1;transition:opacity .6s}#hrow canvas{height:100%;flex:none}
 #iskip{right:calc(3.75*var(--u));bottom:calc(5*var(--vh));display:flex;align-items:center;gap:10px;font-size:20px;line-height:1;padding:11px 18px 10px 14px;color:#d9ccb4;background:#1c1713d9;border:1px solid #8a7a66;border-bottom-width:5px;border-radius:7px}#iskip:active{border-bottom-width:2px;margin-bottom:3px}
-#stage.tall #iname{left:24px;font-size:clamp(15.75px,calc(4.8*var(--vw)),33px);bottom:calc(12*var(--vh))}#stage.tall #iskip{right:24px}#stage.tall #iwords{font-size:clamp(24px,calc(7*var(--vw)),48px)}
+#stage.tall :is(#iname,#hname){font-size:clamp(15.75px,calc(4.8*var(--vw)),33px)}#stage.tall :is(#iname,#hud){left:24px;bottom:calc(7*var(--vh))}#stage.tall #hud{--tall:calc(14.5*var(--vh))}#stage.tall #iskip{right:24px}#stage.tall #iwords{font-size:clamp(24px,calc(7*var(--vw)),48px)}
 :is(#title,#intro):not([hidden])~#mute{position:fixed;top:14px;right:14px}#wrap:has(#scores:not([hidden])) #title{visibility:hidden}
 #schemes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,460px)}.scheme{border:2px solid #4a3a2c;border-radius:10px;padding:12px;opacity:.6}.scheme.on{opacity:1;border-color:var(--gold);box-shadow:0 0 18px #e8b84a66;background:#2a2016}
 kbd{display:inline-block;min-width:34px;margin:6px 3px 0;padding:6px 8px;border:1px solid #8a7a66;border-bottom-width:4px;border-radius:6px;background:#2a2521;font:bold 16px Cinzel,Georgia,serif}kbd.hit{background:var(--gold);color:#1b1208}
@@ -55,6 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 </style></head><body><div id="stage">
 <div id="wrap">
 <canvas id="game" width="720" height="720"></canvas>
+<div id="hud"><div id="hrow"><canvas id="bust"></canvas><canvas id="hoard"></canvas></div><div id="hname"></div></div>
 <div class="scr" id="start" hidden><h1>Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
 <div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Enter Labyrinth</button><button id="multi">Multiplayer (Local)</button><button id="hsb">High Scores</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgpick">Debug: choose from 4 wizards</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
 <div class="scr" id="dead" hidden></div>
@@ -878,12 +881,12 @@ function drawHall(rm,t,gold){const b=rm.base;g.fillStyle='#090706';g.fillRect(0,
  for(const[a,o]of[[240,150],[480,570]])for(let y=0;y<720;y+=240)wall([[a,y+240],[a,y],[o,y],[o,y+240]],b,.75);
  for(const y of[170,520]){torch(190,y,t);torch(530,y,t)}
  if(gold){g.fillStyle='#8d877c';g.fillRect(330,320,60,45);oval(g,360,320,38,12,'#b5ad9e')}}
-function loot(k,x,y){g.save();g.translate(x,y);g.shadowColor='#ffd700';g.shadowBlur=20;
- if(k==0){poly(g,[[-20,-24],[20,-24],[11,2],[-11,2]],'#f2c037');line(g,[[0,0],[0,18]],'#f2c037',7);oval(g,0,21,15,5,'#f2c037')}
- if(k==1){poly(g,[[-24,14],[-27,-18],[-12,-3],[0,-24],[12,-3],[27,-18],[24,14]],'#f2c037');oval(g,0,5,5,5,'#d33')}
- if(k==2){poly(g,[[0,-34],[8,-22],[6,8],[-6,8],[-8,-22]],'#e8eef5');line(g,[[-16,9],[16,9]],'#f2c037',7);line(g,[[0,9],[0,28]],'#7a4a20',7);oval(g,0,31,6,6,'#e33')}
- if(k==3){poly(g,[[-24,-6],[-12,-20],[12,-20],[24,-6],[0,24]],'#3fe0c5');line(g,[[-24,-6],[24,-6]],'#fff9',2)}
- g.restore()}
+function loot(k,x,y,c=g,glow){c.save();c.translate(x,y);c.shadowColor=glow||'#ffd700';c.shadowBlur=glow?5:20;
+ if(k==0){poly(c,[[-20,-24],[20,-24],[11,2],[-11,2]],'#f2c037');line(c,[[0,0],[0,18]],'#f2c037',7);oval(c,0,21,15,5,'#f2c037')}
+ if(k==1){poly(c,[[-24,14],[-27,-18],[-12,-3],[0,-24],[12,-3],[27,-18],[24,14]],'#f2c037');oval(c,0,5,5,5,'#d33')}
+ if(k==2){poly(c,[[0,-34],[8,-22],[6,8],[-6,8],[-8,-22]],'#e8eef5');line(c,[[-16,9],[16,9]],'#f2c037',7);line(c,[[0,9],[0,28]],'#7a4a20',7);oval(c,0,31,6,6,'#e33')}
+ if(k==3){poly(c,[[-24,-6],[-12,-20],[12,-20],[24,-6],[0,24]],'#3fe0c5');line(c,[[-24,-6],[24,-6]],'#fff9',2)}
+ c.restore()}
 function spider(x,y){line(g,[[x,0],[x,y-60]],'#ddd',3);for(const d of[-1,1])for(let i=0;i<4;i++)line(g,[[x,y+i*10-5],[x+d*(75+i%3*8),y-45+i*35],[x+d*(95-i*4),y-5+i*40]],'#120c10',11);
  oval(g,x,y-42,46,56,'#1b1117');poly(g,[[x,y-70],[x+14,y-50],[x,y-36],[x+14,y-20],[x-14,y-20],[x,y-36],[x-14,y-50]],'#b3202a');oval(g,x,y+32,30,28,'#24171f');for(const d of[-12,12])oval(g,x+d,y+54,4,4,'#f33')}
 // sound
@@ -940,7 +943,7 @@ function askInitials(entries,after=()=>{},list=rec.list){const made=list.filter(
 let M=null,W=null,hover=-1,last=0,parts=[];
 const go=(s)=>{W.state=s;W.t=0};
 function enter(){W.x=360;W.y=690;W.door=-1;hover=-1;go('room')}
-function start(w){audio();rec.plays++;save();W={w,rooms:pending,n:0,k:0,t:0,gap:HEAD_START,step:0,hit:false,hoard:[]};$('start').hidden=true;enter()}
+function start(w){audio();rec.plays++;save();W={w,rooms:pending,n:0,k:0,t:0,gap:HEAD_START,step:0,hit:false,hoard:[]};$('start').hidden=true;enter();hud(performance.now())}
 function finish(res,skipped){$('confirmq').hidden=true;W.state='end';const s=score(W.n,W.k),mine={name:W.w.name,score:s,w:W.w};rec.list.unshift(mine);rec.list.sort((a,b)=>b.score-a.score);rec.list=rec.list.slice(0,10);save();
  const many=(n,a,b)=>`${n} ${n==1?a:b}`,rooms=many(W.n,'room','rooms'),low=s<rec.plays;
  const story=`They made it ${rooms} into the labyrinth`+(W.k?`, collecting ${many(W.k,'piece','pieces')} of treasure.`:'. But they did not find any of the treasure!');
@@ -951,6 +954,23 @@ function finish(res,skipped){$('confirmq').hidden=true;W.state='end';const s=sco
  // after any initials, a winner who made the table gets to see it, once the news has sunk in
  const run=W;askInitials([mine],()=>{if(skipped)showScores();else if(res!='dead'&&rec.list.includes(mine))setTimeout(()=>{if(W===run&&!d.hidden)showScores()},6000)})}
 let pending;
+// ---- the corner of the screen during a run: the wizard's bust above their name, and their treasure in a heap beside it
+const HEAP=[8,7,6,5,4,3]; // how many pieces lie in each layer, from the bottom: 33 in all
+let shown={};
+function hud(ms){const on=!!W&&!M&&['room','fade','halls','out','mino'].includes(W.state),e=$('hud');e.classList.toggle('on',on);if(!on){shown.w=null;return}
+ const px=$('hrow').offsetHeight,k=px*STAGE.scale*(devicePixelRatio||1),n=W.hoard.length;
+ if(shown.w!==W.w||shown.k!==k){shown={w:W.w,k,n,since:-1e9};$('hname').textContent=W.w.name;bust($('bust'),W.w,px,k);heap(px,k,1);return}
+ if(n!=shown.n){shown.since=n==shown.n+1?ms:-1e9;shown.n=n;shown.still=false}
+ if(!shown.still){const u=Math.min(1,(ms-shown.since)/450);heap(px,k,u);shown.still=u==1}}
+// the bust fills its height whatever is on the wizard's head. What they carry at their side would be cut off, so only a staff is shown
+function bust(c,w,px,k){const sheet=(s,who)=>{const q=document.createElement('canvas'),x=q.getContext('2d');q.width=160*s;q.height=150*s;x.scale(s,s);wizard(x,who,80,145,1,true,false,0,{noShadow:true});return q},bare={...w,item:EMPTY};
+ const s=sheet(2,bare),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let i=3;while(d[i]<200)i+=4;
+ const top=Math.floor(i/4/s.width)/2-1,span=Math.max(60,102-top),q=k/span,f=sheet(q,w.item==STAFF?w:bare),H=Math.round(k),a=f.getContext('2d').getImageData(0,Math.round(top*q),f.width,H).data;
+ let l=f.width,r=0;for(let y=0;y<H;y+=2)for(let x=0;x<f.width;x++)if(a[(y*f.width+x)*4+3]>200){l=Math.min(l,x);r=Math.max(r,x)}
+ const m=Math.round(12*q);c.width=r-l+2*m;c.height=H;c.style.margin=`0 ${-m*px/k}px`;c.getContext('2d').drawImage(f,l-m,Math.round(top*q),c.width,H,0,0,c.width,H)}
+// `u`: how far the newest piece has come, from 0 to 1. It drops the last bit of the way
+function heap(px,k,u){const c=$('hoard'),x=c.getContext('2d'),q=k/180;c.width=300*q;c.height=k;x.setTransform(q,0,0,q,0,0);const at=[];HEAP.forEach((n,row)=>{for(let i=0;i<n;i++)at.push([28+(i+(8-n)/2)*30,155-row*24.5])});
+ for(let i=W.hoard.length;i--;){const[X,Y]=at[i%33],v=Math.sin((i+1)*127.1)*43758.5,z=(v-Math.floor(v)-.5)*.6,fresh=i==W.hoard.length-1&&u<1;x.save();x.translate(X,Y-(fresh?34*(1-u*u):0));x.rotate(z);x.scale(.62,.62);if(fresh)x.globalAlpha=Math.min(1,u*2.5);loot(W.hoard[i],0,0,x,'#000');x.restore()}}
 function menu(){W=null;hush();if(amb){amb.gain.cancelScheduledValues(0);amb.gain.value=1}$('dead').hidden=$('scores').hidden=true;$('start').hidden=true;pending=newRooms()}
 // begin a run with whichever wizard turns up. The opening cutscene plays first, and then calls `start`
 function enterLabyrinth(){intro.play(newWiz(rec.list.map(e=>e.name)))}
@@ -1025,7 +1045,7 @@ function chase(dt,moved){
  if(W.gap<=REACH){W.gap=REACH;W.from=W.state=='room'?'room':'hall';go('mino')}}
 let stepT=0;
 function walk(tx,ty,dt){const dx=tx-W.x,dy=ty-W.y,d=Math.hypot(dx,dy),m=PLAYER_SPEED*dt;if(d<=m){W.x=tx;W.y=ty;return true}W.x+=dx/d*m;W.y+=dy/d*m;stepT+=dt;if(stepT>.22){stepT=0;cave.step()}W.walk=true;return false}
-function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/1000);last=ms;const t=ms/1000;
+function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/1000);last=ms;const t=ms/1000;hud(ms);
  if(M){mloop(dt,t);return}
  if(!W){return}
  if(W.state!='end'&&!(W.state=='cut'&&!$('confirmq').hidden))W.t+=dt;W.walk=false;
@@ -1828,7 +1848,7 @@ function flames(c,t,grow=[1,1],wind=0,over){if(!over)c.clearRect(0,0,W,H);const 
 const OPEN=75,gapAt=deg=>Math.min(1,(1-Math.cos(deg*Math.PI/180))*1.5);
 let maps=null,set=null;
 // the first moment is seen from the same place through a longer lens: this part of the picture fills the whole of it
-const ZOOM=3.28,CLOSE=[CX-W/ZOOM/2,535-H/ZOOM/2,CX+W/ZOOM/2,535+H/ZOOM/2];
+const ZOOM=3.61,CLOSE=[CX-W/ZOOM/2,535-H/ZOOM/2,CX+W/ZOOM/2,535+H/ZOOM/2];
 // a list of small jobs. The light does not depend on the size of the picture, so it can be done while the title screen is up
 const work=(function*(){const m=[];for(const a of[[0,false],[OPEN,false],[OPEN,true]])m.push(yield*lightRows(...a));maps=m})();
 function*light(){while(!maps&&!work.next().done)yield}
@@ -1933,7 +1953,7 @@ function speech(name){const words=`“${name}, enter the labyrinth!”`.split(' 
 const CREAKS=7,doorsAt=t=>{if(t<=0)return 0;if(t<FAST)return 20*(1-(1-t/FAST)**1.7);const u=Math.min(1,(t-FAST)/SLOW),v=u-Math.sin(u*Math.PI*2*CREAKS)*.8/(Math.PI*2*CREAKS);return 20+55*(1-(1-v)**1.35)};
 // the walk: up the stairs, over the landing, down the hallway. Each leg: where it ends, speed in wizards' heights a second, seconds a step
 // They stand for a moment, seen from close by, and take one step; then the picture cuts to the hallway
-const START=3.97,FOOT=3.75,DOWN=.56,OVER=.3,GONE=-6.75,PACE=.42,CUT=1.4,STAND=CUT-PACE,KINDLE=.3;
+const START=3.97,FOOT=3.75,DOWN=.56,OVER=.3,GONE=-6.75,PACE=.42,CUT=1.9,STAND=CUT-PACE,KINDLE=.3;
 const LEGS=[[LAND,.52,PACE],[OVER,1.02,.36],[GONE,1.3,.32]];
 const walkAt=t=>{let z=START,steps=0;t=Math.max(0,t-STAND);for(const[to,v,s]of LEGS){const d=(z-to)/v;if(t<d)return{z:z-t*v,steps:steps+t/s};z=to;t-=d;steps+=d/s}return{z,steps,gone:true}};
 const heightAt=z=>z<LAND?0:-DOWN*(z-LAND)/(FOOT-LAND); // the stairs, out of our sight below the edge of the landing
@@ -1976,7 +1996,10 @@ function score(open,words){const l=[[open-HOLD-words.at(-1).at-words.at(-1).d,w=
 // ---- the wizard. Drawn at two sizes, and those pictures are scaled: outlining one afresh for every step towards us would be far too slow
 const BOX=[-62,-142,124,152];
 function sprite(k){const c=document.createElement('canvas');c.width=BOX[2]*k;c.height=BOX[3]*k;return c}
-function dress(s,k,bob,light){const c=s.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,s.width,s.height);c.setTransform(k,0,0,k,-BOX[0]*k,-BOX[1]*k);wizard(c,I.w,0,0,1,true,false,bob,{noShadow:true,light})}
+function dress(s,k,bob,light,glow=0){const c=s.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,s.width,s.height);c.setTransform(k,0,0,k,-BOX[0]*k,-BOX[1]*k);wizard(c,I.w,0,0,1,true,false,bob,{noShadow:true,light});if(glow>.01)shine(s,glow)}
+// brighter than their own colours, without touching the black of the lines
+function shine(s,a){const m=document.createElement('canvas'),x=m.getContext('2d');m.width=s.width;m.height=s.height;x.fillStyle='#ffecca';x.fillRect(0,0,m.width,m.height);x.globalCompositeOperation='destination-in';x.drawImage(s,0,0);const c=s.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='soft-light';c.globalAlpha=SHOW*a;c.drawImage(m,0,0);c.restore()}
+const SHOW=.5,FULL={base:[1,.98,.95],lamp:[1,1,.97]},EASE_OUT=1.1; // how much brighter; the light of the close-up; and the seconds after it in which that fades to torchlight
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 // the light on the wizard: the torches outside, all the way up the stairs (whether or not they could really reach), then the shadow of the doorway, then the hallway's own
 function lightOn(z,fire){const torch=[1,.85,.69],dark=[.34,.38,.54],hot=[1,.92,.76],back=[.74,.58,.44];
@@ -1988,13 +2011,13 @@ const LAMP=[1,.95,.84],lamplight=(z,fire)=>{const base=lightOn(z,fire);return{ba
 function lampOnFloor(c,z,fire){if(I.w.item!=LANTERN||z>LAND)return;const d=I.w.left?-1:1,R=1.15,x0=d*.3,wide=z=>z<0?2.5:z<.5?1.2:z<1.7?1.2-.32*(z-.5)/1.2:.86,p=(x,q)=>{q=Math.max(-7.2,Math.min(LAND-.02,q));const w=wide(q);return at(Math.max(-w,Math.min(w,x)),0,q)},
   a=[...Array(49)].map((_,i)=>p(x0+Math.cos(i*Math.PI/24)*R,z+Math.sin(i*Math.PI/24)*R)),b=lampShadow(-x0,0,.25,2.2).map(([x,q])=>p(x0+x,z+q)),trace=l=>{l.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath()};
  const[x,y]=at(x0,0,z),r=S0*scaleAt(z,0)*R,[,y1]=at(0,0,Math.max(-7.2,z-R)),[,y2]=at(0,0,z+R);c.save();c.beginPath();c.rect(0,0,opening.W,opening.H);trace(b);c.clip('evenodd');c.beginPath();trace(a);c.translate(x,y+(y1-y+y2-y)/2*.6);c.scale(r,Math.max(y1-y,y-y2)*1.02);pool(c,I.w,(1-.75*fire)*clamp((LAND-z)/.35));c.restore()}
-function person(c,{z,steps},fire){const y=heightAt(z),s=S0*scaleAt(z,y+.5),feet=at(0,y+.5,z)[1]+s/2,q=s/91,near=q*opening.size()>I.far.k*1.02?I.near:I.far;
- dress(near.c,near.k,Math.sin(steps*Math.PI),lamplight(z,fire));lampOnFloor(c,z,fire);
+function person(c,{z,steps},fire,glow=0){const y=heightAt(z),s=S0*scaleAt(z,y+.5),feet=at(0,y+.5,z)[1]+s/2,q=s/91,near=q*opening.size()>I.far.k*1.02?I.near:I.far;
+ dress(near.c,near.k,Math.sin(steps*Math.PI),(l=>glow?{base:mix(l.base,FULL.base,glow),lamp:mix(l.lamp,FULL.lamp,glow)}:l)(lamplight(z,fire)),glow);lampOnFloor(c,z,fire);
  c.save();if(z>LAND){c.beginPath();c.rect(0,0,opening.W,at(0,0,LAND)[1]-1);c.clip()} // still on the stairs: the landing hides the rest
  else if(fire&&z<OVER)shadows(c,z,fire);else{c.beginPath();c.ellipse(opening.W/2,feet,26*q,9*q,0,0,7);c.fillStyle='#0007';c.fill()}
  c.imageSmoothingQuality='high';c.drawImage(near.c,opening.W/2+BOX[0]*q,feet+BOX[1]*q,BOX[2]*q,BOX[3]*q);c.restore()}
 // for the close-up: the same figure in the same place, but in full light, whatever the night would say. That is how the eye sees what is near
-function portraitOf(k){const{z}=walkAt(CUT),q=S0*scaleAt(z,heightAt(z)+.5)/91,r=q*opening.ZOOM*k,box=[BOX[0],BOX[1],BOX[2],BOX[3]-6],c=sprite(r),y=c.getContext('2d');y.setTransform(r,0,0,r,-BOX[0]*r,-BOX[1]*r);wizard(y,I.w,0,0,1,true,false,0,{noShadow:true,light:{base:[1,.98,.95],lamp:[1,1,.97]},box});return c}
+function portraitOf(k){const{z}=walkAt(CUT),q=S0*scaleAt(z,heightAt(z)+.5)/91,r=q*opening.ZOOM*k,box=[BOX[0],BOX[1],BOX[2],BOX[3]-6],c=sprite(r),y=c.getContext('2d');y.setTransform(r,0,0,r,-BOX[0]*r,-BOX[1]*r);wizard(y,I.w,0,0,1,true,false,0,{noShadow:true,light:FULL,box});shine(c,1);return c}
 function portrayed(c,{z,steps}){const y=heightAt(z),q=S0*scaleAt(z,y+.5)/91,feet=at(0,y+.5,z)[1]+45.5*q-Math.abs(Math.sin(steps*Math.PI))*1.5*q;c.save();c.beginPath();c.rect(0,0,opening.W,at(0,0,LAND)[1]-1);c.clip();c.imageSmoothingQuality='high';c.drawImage(I.close,opening.W/2+BOX[0]*q,feet+BOX[1]*q,BOX[2]*q,BOX[3]*q);c.restore()}
 // one shadow away from each torch, as a single shape, so that they do not darken each other
 function shadows(c,z,fire){const p=new Path2D();let far=0;for(const t of TORCHES){const x=-t.x,d=z-t.z,l=Math.hypot(x,d),u=[x/l,d/l],n=[-u[1]*.2,u[0]*.2],L=Math.min(1.9,l*.8),q=(a,b)=>{const x=u[0]*a+n[0]*b,q=Math.max(-7.2,z+u[1]*a+n[1]*b);return at(q>0?clamp(x,-1.2,1.2):x,0,q)};
@@ -2036,7 +2059,7 @@ function smoke(c,m){const wind=t=>Math.exp(-Math.max(0,t)/.2);for(const q of TOR
 // ---- the picture at one moment, t seconds after the doors begin to move
 function draw(t){const c=I.ctx,k=opening.size(),p=walkAt(t),f=t-REACHED,m=t-DROP,out=m-GUST-TORN;c.setTransform(k,0,0,k,0,0);
  let fire=f<=0?0:clamp(f/KINDLE)*(1-.22*Math.exp(-f*3)*Math.sin(f*31)**2);if(m>GUST)fire*=out<0?1-.4*clamp((m-GUST)/TORN):.6*(1-clamp(out/DARK));
- const who=()=>{if(!p.gone)person(c,p,fire)};
+ const who=()=>{if(!p.gone)person(c,p,fire,1-ease(clamp((t-CUT)/EASE_OUT)))};
  if(t<CUT){opening.closeUp(c,doorsAt(t),()=>portrayed(c,p));I.fire.clearRect(0,0,opening.W*k,opening.H*k);if(t<.2){c.fillStyle=`rgba(0,0,0,${1-t/.2})`;c.fillRect(0,0,opening.W,opening.H)}return false}
  if(fire){opening.scene(c,75,()=>{});opening.blaze(c,clamp(fire))}else opening.scene(c,doorsAt(t),who);
  const F=I.fire;F.setTransform(k,0,0,k,0,0);const grow=[f,f-.13].map(q=>q<=0?0:clamp(q/.3)*(1+.45*Math.exp(-q*4)));
@@ -2072,7 +2095,7 @@ function step(dt){
  const t=I.t-I.said,o=I.t-I.open,spans=el.iwords.querySelectorAll('span'),going=clamp(1-o/.2);let loud=0;
  I.words.forEach((q,i)=>{const a=t-q.at;spans[i].style.opacity=clamp(a/.12)*going;if(a>0)loud=Math.max(loud,Math.exp(-a*5))});
  el.iwords.style.transform=`translate(-50%,-50%) translate(${Math.sin(I.t*83)*2.5*loud}px,${Math.sin(I.t*97)*2.5*loud}px)`; // the voice shakes the words
- if(o>=0){el.iset.hidden=el.ifire.hidden=false;el.iname.style.opacity=ease(clamp(o/.6))*clamp((DROP+END-.9-o)/.7);if(draw(o)){leave();start(I.w);stop()}}}
+ if(o>=0){el.iset.hidden=el.ifire.hidden=false;el.iname.style.opacity=ease(clamp(o/.6));if(draw(o)){leave();start(I.w);stop()}}}
 function leave(){el.iset.style.transform=el.ifire.style.transform='';el.iset.hidden=el.ifire.hidden=el.iskip.hidden=true;el.iwords.innerHTML=el.iname.textContent=''}
 function hushed(){if(bus){const g=bus.gain;g.setValueAtTime(1,AC.currentTime);g.linearRampToValueAtTime(0,AC.currentTime+.4)}bus=null}
 function skip(){if(!I||!I.dark||I.skip!=null)return;I.skip=0;hushed()}
