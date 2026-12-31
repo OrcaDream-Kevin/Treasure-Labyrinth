@@ -8,7 +8,7 @@ it has gone out of date.**
 
 A small 2D browser game for training and testing ESP, built as a "right brain" experience: stories
 and consequences instead of timers and dashboards. A wizard crosses a labyrinth of natural caves. Each
-room has three tunnels marked with random coloured symbols (the code still calls them doors):
+room has three tunnels marked with random runes (the code still calls them doors):
 
 | Tunnel | Result |
 |---|---|
@@ -52,6 +52,8 @@ source. A Steam version and online multiplayer are possible someday, but not cur
   as exactly right.
 - All art is drawn in code (Canvas vector shapes), with all sound synthesised (Web Audio). No image
   or audio files.
+- **Start every reply that follows coding work with the time elapsed while working** (note the time when you begin). The owner wants to develop a feel for how
+  long different kinds of tasks take. A reply that is only text needs none.
 - Publish each finished round: run the tests, commit, push to `main`, and give the owner the updated
   `wizard-labyrinth.html`. The commit history is how they browse old versions, so write commit
   messages that say what changed.
@@ -101,7 +103,7 @@ loaded.
 | Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
 | Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the game canvas's context `g` |
 | Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)` (x,y = feet; `up` = arms raised; `pose` may have `sit`, `shut` (eyes) and `still` (statues), `day` (no glow from the gem), `noShadow` and `light` (the opening cutscene); its parts are private to it), `minotaur`, `axe`, `spider` |
-| Rooms and halls | `newRooms`, `caves` (`geo`, `paintRoom`, `hallGeo`, `paintHalls`, `wall`, `cells`, `boulder`, `prepare`), `drawRoom`, `drawProps`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `symbol` |
+| Rooms and halls | `newRooms`, `caves` (`geo`, `paintRoom`, `hallGeo`, `paintHalls`, `wall`, `paintMouth`, `paintGlow`, `carve`, `scatter`, `cells`, `boulder`, `prepare`), `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `rune` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls` |
 | Sounds with an echo | `cave` (`step`: bare feet on stone or grass, `stomp`: the Minotaur), used by the rooms and the opening cutscene; the older ones are `tone`, `thud`, `fanfare`, `dadum` |
 | Single player | `hud`, `bust`, `heap`, `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
@@ -122,7 +124,7 @@ has `.state` and `.t` (seconds in that state).
 
 ## Rules of the game
 
-**Rooms.** 33 of them. The number on the rug starts at 0, so the last room reads 32. (`newRooms`
+**Rooms.** 33 of them. The number carved in the floor starts at 0, so the last room reads 32. (`newRooms`
 makes 34 entries; the extra is a spare.)
 
 **Score** is "1 in N": the odds of surviving `n` rooms with at least `k` treasures, `3^n` divided by
@@ -188,15 +190,23 @@ name changes, migrate the old data, as was done for Merlin.
 The owner's design: not a building but a natural or semi-natural cave system. They have many more ideas for random variety, so expect to add to it. `caves` draws it, for both modes.
 
 - **One floor, larger than any screen** (`paintFloor`), painted once in gray. Each room takes a random part of it, turned either way, in the colour of its own stone. The walls are painted over it, so any shape of wall can stand on it.
-- **The room** fills the width of the screen. The far wall is an arc in three parts, and in each the tunnel lies in one of three places (`rm.spots`, `SPOTS`), so the distances between tunnels vary. There
-  are no doors. The symbol floats in the mouth of the tunnel, and light shines from within when it is hovered over. Dark rock fills the two near corners.
-- **The hallways** are the same stone, in four styles (`KINDS`), each of which may be flipped left to right (`rm.halls`). `hallX` says where the middle is at any height; everyone walks along it.
+- **The room** fills the width of the screen. The far wall is an arc in three parts, and in each the tunnel lies in one of three places (`rm.spots`), so the distances between tunnels vary. There
+  are no doors. Dark rock fills the two near corners.
+- **The mouth of a tunnel is a separate piece laid on top of the finished wall** (`paintMouth`), so any size can stand anywhere. Each is between 1 and 2 times the size of the first version (`rm.sizes`).
+- **Hovering lights the tunnel from within, as if a light had been turned on out of sight** (`paintGlow`): the passage bends, and the light is round the bend. It never fills the mouth and has no outline.
+- **Runes** (`RUNES`, `rune`) float in the mouths: half transparent, muted colours, and half the bloom of the old symbols. They are Elder Futhark. Left out on purpose: othala, sowilo, algiz, tiwaz and
+  eihwaz, which hate groups have taken up, and jera, which looked like one of them. Don't add them back.
+- **The number is carved into the floor** (`carve`) with see-through light and dark shapes, as the owner described. It is somewhat deeper than the inch they asked for, so that it can be read.
+- **Floor decorations** (`DECOR`, `DRAW`, `scatter`): 3 to 7 to a room, each with a seed for its size, turn and variety. The owner calls the present ones "common", so rarer ones may follow: skull (three
+  orientations), long bones (the same), stain, stone (four versions), pile of small stones, scrape, mushrooms (four varieties). To add one, give it a name in `DECOR` and a drawing in `DRAW`.
+- **The hallways** are the same stone, in six styles (`KINDS`) that are all nearly straight: at most a narrow point or something that juts in a little, enough to tell them apart. Each may be flipped, and
+  `at` says how far along the feature is. **The wizard must never have to change course to get round anything.** `hallX` is the middle.
 - **Only a hallway that someone walks through has torches.** The others are dim (`DARK`) but visible, so that a missed spider looms in the darkness (its eyes shine) and a missed treasure can be made out.
 - A wall is a line along its foot covered in stones, which are the cells of a Voronoi diagram (`cells`). Half of the points are left out, so the stones vary in size; before that it looked like cobblestones.
   Each stone has its own shade and a side lit by the nearest torch (`lightAt`), with ink between the stones, some of it thick, some thin, some missing.
 - Everything is rolled with the rooms, before the run begins, and looks give nothing away: `newRooms` rolls them separately from the outcomes.
 - Rooms and hallways are painted once each, in small slices ahead of time (`prepare`), and kept. The flames, symbols, props and characters are drawn live.
-- Claude's own choices, not singled out by the owner: the rug with the number was kept, torches stand between the tunnels, and the old effect of three dark strips swinging from the doors to the hallways was dropped.
+- Claude's own choices, not singled out by the owner: the cobweb was kept, torches stand between the tunnels, and the old effect of three dark strips swinging from the doors to the hallways was dropped.
 
 ## Wizards
 
@@ -457,9 +467,9 @@ For a syntax check alone, extract the two script blocks and run `node --check`.
 ## Open items
 
 **The statues will be replaced by portraits**, so disregard any flaws in them. The spider and the Minotaur will be rebuilt from the ground up.
-The treasure, the pedestal, the rug and the bones and other props are also still in their raw first form. The title screen and the wizards are close to final, and set the standard.
+The treasure and the pedestal are also still in their raw first form. The title screen and the wizards are close to final, and set the standard.
 
-**Now:** the caves, shown to the owner in a first version and to be adjusted by eye, with more random variety to come. Also open: the meadow and the 33-treasure cutscene do not have the title screen's
+**Now:** the caves, in their second version (the owner likes the style, how the walls join, and the light in the hallways) and still being adjusted by eye, with more random variety to come. Also open: the meadow and the 33-treasure cutscene do not have the title screen's
 proportions yet, the owner's sketch of the opening cutscene's mountains, and the lore paragraph, with the short story behind it.
 
 Wizards, a to-do list from the owner, who is stepping away from character design for a while:

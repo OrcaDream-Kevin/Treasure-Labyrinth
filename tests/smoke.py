@@ -157,9 +157,9 @@ def every_shape(b):
     for w, h in [(1440, 900), (1600, 900), (844, 390), (2560, 1080)]:
         g.set_viewport_size({'width': w, 'height': h})
         g.wait_for_timeout(50)
-        ok = g.evaluate("""()=>newRooms().slice(0,8).every((rm,i)=>{rm.halls.forEach((h,j)=>h.kind=(i+j)%4);caves.room(rm);caves.halls(rm);
-            const m=caves.geo(rm).mouths,xs=m.flatMap(q=>q.shape.map(p=>p[0]));
-            return Math.min(...xs)>view.L&&Math.max(...xs)<view.L+view.W&&m[0].x+100<m[1].x&&m[1].x+100<m[2].x})""")
+        ok = g.evaluate("""()=>newRooms().slice(0,12).every((rm,i)=>{rm.halls.forEach((h,j)=>h.kind=(i+j)%6);rm.sizes=rm.sizes.map(s=>i%2?s:2);rm.spots=[[2,0,1],[1,2,0],[0,2,0]][i%3];rm.decor=DECOR.map(kind=>({kind,seed:i*99}));caves.room(rm);caves.halls(rm);
+            const e=caves.geo(rm).mouths.map(q=>{const x=q.shape.map(p=>p[0]);return[Math.min(...x),Math.max(...x)]});
+            return e[0][0]>view.L&&e[2][1]<view.L+view.W&&e[0][1]+20<e[1][0]&&e[1][1]+20<e[2][0]})""")
         check(f'tunnels are on screen and apart at {w}x{h}', ok)
 
 
