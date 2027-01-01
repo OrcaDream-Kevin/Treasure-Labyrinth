@@ -62,7 +62,7 @@ def opening_cutscene(b):
     name = g.evaluate("intro.now.w.name")
     g.evaluate("intro.now.t=intro.now.open-.1")
     g.wait_for_function("$('iname').style.opacity==1", timeout=20000)
-    check("the wizard's name appears as the doors open", g.evaluate("$('iname').textContent") == name)
+    check("the wizard's name appears as the doors open", g.evaluate("$('iname').textContent.replace('\\n',' ')") == name)
     for later in [3, 5.2, 9, 12.4, 12.7, 13.2, 15, 16.5, 19]:
         g.evaluate(f"intro.now.t=intro.now.open+{later}")
         g.wait_for_timeout(300)
@@ -88,8 +88,12 @@ def multiplayer_round(b):
     g.click('#multi')
     for key in ['a', 'k', 'ArrowRight', 'Numpad1', 'Enter']:
         g.keyboard.press(key)
-    for key in ['a', 'a', 'j', 'j', 'ArrowLeft', 'ArrowLeft', 'Numpad2', 'Numpad2']:
-        g.keyboard.press(key)
+    first = g.evaluate("picking.map(p=>p.w.name)")
+    g.keyboard.press('s')
+    again = g.evaluate("picking.map(p=>p.w.name)")
+    check('the middle key rolls another wizard, for that player alone', first[0] != again[0] and first[1:] == again[1:])
+    g.keyboard.press('Enter')
+    check('and that is who they play', g.evaluate("roster.map(p=>p.w.name)") == again)
     g.wait_for_function("M && M.state=='room'")
     g.wait_for_timeout(1200)
     g.evaluate("M.rooms[0].doors.forEach((d,i)=>d.out=['gold','go','doom'][i])")
@@ -100,6 +104,32 @@ def multiplayer_round(b):
     check('treasure, spider, safe door and Minotaur each do their job',
           result == [[True, 1, 1], [False, 0, 0], [True, 1, 0], [False, 0, 0]])
     check('a 4-player match adds 4 multiplayer runs and no single-player runs', g.evaluate("rec.multi==4 && rec.plays==0"))
+
+
+def choosing_custom_wizards(b):
+    g = fresh(b, 100, (1600, 900))
+    g.click('#makew')
+    g.click('#cfirstplus')
+    g.click('#cadd')
+    for _ in range(7):
+        g.click('.cplus')
+        g.click('#cadd')
+    names = g.evaluate("creator.list.map(e=>e.w.name)")
+    g.click('#cmenu')
+    g.click('#multi')
+    for key in ['a', 'k', 'Enter']:
+        g.keyboard.press(key)
+    check('each list has a random wizard and every custom one', g.locator('.plist').nth(0).locator('button').count() == 9)
+    g.keyboard.press('a')  # up from the top goes round to the last
+    check('the list scrolls to whoever is lit', g.evaluate("(()=>{const l=document.querySelector('.plist'),r=l.getBoundingClientRect(),b=l.querySelector('.sel').getBoundingClientRect();return b.top>=r.top-1&&b.bottom<=r.bottom+1})()"))
+    g.keyboard.press('l')
+    g.keyboard.press('Enter')
+    check('custom wizards can play multiplayer', g.evaluate("roster.map(p=>p.w.name)") == [names[-1], names[0]])
+
+
+def small_things(b):
+    g = fresh(b)
+    check('"the" stands beside the shorter part of a name', g.evaluate("[stacked('Jo the Obnoxious'),stacked('Rutherford the Bold'),stacked('Merlin')]") == ['Jo the\nObnoxious', 'Rutherford\nthe Bold', 'Merlin'])
 
 
 def key_setup(b):
@@ -169,15 +199,15 @@ def cutscene(b):
 
 def unlocking(b):
     shut = "[...document.querySelectorAll('#title nav .locked')].map(e=>e.id).join()"
-    check('Merlin unlocks nothing', fresh(b).evaluate(shut) == 'multi,makew,usew')
-    check('49 points unlock nothing', fresh(b, 49).evaluate(shut) == 'multi,makew,usew')
+    check('Merlin unlocks nothing', fresh(b).evaluate(shut) == 'multi,usew,makew')
+    check('49 points unlock nothing', fresh(b, 49).evaluate(shut) == 'multi,usew,makew')
     check('50 points unlock multiplayer and creating a wizard', fresh(b, 50).evaluate(shut) == 'usew')
     g = fresh(b, 100)
     check('100 points unlock everything', g.evaluate(shut) == '')
     g.click('#hsb')
     g.click('#reset')
     g.click('#reset')
-    check('resetting the records locks them again', g.evaluate(shut) == 'multi,makew,usew')
+    check('resetting the records locks them again', g.evaluate(shut) == 'multi,usew,makew')
     g = fresh(b)
     g.evaluate("$('multi').click();$('makew').click();$('usew').click()")
     check('locked buttons do nothing', g.evaluate("!$('title').hidden && $('lobby').hidden && $('create').hidden && $('roster').hidden"))
@@ -255,7 +285,7 @@ def one_ratio(b):
     g = fresh(b)
     for w, h in [(1600, 900), (1100, 900), (700, 1000), (2560, 1080), (844, 390)]:
         g.set_viewport_size({'width': w, 'height': h})
-        g.wait_for_timeout(50)
+        g.wait_for_timeout(300)
         ok = g.evaluate("()=>{const r=$('stage').getBoundingClientRect();return Math.abs(r.width/r.height-16/9)<.01&&view.W==1280&&r.width<=innerWidth+1&&r.height<=innerHeight+1&&(Math.abs(r.width-innerWidth)<2||Math.abs(r.height-innerHeight)<2)}")
         check(f'the picture is 16:9 in a window of {w}x{h}', ok)
     phone = b.new_context(viewport={'width': 844, 'height': 390}, screen={'width': 844, 'height': 390}, has_touch=True, is_mobile=True).new_page()
@@ -284,7 +314,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, opening_cutscene, multiplayer_round, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, one_ratio, every_shape, bots]:
+    for test in [single_player, opening_cutscene, multiplayer_round, choosing_custom_wizards, small_things, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, one_ratio, every_shape, bots]:
         test(browser)
     browser.close()
 

@@ -35,7 +35,7 @@ source. A Steam version and online multiplayer are possible someday, but not cur
 ## Working with the owner
 
 - Don't remark that something is finished or ready to move on from; the owner feels it as pressure.
-- Long, detailed specs arrive in one go. Fill small gaps with sensible choices and say which ones
+- Long, detailed specs arrive in one go, lately as lists of 14 numbered changes. Fill small gaps with sensible choices and say which ones
   you made, so they can be nitpicked.
 - The owner directs by eye. Show every visual change as a large PNG, not just the updated game. When a
   choice is a matter of taste, draw the versions side by side, say which you would pick and why, and leave the
@@ -150,6 +150,12 @@ someone celebrates a treasure.
 the middle of the name, and beside that their treasure in a heap (`heap`), which 33 pieces complete. The bust without its hat is a fifth of the screen tall, so every face is the same size and hats rise
 above. They hold up their wand (30 degrees from vertical, away from the head, and light gray, since black would vanish) or staff; a lantern is not shown. The heap may cover part of the left hallway.
 
+The name is on two lines, with "the" beside the shorter part (`stacked`). Over 400 wizards the bust is 188 pixels wide on average on the 1600-pixel stage (hat included), or 232 with what is held up.
+
+**In play the wizards are twice their first size** (`PLAY`, `big`), in both modes. On the way into a tunnel they shrink just enough to fit its mouth (`shrink`),
+by scaling the kept picture down (`pose.shrunk`): a new picture for every frame once made this a slideshow. The spider and the Minotaur are still
+their old size, to be settled when they are redrawn.
+
 **Endings** (single player):
 - Fewer than 33 treasures: the meadow. The wizard sits under the oak, treasure scatters, sleep, fade.
 - All 33: the cutscene, then "Press any key to advance". Esc asks to skip and goes to high scores.
@@ -167,8 +173,8 @@ equal older one. Initials are up to 3 characters; multiplayer asks everyone on o
 each player's keys. Back and "Reset all records" stay pinned to the top (for now), since the list is taller than most
 windows; Esc also closes the screen. Merlin the Top Dog (MER, 3^15) is there from the start.
 
-**Multiplayer.** Up to 14 players on one machine, each with three keys. Choosing a wizard takes two
-presses. Desktop only: the owner said to disregard local multiplayer on mobile. Single player must
+**Multiplayer.** Up to 14 players on one machine, each with three keys. Each has a list to choose from (`openPick`): "Random Wizard" at the top, then all the custom wizards.
+Their keys go up, roll the dice and go down, clicks work too, and Enter begins at once. Desktop only: the owner said to disregard local multiplayer on mobile. Single player must
 work on desktop and mobile. The app will run in landscape, so always assume that; the upright phone layout (`tall`) needs no more work.
 
 - Default schemes: A S D, J K L, the arrows, Num 1 2 3. All four also work in single player.
@@ -188,8 +194,8 @@ name changes, migrate the old data, as was done for Merlin.
 
 ## Custom wizards
 
-The menu: Enter Labyrinth, High Scores, then three buttons that are locked (dark, and "50 Points to Unlock" over them when pointed at): Multiplayer (50), Create Custom Wizard (50) and
-Use Custom Wizard (100). They open when the high score list has a run of that many points, Merlin's not counting, so resetting the records locks them again. The wizards themselves are kept
+The menu: Enter Labyrinth, High Scores, then three buttons that are locked (dark, and "50 Points to Unlock" over them when pointed at): Multiplayer (50), Use Custom Wizard (100) and
+Create Custom Wizard (50), in that order. They open when the high score list has a run of that many points, Merlin's not counting, so resetting the records locks them again. The wizards themselves are kept
 separately (localStorage key `wizlab-custom`) and survive that.
 
 **Create** is laid out after a sketch by the owner, who wanted nothing but the layout taken from it. `D` is the wizard being made. It keeps every colour, even of what cannot be seen just now, as asked:
@@ -204,10 +210,11 @@ wizards have no `beard`). Each change makes a new object, because pictures are k
 - Claude's own choices: the question before unsaved changes are lost, the counter for each feature including the rare ones, "Enter again" sending in the same custom wizard, eyebrows taking a chosen hair colour,
   the cave behind both screens (`HALL`, a room with `plain`: no tunnels, number or decorations), and a long name being made smaller in the corner of the screen (`fitName`).
 - Height goes from 15% smaller to 15% larger, more than the 5% that is rolled. Anything drawn round a wizard has to leave room for that (`BOX` in the cutscene, for one).
-- The button above the wizard turns them round. Its two bent arrows are the owner's sketch: plain circular arrows might have meant "undo".
+- The button above the wizard turns them round. Its two bent arrows are the owner's sketch: plain circular arrows might have meant "undo". The wizard just pops from one side to the other, which
+  is on trial: the version before (41f94dc) squashed them flat and out again, like a turning card.
+- Colours and height change the wizard only when the mouse is let go, as asked. The circles beside the colour names are radio buttons.
 - The list shows seven whole buttons at a time and stops at whole ones, because the owner wants each to have a hard bottom edge. The + under it does not scroll. The trash cans always show.
 - Both screens are laid out at 1600 by 900 and scaled to the stage, on phones too (`layout`).
-- Not asked for yet: custom wizards in multiplayer.
 
 ## The caves
 
@@ -287,6 +294,8 @@ they are rebuilt.
 - From behind, a hood has no line below the neck, and the sleeves' lines (with or without a hood) start partway down, so that it
   all reads as one robe.
 - **An outline keeps one thickness along its whole length.** Where one has to stop, it ends round; it never tapers.
+- From the front, a sleeve's line runs from the cuff .8 of the way to the armpit. The open mouth with fangs has a thin line of its own.
+- In the close-up of the opening cutscene the outer line is thin too (`pose.outer`, .8), on trial, and heavy again once the picture pops out.
 - A thin line runs all round each eye (`eyeLine`), but not round the lids of sleepy eyes.
 - Statues have no outlines (`pose.still`).
 
@@ -307,7 +316,7 @@ Things the owner settled by looking, which should stay as they are:
   pinches it at the brim (`pinch`). A bald skull is as tall as a head of hair, and its curve is halfway
   between the squarer first version and a perfect half circle (`SCALP`).
 - No shading around the eyes, except the fold between angry brows and the lids of sleepy eyes. No clown noses.
-- The two corners of a reptile eye are level (`REPTILE`), and its pupil is upright. The eyes give off a faint light (`eyeGlow`), stronger in the dark, where they also keep their colour. The brim of a hat stays dark.
+- The two corners of a reptile eye are level (`REPTILE`), and its pupil is upright. They have a black outline and no glow round them, but keep their colour in the dark (`eyeGlow`). The brim of a hat stays dark.
 - The rare nose is only ever called the reptile nose. It lies under facial hair; the other noses lie over it.
 - Mouths are thin lines, black except where that would not show (`mouthLine`). Mustaches tilt with a smirk.
   The soul patch is a sharp triangle. With the fangs, it and the pencil mustache move apart: the mustache clears the teeth, and skin shows between the mouth and the patch.
@@ -319,7 +328,7 @@ Things the owner settled by looking, which should stay as they are:
   hallways, also when it is set down for a treasure. It stops at the walls (`onFloor`), and the wizard casts a shadow in it, so that it is dark under and behind the robe (`lampShadow`, also
   used in the opening cutscene). Neither happens in the meadow, which is in daylight.
 - When the spider takes someone, what they carried falls from their hand and stays on the floor (`lying`), without a sound: the owner had the noises removed. A lantern stays upright and lit.
-- Wand and staff go in the wizard's right hand, the lantern in the left; the other way round for the left-handed. In a treasure
+- Whatever is carried goes in the favoured hand: the right, or the left for the left-handed (`mirrored`; the lantern used to be in the other hand). In a treasure
   celebration the wand stays in the raised hand, and a staff or lantern is simply on the floor, on the side where it is held as seen from behind, since they put it down before turning round. In the
   meadow, where they sit facing us, they lie in the grass on the side where they are held from the front (`putDown`), and treasure lands clear of them (`covers`).
 - Feet are seen only when sitting. `SINK` is how far the body sinks: less means a longer torso.
@@ -521,7 +530,6 @@ Everything else raised by the owner and not yet built:
 
 - Toward the end of the project, all sound effects and music are rebuilt from the ground up (except the voice in the opening cutscene). Claude is to build a tool
   first, with which the owner can try out sounds quickly.
-- The owner will probably scale the wizards up during play, to read their faces better. 
 - More kinds of trap, such as a falling floor.
 - Multiplayer victory screen (currently a placeholder).
 - Changes to the oak tree.
