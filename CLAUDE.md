@@ -52,7 +52,8 @@ possible someday, not current work.
 
 ## Where things stand
 
-**Now:** the light in the tunnels, drawn for the second time (the first was "really bad"), and how the hallways open. The shapes of the mouths and the look of the banners are approved. **The wizard is the star:** they
+**Now:** the walls of the tunnels, the drift of the hallways ("it doesn't feel good yet") and the brick archway of the first room wait for the owner's eye. Settled: the light in the tunnels ("perfect, no notes"), the unbroken
+floor, the heights of the caves, the look and the sway of the banners, multiplayer's still hallways. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
 **Coming from the owner, as sketches for Claude to add:**
@@ -76,7 +77,7 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
   the owner can try out sounds quickly. The sound of the cutscene's doors is known to be wrong and waits for this.
 - The workshop updated from the game, when the wizards are nearly done.
 - Commenting and organising the code for open-source readers; a licence; devlogs or video of progress.
-- Before a public release: hide the debug buttons, and compare the skyline with its reference (see Traps).
+- In the final debugging: look for the garbled frame (see Traps). Before a public release: hide the debug buttons, and compare the skyline with its reference (see Traps).
 - Cinzel is on trial as the game's font, but settled for the title.
 
 ## Files
@@ -95,7 +96,7 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 ## Testing
 
 `python3 tests/smoke.py` (Python with Playwright and Chromium) plays through the main paths and fails on any page error. Run it with nothing else
-running: it has time limits. A time limit that runs out is a finding, not noise (see the slowdown under Traps).
+running: it has time limits. Every test's pages are closed after it, because a game left running slows the others down. A time limit that runs out is a finding, not noise (see the slowdown under Traps).
 
 It does not judge looks or sound. For visual changes take screenshots and look at them, in rooms, hallways, the meadow, the choosing screen and the
 statues. Set `W.t`, `W.cut`, door outcomes and so on from a test to jump to a moment, or replace `requestAnimationFrame` and step by hand.
@@ -114,8 +115,9 @@ For a syntax check alone, extract the script blocks and run `node --check`.
   Prokos; it is original code, but compare the two for closeness before any commercial release.
 - **Fonts are embedded** as base64 at the end of the game file, with the licence text they must travel with: EB Garamond for the 33-treasure cutscene
   (`CUT_FONT`), `Numerals` (the digits of Texturina) for the floor numbers, Cinzel for everything else. Don't print those lines.
-- **A browser short of memory may drop canvases.** `contextrestored` puts the scale back and has the caves painted again. A script that draws
-  hundreds of frames without a pause can also garble a few of them (the scale is lost for a while); at real speed this has never been seen. Let the browser breathe between frames.
+- **The garbled frame** (`tests/garbled-frame.jpg`). The owner wants it looked for in the final debugging. For some frames the game's canvas loses its scale (`RES`) and its offset, so everything is drawn smaller and up to the
+  left, over the last good frame, and whatever moves leaves a trail; then it rights itself. Seen twice, both times in a script that drew hundreds of 14-player frames in one go, never at real speed, and never again when looked
+  for (over 50 tries). `g.getTransform()` reported nothing wrong in those. Suspicion: the browser drops or replays the canvas when it is short of memory. `contextrestored` puts the scale back and has the caves painted again.
 - **Claude cannot check sound by ear.** Ask the owner.
 - A `git push` notice that the repository moved is only a difference in capitals, and harmless.
 
@@ -164,7 +166,7 @@ always assume landscape (the upright layout, `tall`, needs no more work).
 **Rooms.** 33. The number in the floor starts at 1. (`newRooms` makes 34; the extra is a spare.)
 
 **Score** is "1 in N": `3^n` divided by the number of paths that survive `n` rooms with at least `k` treasures. All 33 treasures is 3^33 (5,559,060,566,555,523). It is
-left out if it is below 10. Multiplayer results are one line each, always ending in ".", and with 14 players they fill the screen from top to bottom. The number of runs is no longer counted or shown, as the owner asked;
+left out if it is below 10. Multiplayer results are one line each, always ending in ".", and with 14 players they fill the screen from top to bottom. The end of a single-player run has the same sizes of text (`.results`). The number of runs is no longer counted or shown, as the owner asked;
 older saved records may still contain it, and it is dropped.
 
 **Minotaur.** Kept as a distance ("gap") behind the players, never more than 7 seconds. They move at 300 px/s, he at 240, and he reaches 95 px. Footsteps
@@ -224,16 +226,16 @@ into an ordinary wizard with two more fields: `custom`, and `beard`, a colour of
 Not a building but a natural or semi-natural cave system, drawn by `caves` for both modes. The owner likes the style, how the walls join, and the light in the hallways.
 
 - **One floor, larger than any screen** (`paintFloor`), painted once in gray. Each room takes a random part of it in the colour of its own stone, and the walls are painted over it.
-- **The room's** far wall is an arc in three parts, and in each the tunnel lies in one of three places (`rm.spots`).
-- **The mouth of a tunnel is a separate piece laid on top of the finished wall** (`paintMouth`), so any size can stand anywhere: 1 to 2 times `BIG` times the size in `ARCHES` (`rm.sizes`). The
-  six outlines are after sketches by the owner, who wants that range of shapes. Walls lean outwards, so `geo` moves the mouths until they are on screen and apart (also a test).
-  **No wizard ever shrinks to fit a tunnel:** a mouth that is too low is made taller (`ROOMY`), and a shape may be changed freely for that.
-- **Behind every mouth stands one of the same three pictures** (`paintTunnels`, `behind`): left, middle and right, whatever the shape of the mouth. They are worked out from the 3-D model, through its camera, which
-  reproduces the game's own (floors at .6, walls at .8, 1000 units away). Seen from so high up a tunnel has no visible end: its floor runs out of sight behind the top of the mouth, with a strip of wall on either side.
-  The side ones turn off by 25 degrees. Change a measurement in both places.
+- **The room's** far wall is an arc. **Three permanent tunnels** (`TUNNEL`, `paintTunnels`) lie behind it, always in the same places and of the same size: the same three pictures in the colour of the room's stone. They are worked
+  out from the 3-D model, through its camera, which reproduces the game's own (floors at .6, walls at .8, 1000 units away). Seen from so high up a tunnel has no visible end: its floor runs out of sight behind the top of the mouth.
+  The side ones turn off by 25 degrees. Both walls of each must show, for they tell which way it goes. Change a measurement in both places.
+- **The mouths, which vary, are stamped over them** (`geo`, `paintMouth`): six outlines after sketches by the owner (`ARCHES`), 1 to 2 times `BIG` times that size (`rm.sizes`), leaning to one side or the other (`rm.spots`). Inside, a
+  tunnel is narrower than any mouth, and towards the room it flares out wider than any, so no light can leak past its walls. Corners of a mouth are moved until both walls show (`SHOWS`), it is on screen and clear of its neighbours, a
+  wizard fits without shrinking (`ROOMY`: **no wizard ever shrinks to fit a tunnel**) and the banner hangs in the middle (`off`). Sharp folds and long straight sides are removed. What still does not fit becomes the round one.
+  The tests check all this over many rooms; after a change look at the worst of some thousands, not at a few random ones.
 - **The floor of the room goes on through the mouth, level and without a seam.** It darkens from its own brightness, never with an edge, and no line may be drawn across it, only along the walls. The light of a torch
   out of sight (`paintGlow`) is added on top when the tunnel is pointed at, and fades to nothing before the threshold: none spills into the room. Keep it from clipping, or gray stone turns olive.
-- **Banners** (`paintBanner`, `WEAR`), burgundy and gold, hang in every mouth, each with a different rune. All are one size (`BANNER`) and end just above the floor; the cord is as long as it has to be. They lie in the plane of the wall, so they slant with it, and sway a
+- **Banners** (`paintBanner`, `WEAR`), burgundy and gold, hang in every mouth, each with a different rune. All are one size (`BANNER`) and end just above the floor; the cord is as long as it has to be. They lie in the plane of the wall, so they slant with it (the middle one less than 4 degrees), hang in the middle of the opening, and sway a
   little, which the owner calls a great touch. Five kinds of wear, no two
   alike in a room, each of which may be flipped; the rune is never flipped. **The rune shines gently by itself: no bloom, no shine.** It keeps its colour while the cloth takes the light of the room.
 - **Stones have an outline only where they differ enough in brightness** (`contrast`, `PLAIN`), and a heavier one the more they differ. The dark edge of a stone follows the same rule. The floor is not part of this.
@@ -245,10 +247,11 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 - **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
 - **Only a hallway that someone walks through has torches.** The others are dim (`DARK`), but a missed spider and a missed treasure can be made out. The spider's eyes shine hard and clear
   over the dark, without bloom (`spiderEyes`).
-- **In single player the hallways open at an angle** (`views`): the dark ones lean 30 degrees away from the chosen one (48 if they are two places away), with dark gray borders between the three views. They drift upright in
-  half a second (`SWING`, easing out 50%) while they come out of the black, and then the borders shrink away in another half. The chosen one is always upright. The owner first asked for 3 seconds, and is trying this. In
+- **In single player the hallways open at an angle** (`views`): the dark ones lean 10 degrees away from the chosen one (16 if they are two places away) and drift upright in a quarter of a second (`SWING`, easing out 50%) while they come
+  out of the black. It is meant to say: these hallways aren't parallel, and don't all lead to the same next room. The chosen one is always upright. Tried before: 30 degrees with gray borders, in 3 seconds and in half a second. In
   multiplayer all three are in place from the start. Hallways are painted longer than the screen for this (`FARTHEST`, `NEAREST`).
-- **The pedestal vanishes when the celebration ends**, so that nobody walks over it.
+- **The pedestal vanishes in the very frame in which the treasure is held up**: the pickpocket's trick, as the owner calls it.
+- **The first room shows the end of the brick hallway of the opening cutscene** at the bottom of the screen (`paintVault`), not too prominent. The wizard comes out from under it, so it is drawn over everybody. Not in multiplayer.
 - Walls are the cells of a Voronoi diagram with half of the points left out (`cells`), or they look like cobblestones. Each stone is lit by the nearest torch (`lightAt`).
 - Looks are rolled with the rooms, before the run, separately from the outcomes.
 - Rooms and hallways are painted once each, in small slices ahead of time (`prepare`), and kept. Flames, runes, props and characters are drawn live.
