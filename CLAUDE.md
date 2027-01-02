@@ -51,11 +51,14 @@ possible someday, not current work.
 3. Measure the shapes with `tools/measure.py`. Check the scale and origin first, because figures get moved and the export size changes.
 4. Shade whatever was left flat, by the rules under "How wizards are drawn".
 
+**Maquettes.** For anything with real depth: build a small 3-D model first, look at it through the game's camera, and draw the 2-D art from its measurements. Sculptors and animators call such a model a maquette. Done so far
+for the title screen's building, the tunnels and the turn button (`tools/*-3d.html`).
+
 ## Where things stand
 
-**Now:** ten designs for the pedestal wait for the owner's choice (`tools/draw.py pedestals`); it opens the rework of the whole treasure sequence. The softer feet of the tunnel rims and the hallways
-that only glide wait for the owner's eye. Settled: the runner and the archway in the first room, the tunnels ("really solid now"), their light, the shapes and heights of
-the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal, multiplayer's still hallways. **The wizard is the star:** they
+**Now:** the owner picked the rune stone as the pedestal; ten variations of it wait for their choice (`tools/draw.py pedestals`). It opens the rework of the whole treasure sequence. The live creation screen,
+the hexagonal turn button, the one-second fade of the hallways and the soft floor lines in the tunnels wait for the owner's eye. Settled: the rims of the tunnels, the runner and the archway in the first room, the tunnels ("really solid now"),
+their light, the shapes and heights of the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
 **Coming from the owner, as sketches for Claude to add:**
@@ -89,9 +92,10 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
 | `tests/smoke.py` | Headless browser check |
 | `tools/draw.py` | Large PNGs to look at or sketch over: random wizards, poses, the walk, the crown, the opening cutscene's hallway, view and Minotaur. Its first lines explain them |
-| `tools/pedestals.js` | Ten designs for the pedestal. The chosen one moves into the game, and then this file goes |
+| `tools/pedestals.js` | Ten variations of the pedestal. The chosen one moves into the game, and then this file goes |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
 | `tools/title-3d.html` | The title screen's building as a 3-D model (Three.js, used only in `tools`) |
+| `tools/turn-3d.html` | The button that turns a wizard round, as a 3-D model |
 | `tools/tunnels-3d.html` | A room and its three tunnels as a 3-D model, through the game's camera, to see how torchlight falls |
 
 ## Testing
@@ -140,7 +144,7 @@ Dense and lightly commented. Search by function name. There are five main `<scri
 | Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
 | Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the game canvas's context `g` |
 | Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)`, `minotaur`, `axe`, `spider` |
-| Rooms and halls | `newRooms`, `caves`, `drawRoom`, `views`, `drawHalls`, `drawHallScene`, `loot`, `torch` |
+| Rooms and halls | `newRooms`, `caves`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls` |
 | Sounds | `cave` (`step`: bare feet, `stomp`: the Minotaur, which the owner likes); the older ones are `tone`, `thud`, `fanfare`, `dadum` |
 | Single player | `hud`, `bust`, `heap`, `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
@@ -197,7 +201,7 @@ of 0.05 mL is a square column a mile high and about 1,360 ft wide (the caption s
 **High scores.** Top 10, with a podium of statues for the top three. A newer score goes above an equal older one. Initials are up to 3 characters. Merlin the Top Dog (MER, 3^15) is
 there from the start.
 
-**Multiplayer.** Up to 14 players on one machine, desktop only (single player must also work on mobile). Each has three keys and a list (`openPick`): "Random Wizard", then all the custom
+**Multiplayer.** Where wizards stand in a row and overlap, who is in front is shuffled in every room (`z`). Up to 14 players on one machine, desktop only (single player must also work on mobile). Each has three keys and a list (`openPick`): "Random Wizard", then all the custom
 wizards. The keys go up, roll the dice and go down; clicks work too; Enter begins at once. Default keys: A S D, J K L, the arrows, Num 1 2 3, which also work in single player. In the key
 setup, conflicting keys pulse red and block starting, and Backspace erases. Function keys, modifiers, Enter, Tab, Escape, lock, system and media keys are banned.
 
@@ -214,12 +218,14 @@ labyrinth); the 33-treasure scene. They record real runs and scores, as the owne
 Kept in `wizlab-custom`, apart from the records, so resetting those does not delete them. `D` is the wizard being made. It keeps every colour, even of what cannot be seen just now. `build` turns it
 into an ordinary wizard with two more fields: `custom`, and `beard`, a colour of its own for all facial hair. Each change makes a new object, because pictures are kept by object.
 
+- **Everything is live; there is no saving and no "are you sure"** except for deleting. The + rolls a wizard and puts them in the list at once, every change goes straight into the list and its button (`commit`), a click on a button
+  switches to that wizard, and Duplicate puts a copy right below and switches to it. While a name will not do, the last good one is kept, and red words say so in place of Duplicate. So the dice overwrite a wizard for good.
 - The owner's rules: names at most 20 characters a field, in Arial; everything is editable, rare features included; dark skin does not turn hair black; the last one touched of the skin
   slider and the wheel decides; hair and beard change together or separately (the link); the dice leave a name that was typed, and roll one that was rolled or emptied.
 - **Names:** no swear words "spelled plainly and singly", and no n-word in any form, even nested. Longer names that contain a swear word are fine, so are "A55hole", bastard and crap. The words
   are from two public lists (MIT), less the mild ones, in base64 (`SWEARS`).
 - Colours and height change the wizard only when the mouse is let go.
-- The button above the wizard turns them round: an instant cut behind a fade to black and back, a fifth of a second in all. The owner tried a turn like a playing card and found it "too paper-mario".
+- The button above the wizard turns them round: an instant cut behind a fade to black and back, a fifth of a second in all. The button's arrows are bent round a soft hexagon, drawn from a maquette. The owner tried a turn like a playing card and found it "too paper-mario".
 - Height goes from 15% smaller to 15% larger. Anything drawn round a wizard has to leave room for that.
 - The list shows seven whole buttons at a time and stops at whole ones; the + under it does not scroll; the trash cans always show.
 - The cave behind both screens is a room with `plain` (`HALL`).
@@ -242,6 +248,7 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
   little, which the owner calls a great touch. Five kinds of wear, no two
   alike in a room, each of which may be flipped; the rune is never flipped. **The rune shines gently by itself: no bloom, no shine.** It keeps its colour while the cloth takes the light of the room.
 - **Stones have an outline only where they differ enough in brightness** (`contrast`, `PLAIN`), and a heavier one the more they differ. The dark edge of a stone follows the same rule. The floor is not part of this.
+- **Where a wall meets the floor** there is a line, and the floor darkens towards it in three soft steps (`EDGES`): in rooms, hallways and tunnels alike.
 - **Runes** (`RUNES`) are Elder Futhark. Left out on purpose: othala, sowilo, algiz, tiwaz and eihwaz, which hate groups have taken up, and jera, which looks like
   one of them. Don't add them back.
 - **The number is carved into the floor** (`carve`) with see-through light and dark shapes.
@@ -250,8 +257,8 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 - **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
 - **Only a hallway that someone walks through has torches.** The others are dim (`DARK`), but a missed spider and a missed treasure can be made out. The spider's eyes shine hard and clear
   over the dark, without bloom (`spiderEyes`).
-- **In single player the dark hallways glide into place** (`views`): they start 8 units too far from the chosen one (25 if they are two places away) and move in within a quarter of a second (`SWING`, easing out 50%) while they
-  come out of the black. **They never turn.** Turning was meant to say that they don't all lead to the same next room, and was tried from 30, 10 and 5 degrees, but even 5 was slightly nauseating. In multiplayer all three are in place from the start.
+- **In single player the dark hallways fade in from black** over one full second (`FADE`), and nothing moves. They used to turn or slide into place, to say that they don't all lead to the same next room, but any motion was
+  slightly nauseating. In multiplayer all three can be seen from the start.
 - **The pedestal vanishes in the very frame in which the treasure is held up**: the pickpocket's trick, as the owner calls it.
 - **The first room shows the end of the brick hallway of the opening cutscene** at the bottom of the screen (`paintVault`), not too prominent, 6 times as wide as the hem of an average robe (`HEMLINE`),
   with the red runner 2 hems wide lying out into the room (`paintRug`), as in the cutscene. The red and gold of the runner, the banners and the game over screen belong together. The wizard comes out from under it, so it is drawn over everybody. Not in multiplayer.

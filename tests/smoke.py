@@ -110,10 +110,8 @@ def choosing_custom_wizards(b):
     g = fresh(b, 100, (1600, 900))
     g.click('#makew')
     g.click('#cfirstplus')
-    g.click('#cadd')
     for _ in range(7):
         g.click('.cplus')
-        g.click('#cadd')
     names = g.evaluate("creator.list.map(e=>e.w.name)")
     g.click('#cmenu')
     g.click('#multi')
@@ -241,8 +239,9 @@ def custom_wizards(b):
     g.click('#cdice')
     check('and fill an empty field', g.input_value('#ctitle') != '')
     g.fill('#ctitle', 'Shit')
-    check('a swear word cannot be saved', g.is_disabled('#cadd'))
+    check('a swear word is not kept', g.is_visible('#cbad') and not g.is_visible('#cdup') and 'Shit' not in g.evaluate("localStorage['wizlab-custom']") and 'Shit' not in g.inner_text('.cw'))
     g.fill('#ctitle', '<b>Mechanic')
+    check('the button in the list takes the name as it is typed', '<b>Mechanic' in g.inner_text('.cw') and 'Mechanic' in g.evaluate("localStorage['wizlab-custom']"))
     if g.evaluate("creator.now.link"):
         g.click('#clink')
     g.click('[data-k=hair]')
@@ -255,11 +254,15 @@ def custom_wizards(b):
     check('the link gives hair and beard one colour', g.evaluate("creator.now.c.hair==creator.now.c.beard"))
     g.fill('#cheight', '115')
     g.click('#cturn')
-    g.click('#cadd')
-    check('the height is saved', g.evaluate("creator.list[0].w.size") == 1.15)
+    check('the height is saved at once', g.evaluate("JSON.parse(localStorage['wizlab-custom'])[0].w.size") == 1.15)
     g.click('.cplus')
-    g.click('#cadd')
-    check('two wizards are on the roster', g.evaluate("creator.list.length") == 2 and g.locator('.cw').count() == 2)
+    check('the + adds a wizard to the list at once', g.evaluate("creator.list.length") == 2 and g.locator('.cw').count() == 2 and g.locator('.cw.on').count() == 1)
+    g.click('#cdup')
+    check('a copy is a wizard of its own', g.evaluate("(()=>{const[,a,b]=creator.list;return a.w!=b.w&&JSON.stringify(a)==JSON.stringify(b)&&creator.now.at==2})()"))
+    g.fill('#cfirst', 'Copy')
+    check('changing it leaves the first one alone', g.evaluate("creator.list[1].first!='Copy'&&creator.list[2].first=='Copy'"))
+    g.click('.cw:nth-child(3) .cdel')
+    g.click('#qyes')
     g.click('.cw:nth-child(1) .cgo')
     check('a click opens one for editing', g.input_value('#cfirst') == 'John')
     g.hover('.cw:nth-child(2)')
@@ -305,11 +308,11 @@ def every_shape(b):
         check(f'tunnels are on screen and apart at {w}x{h}', ok)
 
 
-def hallways_drift(b):
-    """The dark hallways start further out than they belong, and glide into place."""
+def hallways(b):
+    """The dark hallways fade in over a second, and nothing in them moves."""
     g = fresh(b)
-    check('dark hallways start aside and end in place', g.evaluate("""()=>[0,1,2].every(i=>{const at=T=>views([i],T).halls.map(h=>h.aside),a=at(0),z=at(SWING);
-        return a.every((v,j)=>j==i?v==0:Math.sign(v)==Math.sign(j-i)&&Math.abs(v)>=8)&&z.every(v=>Math.abs(v)<1e-9)})"""))
+    light = g.evaluate("""()=>{const rm=newRooms()[1],sum=T=>{drawHalls(rm,0,[0],T,()=>0,()=>0);const d=g.getImageData(cv.width*.72,cv.height*.3,cv.width*.2,cv.height*.4).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];return s};return[0,.5,1,2].map(sum)}""")
+    check('dark hallways fade in over one second', light[0] < light[1] * .1 and light[1] < light[2] * .7 and light[2] == light[3])
     g.evaluate("$('title').hidden=true;start(newWiz([]));W.rooms[0].doors[0].out='go'")
     g.keyboard.press('ArrowLeft')
     g.wait_for_function("W.state=='halls'", timeout=20000)
@@ -330,7 +333,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, opening_cutscene, multiplayer_round, choosing_custom_wizards, small_things, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, one_ratio, every_shape, hallways_drift, bots]:
+    for test in [single_player, opening_cutscene, multiplayer_round, choosing_custom_wizards, small_things, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, one_ratio, every_shape, hallways, bots]:
         test(browser)
         for context in browser.contexts:
             context.close()  # or its game goes on behind the next tests and slows them down
