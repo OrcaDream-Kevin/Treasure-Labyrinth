@@ -309,11 +309,11 @@ def hallways_drift(b):
     """The dark hallways lean away from the one that was chosen, drift upright."""
     g = fresh(b)
     check('dark hallways start at an angle and end upright', g.evaluate("""()=>[0,1,2].every(i=>{const deg=T=>views([i],T).halls.map(h=>h.a*180/Math.PI),a=deg(0),z=deg(SWING);
-        return a.every((v,j)=>j==i?v==0:Math.sign(v)==Math.sign(j-i)&&Math.abs(v)>9.9)&&z.every(v=>Math.abs(v)<1e-9)})"""))
+        return a.every((v,j)=>j==i?v==0:Math.sign(v)==Math.sign(j-i)&&Math.abs(v)>4.9)&&z.every(v=>Math.abs(v)<1e-9)})"""))
     g.evaluate("$('title').hidden=true;start(newWiz([]));W.rooms[0].doors[0].out='go'")
     g.keyboard.press('ArrowLeft')
     g.wait_for_function("W.state=='halls'", timeout=20000)
-    check('tunnels are high enough, show both their walls, and have a banner in the middle', g.evaluate("""()=>{for(let i=0;i<20;i++)for(const rm of newRooms())for(const[j,m]of caves.geo(rm).mouths.entries())
+    check('tunnels are high enough, show both their walls, and have a banner in the middle', g.evaluate("""()=>{for(let i=0;i<3;i++)for(const rm of newRooms())for(const[j,m]of caves.geo(rm).mouths.entries())
         if(m.high<185||m.peg[1]<0||Math.min(...m.shows)<5||Math.abs(m.off)>10||j==1&&Math.abs(m.lean)>.06||m.edges[0]<m.tunnel[0]-262||m.edges[1]>m.tunnel[0]+262)return false;return true}"""))
     g.evaluate("W.H=null;W.rooms[0].doors[0].out='gold';W.n=0;enter()")
     g.keyboard.press('ArrowLeft')

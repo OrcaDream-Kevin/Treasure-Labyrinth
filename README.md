@@ -3,7 +3,6 @@
 A simple psi-training game. Pick one of three tunnels, find treasure, and stay ahead of what lives in the labyrinth.
 
 - `wizard-labyrinth.html`: the game
-- `wizard-workshop.html`: wizard art workshop, where the wizards' heads, hats and crowns were designed
 - `nyc-skyline.html`: the skyline illustration used in one of the endings
 - `CLAUDE.md`: project notes (design intent, code map, rules, open items)
 - `tests/smoke.py`: headless browser check

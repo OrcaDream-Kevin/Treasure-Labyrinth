@@ -52,8 +52,8 @@ possible someday, not current work.
 
 ## Where things stand
 
-**Now:** the walls of the tunnels, the drift of the hallways ("it doesn't feel good yet") and the brick archway of the first room wait for the owner's eye. Settled: the light in the tunnels ("perfect, no notes"), the unbroken
-floor, the heights of the caves, the look and the sway of the banners, multiplayer's still hallways. **The wizard is the star:** they
+**Now:** the runner and the wide archway in the first room, and the slighter drift of the hallways (the owner may drop it), wait for the owner's eye. Settled: the tunnels ("really solid now"), their light, the shapes and heights of
+the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal, multiplayer's still hallways. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
 **Coming from the owner, as sketches for Claude to add:**
@@ -75,7 +75,6 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 - A victory screen for multiplayer (now a placeholder).
 - Toward the end, all sound and music rebuilt (except the voice in the opening cutscene). Claude is to build a tool first, with which
   the owner can try out sounds quickly. The sound of the cutscene's doors is known to be wrong and waits for this.
-- The workshop updated from the game, when the wizards are nearly done.
 - Commenting and organising the code for open-source readers; a licence; devlogs or video of progress.
 - In the final debugging: look for the garbled frame (see Traps). Before a public release: hide the debug buttons, and compare the skyline with its reference (see Traps).
 - Cinzel is on trial as the game's font, but settled for the title.
@@ -85,7 +84,6 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 | File | What it is |
 |---|---|
 | `wizard-labyrinth.html` | The whole game: HTML, CSS and JavaScript in one file, no build step, no dependencies |
-| `wizard-workshop.html` | Art workshop where wizard parts were first designed. On hold and far behind the game: wizard art goes straight into the game |
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
 | `tests/smoke.py` | Headless browser check |
 | `tools/draw.py` | Large PNGs to look at or sketch over: random wizards, poses, the walk, the crown, the opening cutscene's hallway, view and Minotaur. Its first lines explain them |
@@ -97,6 +95,8 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 
 `python3 tests/smoke.py` (Python with Playwright and Chromium) plays through the main paths and fails on any page error. Run it with nothing else
 running: it has time limits. Every test's pages are closed after it, because a game left running slows the others down. A time limit that runs out is a finding, not noise (see the slowdown under Traps).
+
+**Check things like alignment on about 100 random rolls, not thousands** (the owner's wish), unless there is a reason for more, such as a fault rarer than that. Then say so.
 
 It does not judge looks or sound. For visual changes take screenshots and look at them, in rooms, hallways, the meadow, the choosing screen and the
 statues. Set `W.t`, `W.cut`, door outcomes and so on from a test to jump to a moment, or replace `requestAnimationFrame` and step by hand.
@@ -232,8 +232,8 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 - **The mouths, which vary, are stamped over them** (`geo`, `paintMouth`): six outlines after sketches by the owner (`ARCHES`), 1 to 2 times `BIG` times that size (`rm.sizes`), leaning to one side or the other (`rm.spots`). Inside, a
   tunnel is narrower than any mouth, and towards the room it flares out wider than any, so no light can leak past its walls. Corners of a mouth are moved until both walls show (`SHOWS`), it is on screen and clear of its neighbours, a
   wizard fits without shrinking (`ROOMY`: **no wizard ever shrinks to fit a tunnel**) and the banner hangs in the middle (`off`). Sharp folds and long straight sides are removed. What still does not fit becomes the round one.
-  The tests check all this over many rooms; after a change look at the worst of some thousands, not at a few random ones.
-- **The floor of the room goes on through the mouth, level and without a seam.** It darkens from its own brightness, never with an edge, and no line may be drawn across it, only along the walls. The light of a torch
+  After a change, roll about 100 rooms and look at the worst of them, not at a few random ones.
+- **The floor of the room goes on through the mouth, level and without a seam.** It darkens from its own brightness, never with an edge, and no line may be drawn across it, only along the walls and under the feet of the rim of a mouth. The light of a torch
   out of sight (`paintGlow`) is added on top when the tunnel is pointed at, and fades to nothing before the threshold: none spills into the room. Keep it from clipping, or gray stone turns olive.
 - **Banners** (`paintBanner`, `WEAR`), burgundy and gold, hang in every mouth, each with a different rune. All are one size (`BANNER`) and end just above the floor; the cord is as long as it has to be. They lie in the plane of the wall, so they slant with it (the middle one less than 4 degrees), hang in the middle of the opening, and sway a
   little, which the owner calls a great touch. Five kinds of wear, no two
@@ -247,11 +247,12 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 - **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
 - **Only a hallway that someone walks through has torches.** The others are dim (`DARK`), but a missed spider and a missed treasure can be made out. The spider's eyes shine hard and clear
   over the dark, without bloom (`spiderEyes`).
-- **In single player the hallways open at an angle** (`views`): the dark ones lean 10 degrees away from the chosen one (16 if they are two places away) and drift upright in a quarter of a second (`SWING`, easing out 50%) while they come
-  out of the black. It is meant to say: these hallways aren't parallel, and don't all lead to the same next room. The chosen one is always upright. Tried before: 30 degrees with gray borders, in 3 seconds and in half a second. In
+- **In single player the hallways open at an angle** (`views`): the dark ones lean 5 degrees away from the chosen one (8 if they are two places away) and drift upright in a quarter of a second (`SWING`, easing out 50%) while they come
+  out of the black. It is meant to say: these hallways aren't parallel, and don't all lead to the same next room. The chosen one is always upright. Tried before: 30 degrees with gray borders, in 3 seconds and in half a second, and 10 degrees. The more it turned, the more uncomfortable it was. In
   multiplayer all three are in place from the start. Hallways are painted longer than the screen for this (`FARTHEST`, `NEAREST`).
 - **The pedestal vanishes in the very frame in which the treasure is held up**: the pickpocket's trick, as the owner calls it.
-- **The first room shows the end of the brick hallway of the opening cutscene** at the bottom of the screen (`paintVault`), not too prominent. The wizard comes out from under it, so it is drawn over everybody. Not in multiplayer.
+- **The first room shows the end of the brick hallway of the opening cutscene** at the bottom of the screen (`paintVault`), not too prominent, 6 times as wide as the hem of an average robe (`HEMLINE`),
+  with the red runner 2 hems wide lying out into the room (`paintRug`), as in the cutscene. The red and gold of the runner, the banners and the game over screen belong together. The wizard comes out from under it, so it is drawn over everybody. Not in multiplayer.
 - Walls are the cells of a Voronoi diagram with half of the points left out (`cells`), or they look like cobblestones. Each stone is lit by the nearest torch (`lightAt`).
 - Looks are rolled with the rooms, before the run, separately from the outcomes.
 - Rooms and hallways are painted once each, in small slices ahead of time (`prepare`), and kept. Flames, runes, props and characters are drawn live.
