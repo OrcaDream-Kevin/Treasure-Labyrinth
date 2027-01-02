@@ -52,14 +52,13 @@ possible someday, not current work.
 
 ## Where things stand
 
-**Now:** the size of the wizards in play. **The wizard is the star:** once their size is settled, everything else in rooms and hallways (spider,
-Minotaur, treasure, pedestal, perhaps the tunnels) is to be scaled to suit them. It is 1.5 times the first size at present; 2 was too large.
+**Now:** the tunnels, their banners, the light in them, and how the hallways open, all new and waiting for the owner's eye. **The wizard is the star:** they
+are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
 **Coming from the owner, as sketches for Claude to add:**
 
 - A walk cycle to replace the hop: left step, right step and neutral, from the front and the back, drawn over `tools/draw.py walk`.
 - The treasures and the pedestal, still in their raw first form.
-- Some tunnel mouths, and the glow in them as they want it. To give them something to draw on: a room with plain stone and no decorations, at twice the size.
 - The mountains of the opening cutscene, over `tools/draw.py view`, and its Minotaur, over `tools/draw.py minotaur`.
 - The spider and the Minotaur of the rooms, to be rebuilt from the ground up.
 - The lore paragraph and the short story.
@@ -114,6 +113,7 @@ For a syntax check alone, extract the script blocks and run `node --check`.
   Prokos; it is original code, but compare the two for closeness before any commercial release.
 - **Fonts are embedded** as base64 at the end of the game file, with the licence text they must travel with: EB Garamond for the 33-treasure cutscene
   (`CUT_FONT`), `Numerals` (the digits of Texturina) for the floor numbers, Cinzel for everything else. Don't print those lines.
+- **A browser short of memory may drop canvases.** `contextrestored` puts the scale back and has the caves painted again. Seen once, in a test with a second browser running; never reproduced.
 - **Claude cannot check sound by ear.** Ask the owner.
 - A `git push` notice that the repository moved is only a difference in capitals, and harmless.
 
@@ -133,7 +133,7 @@ Dense and lightly commented. Search by function name. There are five main `<scri
 | Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
 | Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the game canvas's context `g` |
 | Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)`, `minotaur`, `axe`, `spider` |
-| Rooms and halls | `newRooms`, `caves`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch`, `rune` |
+| Rooms and halls | `newRooms`, `caves`, `drawRoom`, `views`, `drawHalls`, `drawHallScene`, `loot`, `torch` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls` |
 | Sounds | `cave` (`step`: bare feet, `stomp`: the Minotaur, which the owner likes); the older ones are `tone`, `thud`, `fanfare`, `dadum` |
 | Single player | `hud`, `bust`, `heap`, `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
@@ -171,7 +171,7 @@ grow louder over the last 5 seconds. He can only catch people in a room, and in 
 **Hallways.** All three are always shown. An unchosen treasure still stands on its pedestal, and an unchosen spider slides halfway down in falling dust. Everyone freezes while
 someone celebrates a treasure.
 
-**Size in play** (`PLAY`, `big`): both modes. Wizards shrink on the way into a tunnel, just enough to fit its mouth (`shrink`). The places where people stand and stop
+**Size in play** (`PLAY`, `big`): both modes. Wizards shrink on the way into a tunnel, just enough to fit its mouth (`shrink`, `m.fit`). The places where people stand and stop
 (`START_Y`, `STAND_Y`, `BACK_Y`, `FRONT_Y`, `GRAB_Y`, `PRIZE_Y`), the spacing in multiplayer and the staff's fall (`lying`) were set by eye for this size, so check them all
 if it changes.
 
@@ -223,15 +223,24 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 
 - **One floor, larger than any screen** (`paintFloor`), painted once in gray. Each room takes a random part of it in the colour of its own stone, and the walls are painted over it.
 - **The room's** far wall is an arc in three parts, and in each the tunnel lies in one of three places (`rm.spots`).
-- **The mouth of a tunnel is a separate piece laid on top of the finished wall** (`paintMouth`), so any size can stand anywhere: 1 to 2 times the first size (`rm.sizes`).
-- **Hovering lights the tunnel from within, as if a light had been turned on out of sight** (`paintGlow`), round the bend. It never fills the mouth and has no outline.
-- **Runes** (`RUNES`) are Elder Futhark, half transparent, in muted colours. Left out on purpose: othala, sowilo, algiz, tiwaz and eihwaz, which hate groups have taken up, and jera, which looks like
+- **The mouth of a tunnel is a separate piece laid on top of the finished wall** (`paintMouth`), so any size can stand anywhere: 1 to 2 times `BIG` times the size in `ARCHES` (`rm.sizes`). The
+  six outlines are after sketches by the owner, who wants that range of shapes. Walls lean outwards, so `geo` moves the mouths until they are on screen and apart (also a test).
+- **Pointing at a tunnel lights it from within, as if by a torch round a bend** (`paintGlow`): flat planes, bright at the far end and dark towards us, after a 3-D model the owner had made.
+  The left tunnel bends left, the right one right. **The middle one runs straight, and its banner must hide the far end**, or the player could look down the hallway.
+- **Banners** (`paintBanner`, `WEAR`, `bannerSize`), burgundy and gold, hang in every mouth, each with a different rune. They lie in the plane of the wall, so they slant with it. Five kinds of wear, no two
+  alike in a room, each of which may be flipped; the rune is never flipped. **The rune shines gently by itself: no bloom, no shine.** It keeps its colour while the cloth takes the light of the room.
+- **Stones have an outline only where they differ enough in brightness** (`contrast`, `PLAIN`), and a heavier one the more they differ. The dark edge of a stone follows the same rule. The floor is not part of this.
+- **Runes** (`RUNES`) are Elder Futhark. Left out on purpose: othala, sowilo, algiz, tiwaz and eihwaz, which hate groups have taken up, and jera, which looks like
   one of them. Don't add them back.
 - **The number is carved into the floor** (`carve`) with see-through light and dark shapes.
 - **Floor decorations** (`DECOR`, `DRAW`, `scatter`): 3 to 7 to a room. To add one, give it a name in `DECOR` and a drawing in `DRAW`. The present ones all count as common.
 - **Hallways** come in six styles (`KINDS`), all nearly straight. **The wizard must never have to change course to get round anything.** `hallX` is the middle.
 - **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
-- **Only a hallway that someone walks through has torches.** The others are dim (`DARK`), but a missed spider and a missed treasure can be made out.
+- **Only a hallway that someone walks through has torches.** The others are dim (`DARK`), but a missed spider and a missed treasure can be made out. The spider's eyes shine hard and clear
+  over the dark, without bloom (`spiderEyes`).
+- **The hallways open at an angle** (`views`): the dark ones lean 30 degrees away from the chosen one (48 if they are two places away), with gray borders between the three views, and drift upright in 3 seconds
+  (`SWING`, easing out 50%). Then the borders shrink away in half a second. The chosen one is always upright. It all plays while the wizard walks, and a hallway lasts at least that long. So hallways are painted
+  longer than the screen (`FARTHEST`, `NEAREST`).
 - Walls are the cells of a Voronoi diagram with half of the points left out (`cells`), or they look like cobblestones. Each stone is lit by the nearest torch (`lightAt`).
 - Looks are rolled with the rooms, before the run, separately from the outcomes.
 - Rooms and hallways are painted once each, in small slices ahead of time (`prepare`), and kept. Flames, runes, props and characters are drawn live.

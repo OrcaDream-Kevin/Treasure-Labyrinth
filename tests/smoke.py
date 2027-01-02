@@ -299,10 +299,24 @@ def every_shape(b):
     for w, h in [(1600, 900), (844, 390)]:
         g.set_viewport_size({'width': w, 'height': h})
         g.wait_for_timeout(50)
-        ok = g.evaluate("""()=>newRooms().slice(0,12).every((rm,i)=>{rm.halls.forEach((h,j)=>h.kind=(i+j)%6);rm.sizes=rm.sizes.map(s=>i%2?s:2);rm.spots=[[2,0,1],[1,2,0],[0,2,0]][i%3];rm.decor=DECOR.map(kind=>({kind,seed:i*99}));caves.room(rm);caves.halls(rm);
+        ok = g.evaluate("""()=>newRooms().slice(0,12).every((rm,i)=>{rm.halls.forEach((h,j)=>h.kind=(i+j)%6);rm.sizes=rm.sizes.map(s=>i%2?s:2);rm.doors.forEach((d,j)=>d.wear=(i+j)%5);rm.spots=[[2,0,1],[1,2,0],[0,2,0]][i%3];rm.decor=DECOR.map(kind=>({kind,seed:i*99}));caves.room(rm);caves.halls(rm);
             const e=caves.geo(rm).mouths.map(q=>{const x=q.shape.map(p=>p[0]);return[Math.min(...x),Math.max(...x)]});
             return e[0][0]>view.L&&e[2][1]<view.L+view.W&&e[0][1]+20<e[1][0]&&e[1][1]+20<e[2][0]})""")
         check(f'tunnels are on screen and apart at {w}x{h}', ok)
+
+
+def hallways_drift(b):
+    """The dark hallways lean away from the one that was chosen, drift upright in three seconds, and then the borders go."""
+    g = fresh(b)
+    check('dark hallways start at an angle and end upright', g.evaluate("""()=>[0,1,2].every(i=>{const deg=T=>views([i],T).halls.map(h=>h.a*180/Math.PI),a=deg(0),z=deg(SWING);
+        return a.every((v,j)=>j==i?v==0:Math.sign(v)==Math.sign(j-i)&&Math.abs(v)>29.9)&&z.every(v=>Math.abs(v)<1e-9)})"""))
+    check('one between two lit hallways stays upright', g.evaluate("views([0,2],0).halls.every(h=>h.a==0)"))
+    g.evaluate("$('title').hidden=true;start(newWiz([]));W.rooms[0].doors[0].out='go'")
+    g.keyboard.press('ArrowLeft')
+    g.wait_for_function("W.state=='halls'", timeout=20000)
+    g.wait_for_function("W.state=='out'", timeout=20000)
+    check('the hallway lasts until the borders are gone', g.evaluate("W.H.clock>SWING+LINES_GO"))
+    g.context.close()  # or the run goes on behind the next test and slows it down
 
 
 def bots(b):
@@ -314,7 +328,7 @@ def bots(b):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for test in [single_player, opening_cutscene, multiplayer_round, choosing_custom_wizards, small_things, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, one_ratio, every_shape, bots]:
+    for test in [single_player, opening_cutscene, multiplayer_round, choosing_custom_wizards, small_things, key_setup, meadow_and_initials, high_scores, reload_wizards, cutscene, unlocking, names, custom_wizards, one_ratio, every_shape, hallways_drift, bots]:
         test(browser)
     browser.close()
 
