@@ -24,7 +24,7 @@ def fresh(browser, best=0, size=(720, 720)):
     page = browser.new_context(viewport={'width': size[0], 'height': size[1]}).new_page()
     if best:
         page.add_init_script("if(!localStorage.getItem('wizlab'))localStorage.setItem('wizlab',JSON.stringify("
-                             f"{{plays:0,multi:0,list:[{{name:'Test the Seer',ini:'TST',score:{best},w:{{}}}}]}}))")
+                             f"{{list:[{{name:'Test the Seer',ini:'TST',score:{best},w:{{}}}}]}}))")
     page.on('pageerror', lambda x: errors.append(str(x)))
     page.goto(GAME)
     return page
@@ -40,12 +40,12 @@ def single_player(b):
     g = fresh(b)
     g.evaluate("window.before=JSON.stringify(pending)")
     g.click('#choose')
-    check('Enter Labyrinth plays the opening cutscene, and no run has begun', g.evaluate("intro.on && !W && rec.plays==0"))
+    check('Enter Labyrinth plays the opening cutscene, and no run has begun', g.evaluate("intro.on && !W"))
     g.wait_for_selector('#iskip', state='visible')
     g.keyboard.press('Space')
     g.wait_for_function("!intro.on", timeout=5000)
     check('Space skips it, into the first room of the labyrinth built beforehand',
-          g.evaluate("W.state=='room' && W.n==0 && rec.plays==1 && JSON.stringify(W.rooms)==before"))
+          g.evaluate("W.state=='room' && W.n==0 && JSON.stringify(W.rooms)==before"))
     g.evaluate("W.rooms[0].doors[1].out='gold'")
     g.keyboard.press('ArrowDown')  # middle door
     g.wait_for_function("W.state=='room'&&W.n==1", timeout=20000)
@@ -76,7 +76,7 @@ def opening_cutscene(b):
     g.wait_for_selector('#iskip', state='visible')
     check('starting over plays it again', g.evaluate("intro.on && !W && $('dead').hidden"))
     g.keyboard.press('Escape')
-    check('Esc goes back to the title', g.evaluate("!intro.on && !W && !$('title').hidden && rec.plays==1"))
+    check('Esc goes back to the title', g.evaluate("!intro.on && !W && !$('title').hidden"))
     g.click('#choose')
     g.click('#iskip')
     g.wait_for_function("!intro.on && W && W.state=='room'", timeout=5000)
@@ -103,7 +103,7 @@ def multiplayer_round(b):
     result = g.evaluate("roster.map(p=>[p.alive,p.n,p.k])")
     check('treasure, spider, safe door and Minotaur each do their job',
           result == [[True, 1, 1], [False, 0, 0], [True, 1, 0], [False, 0, 0]])
-    check('a 4-player match adds 4 multiplayer runs and no single-player runs', g.evaluate("rec.multi==4 && rec.plays==0"))
+    check('the end of a match lists everybody', g.evaluate("endMulti(),document.querySelectorAll('.result').length==4 && !/Runs? Total/.test($('dead').textContent) && !('multi' in rec)"))
 
 
 def choosing_custom_wizards(b):
@@ -159,7 +159,7 @@ def meadow_and_initials(b):
 def high_scores(b):
     g = fresh(b)
     g.evaluate("""()=>{const t=[];for(let i=0;i<10;i++){const w=newWiz(t);t.push(w.name);rec.list.unshift({name:w.name,ini:'ABC',score:3**(26-i),w})}
-        rec.list=rec.list.slice(0,10);rec.plays=5;rec.multi=5;save()}""")
+        rec.list=rec.list.slice(0,10);save()}""")
     g.set_viewport_size({'width': 1000, 'height': 500})
     g.click('#hsb')
     g.keyboard.press('Escape')
@@ -169,7 +169,7 @@ def high_scores(b):
     check('the buttons are in view in a short window', g.evaluate(top))
     g.click('#reset')
     g.click('#reset')
-    check('records can be reset', g.evaluate("rec.plays==0 && rec.multi==0 && rec.list.length==1"))
+    check('records can be reset', g.evaluate("rec.list.length==1"))
     g.click('#back')
     check('Back closes the high scores', g.evaluate("$('scores').hidden"))
 
@@ -306,16 +306,20 @@ def every_shape(b):
 
 
 def hallways_drift(b):
-    """The dark hallways lean away from the one that was chosen, drift upright in three seconds, and then the borders go."""
+    """The dark hallways lean away from the one that was chosen, drift upright, and then the borders go."""
     g = fresh(b)
     check('dark hallways start at an angle and end upright', g.evaluate("""()=>[0,1,2].every(i=>{const deg=T=>views([i],T).halls.map(h=>h.a*180/Math.PI),a=deg(0),z=deg(SWING);
         return a.every((v,j)=>j==i?v==0:Math.sign(v)==Math.sign(j-i)&&Math.abs(v)>29.9)&&z.every(v=>Math.abs(v)<1e-9)})"""))
-    check('one between two lit hallways stays upright', g.evaluate("views([0,2],0).halls.every(h=>h.a==0)"))
     g.evaluate("$('title').hidden=true;start(newWiz([]));W.rooms[0].doors[0].out='go'")
     g.keyboard.press('ArrowLeft')
     g.wait_for_function("W.state=='halls'", timeout=20000)
     g.wait_for_function("W.state=='out'", timeout=20000)
     check('the hallway lasts until the borders are gone', g.evaluate("W.H.clock>SWING+LINES_GO"))
+    check('nobody shrinks, and every tunnel is high enough', g.evaluate('''()=>{for(let i=0;i<20;i++)for(const rm of newRooms())for(const m of caves.geo(rm).mouths)if(m.gate[1]-m.peg[1]<185||m.peg[1]<0)return false;return true}'''))
+    g.evaluate("W.H=null;W.rooms[0].doors[0].out='gold';W.n=0;enter()")
+    g.keyboard.press('ArrowLeft')
+    g.wait_for_function("W.H && W.H.groups[0].took && W.H.groups[0].state!='burst' && W.H.groups[0].y<PRIZE_Y-80", timeout=20000)
+    check('the pedestal is gone before the wizard gets there', g.evaluate("W.H.groups[0].t-2.2>.25"))
     g.context.close()  # or the run goes on behind the next test and slows it down
 
 

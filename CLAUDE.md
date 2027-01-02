@@ -52,7 +52,7 @@ possible someday, not current work.
 
 ## Where things stand
 
-**Now:** the tunnels, their banners, the light in them, and how the hallways open, all new and waiting for the owner's eye. **The wizard is the star:** they
+**Now:** the light in the tunnels, drawn for the second time (the first was "really bad"), and how the hallways open. The shapes of the mouths and the look of the banners are approved. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
 **Coming from the owner, as sketches for Claude to add:**
@@ -89,7 +89,8 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 | `tests/smoke.py` | Headless browser check |
 | `tools/draw.py` | Large PNGs to look at or sketch over: random wizards, poses, the walk, the crown, the opening cutscene's hallway, view and Minotaur. Its first lines explain them |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
-| `tools/title-3d.html` | The title screen's building as a 3-D model (Three.js, used only here) |
+| `tools/title-3d.html` | The title screen's building as a 3-D model (Three.js, used only in `tools`) |
+| `tools/tunnels-3d.html` | A room and its three tunnels as a 3-D model, through the game's camera, to see how torchlight falls |
 
 ## Testing
 
@@ -102,7 +103,7 @@ For a syntax check alone, extract the script blocks and run `node --check`.
 
 ## Traps
 
-- **New pictures of wizards are slow; pasting a kept one is fast.** `picture` keeps one per wizard, pose and scale. When wizards first shrank on
+- **New pictures of wizards are slow; pasting a kept one is fast.** `picture` keeps one per wizard, pose and scale. When wizards once shrank on
   their way into a tunnel, every frame had a new scale, so all 14 were drawn and outlined again every frame: 94 ms a frame instead of under 1. Anything that changes size
   smoothly must scale the kept picture (`pose.shrunk`). `warm` makes the celebrating picture ahead of time.
 - **Everything is global, and names collide silently.** A missing `const` once overwrote the function `hush` and broke the main menu.
@@ -113,7 +114,8 @@ For a syntax check alone, extract the script blocks and run `node --check`.
   Prokos; it is original code, but compare the two for closeness before any commercial release.
 - **Fonts are embedded** as base64 at the end of the game file, with the licence text they must travel with: EB Garamond for the 33-treasure cutscene
   (`CUT_FONT`), `Numerals` (the digits of Texturina) for the floor numbers, Cinzel for everything else. Don't print those lines.
-- **A browser short of memory may drop canvases.** `contextrestored` puts the scale back and has the caves painted again. Seen once, in a test with a second browser running; never reproduced.
+- **A browser short of memory may drop canvases.** `contextrestored` puts the scale back and has the caves painted again. A script that draws
+  hundreds of frames without a pause can also garble a few of them (the scale is lost for a while); at real speed this has never been seen. Let the browser breathe between frames.
 - **Claude cannot check sound by ear.** Ask the owner.
 - A `git push` notice that the repository moved is only a difference in capitals, and harmless.
 
@@ -161,9 +163,9 @@ always assume landscape (the upright layout, `tall`, needs no more work).
 
 **Rooms.** 33. The number in the floor starts at 1. (`newRooms` makes 34; the extra is a spare.)
 
-**Score** is "1 in N": `3^n` divided by the number of paths that survive `n` rooms with at least `k` treasures. All 33 treasures is 3^33 (5,559,060,566,555,523). If
-the score is below the number of runs played in that mode, the sentence ends with "." instead of "!", and it is omitted if also below 10. Multiplayer results are one line
-each, always ending in ".". `rec.plays` counts single-player runs; `rec.multi` counts one for every player in a match.
+**Score** is "1 in N": `3^n` divided by the number of paths that survive `n` rooms with at least `k` treasures. All 33 treasures is 3^33 (5,559,060,566,555,523). It is
+left out if it is below 10. Multiplayer results are one line each, always ending in ".", and with 14 players they fill the screen from top to bottom. The number of runs is no longer counted or shown, as the owner asked;
+older saved records may still contain it, and it is dropped.
 
 **Minotaur.** Kept as a distance ("gap") behind the players, never more than 7 seconds. They move at 300 px/s, he at 240, and he reaches 95 px. Footsteps
 grow louder over the last 5 seconds. He can only catch people in a room, and in multiplayer only those who have not yet chosen.
@@ -171,7 +173,7 @@ grow louder over the last 5 seconds. He can only catch people in a room, and in 
 **Hallways.** All three are always shown. An unchosen treasure still stands on its pedestal, and an unchosen spider slides halfway down in falling dust. Everyone freezes while
 someone celebrates a treasure.
 
-**Size in play** (`PLAY`, `big`): both modes. Wizards shrink on the way into a tunnel, just enough to fit its mouth (`shrink`, `m.fit`). The places where people stand and stop
+**Size in play** (`PLAY`, `big`): both modes. The places where people stand and stop
 (`START_Y`, `STAND_Y`, `BACK_Y`, `FRONT_Y`, `GRAB_Y`, `PRIZE_Y`), the spacing in multiplayer and the staff's fall (`lying`) were set by eye for this size, so check them all
 if it changes.
 
@@ -225,9 +227,14 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 - **The room's** far wall is an arc in three parts, and in each the tunnel lies in one of three places (`rm.spots`).
 - **The mouth of a tunnel is a separate piece laid on top of the finished wall** (`paintMouth`), so any size can stand anywhere: 1 to 2 times `BIG` times the size in `ARCHES` (`rm.sizes`). The
   six outlines are after sketches by the owner, who wants that range of shapes. Walls lean outwards, so `geo` moves the mouths until they are on screen and apart (also a test).
-- **Pointing at a tunnel lights it from within, as if by a torch round a bend** (`paintGlow`): flat planes, bright at the far end and dark towards us, after a 3-D model the owner had made.
-  The left tunnel bends left, the right one right. **The middle one runs straight, and its banner must hide the far end**, or the player could look down the hallway.
-- **Banners** (`paintBanner`, `WEAR`, `bannerSize`), burgundy and gold, hang in every mouth, each with a different rune. They lie in the plane of the wall, so they slant with it. Five kinds of wear, no two
+  **No wizard ever shrinks to fit a tunnel:** a mouth that is too low is made taller (`ROOMY`), and a shape may be changed freely for that.
+- **Behind every mouth stands one of the same three pictures** (`paintTunnels`, `behind`): left, middle and right, whatever the shape of the mouth. They are worked out from the 3-D model, through its camera, which
+  reproduces the game's own (floors at .6, walls at .8, 1000 units away). Seen from so high up a tunnel has no visible end: its floor runs out of sight behind the top of the mouth, with a strip of wall on either side.
+  The side ones turn off by 25 degrees. Change a measurement in both places.
+- **The floor of the room goes on through the mouth, level and without a seam.** It darkens from its own brightness, never with an edge, and no line may be drawn across it, only along the walls. The light of a torch
+  out of sight (`paintGlow`) is added on top when the tunnel is pointed at, and fades to nothing before the threshold: none spills into the room. Keep it from clipping, or gray stone turns olive.
+- **Banners** (`paintBanner`, `WEAR`), burgundy and gold, hang in every mouth, each with a different rune. All are one size (`BANNER`) and end just above the floor; the cord is as long as it has to be. They lie in the plane of the wall, so they slant with it, and sway a
+  little, which the owner calls a great touch. Five kinds of wear, no two
   alike in a room, each of which may be flipped; the rune is never flipped. **The rune shines gently by itself: no bloom, no shine.** It keeps its colour while the cloth takes the light of the room.
 - **Stones have an outline only where they differ enough in brightness** (`contrast`, `PLAIN`), and a heavier one the more they differ. The dark edge of a stone follows the same rule. The floor is not part of this.
 - **Runes** (`RUNES`) are Elder Futhark. Left out on purpose: othala, sowilo, algiz, tiwaz and eihwaz, which hate groups have taken up, and jera, which looks like
@@ -238,9 +245,10 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 - **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
 - **Only a hallway that someone walks through has torches.** The others are dim (`DARK`), but a missed spider and a missed treasure can be made out. The spider's eyes shine hard and clear
   over the dark, without bloom (`spiderEyes`).
-- **The hallways open at an angle** (`views`): the dark ones lean 30 degrees away from the chosen one (48 if they are two places away), with gray borders between the three views, and drift upright in 3 seconds
-  (`SWING`, easing out 50%). Then the borders shrink away in half a second. The chosen one is always upright. It all plays while the wizard walks, and a hallway lasts at least that long. So hallways are painted
-  longer than the screen (`FARTHEST`, `NEAREST`).
+- **In single player the hallways open at an angle** (`views`): the dark ones lean 30 degrees away from the chosen one (48 if they are two places away), with dark gray borders between the three views. They drift upright in
+  half a second (`SWING`, easing out 50%) while they come out of the black, and then the borders shrink away in another half. The chosen one is always upright. The owner first asked for 3 seconds, and is trying this. In
+  multiplayer all three are in place from the start. Hallways are painted longer than the screen for this (`FARTHEST`, `NEAREST`).
+- **The pedestal vanishes when the celebration ends**, so that nobody walks over it.
 - Walls are the cells of a Voronoi diagram with half of the points left out (`cells`), or they look like cobblestones. Each stone is lit by the nearest torch (`lightAt`).
 - Looks are rolled with the rooms, before the run, separately from the outcomes.
 - Rooms and hallways are painted once each, in small slices ahead of time (`prepare`), and kept. Flames, runes, props and characters are drawn live.
