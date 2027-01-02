@@ -56,9 +56,9 @@ for the title screen's building, the tunnels and the turn button (`tools/*-3d.ht
 
 ## Where things stand
 
-**Now:** the owner picked the rune stone as the pedestal; ten variations of it wait for their choice (`tools/draw.py pedestals`). It opens the rework of the whole treasure sequence. The live creation screen,
-the hexagonal turn button, the one-second fade of the hallways and the soft floor lines in the tunnels wait for the owner's eye. Settled: the rims of the tunnels, the runner and the archway in the first room, the tunnels ("really solid now"),
-their light, the shapes and heights of the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal. **The wizard is the star:** they
+**Now:** the owner picked the tall, slim rune stone as the pedestal, but without runes, with rounder edges and with gold worked in; ten variations wait for their choice (`tools/draw.py pedestals`). They are drawing new references for the treasures, and
+were sent stills of the cutscene's torches going out. Undo, the falling wizards and the splitting Minotaur wait for the owner's eye. Settled: the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
+the first room, the tunnels ("really solid now"), their light, the shapes and heights of the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
 **Coming from the owner, as sketches for Claude to add:**
@@ -178,6 +178,9 @@ older saved records may still contain it, and it is dropped.
 
 **Minotaur.** Kept as a distance ("gap") behind the players, never more than 7 seconds. They move at 300 px/s, he at 240, and he reaches 95 px. Footsteps
 grow louder over the last 5 seconds. He can only catch people in a room, and in multiplayer only those who have not yet chosen.
+When the wizards part ways for different tunnels he splits into one Minotaur for each, overlapping at first (`minotaurs`). It doesn't need to make sense, says the owner.
+
+**Taken down.** Struck by the Minotaur or caught by the spider, a wizard falls over to the left, 90 degrees, and lies there (`topple`); what they carried drops (`lying`). The spider pulls them up lying down.
 
 **Hallways.** All three are always shown. An unchosen treasure still stands on its pedestal, and an unchosen spider slides halfway down in falling dust. Everyone freezes while
 someone celebrates a treasure.
@@ -219,13 +222,14 @@ Kept in `wizlab-custom`, apart from the records, so resetting those does not del
 into an ordinary wizard with two more fields: `custom`, and `beard`, a colour of its own for all facial hair. Each change makes a new object, because pictures are kept by object.
 
 - **Everything is live; there is no saving and no "are you sure"** except for deleting. The + rolls a wizard and puts them in the list at once, every change goes straight into the list and its button (`commit`), a click on a button
-  switches to that wizard, and Duplicate puts a copy right below and switches to it. While a name will not do, the last good one is kept, and red words say so in place of Duplicate. So the dice overwrite a wizard for good.
+  switches to that wizard, and Duplicate puts a copy right below and switches to it. While a name will not do, the last good one is kept, and red words say so in place of Duplicate. **Undo** (a button, Ctrl+Z; redo is Ctrl+Y or Ctrl+Shift+Z) takes back every step,
+  deleting included, without a limit, until the page is closed (`past`, `future`). Letters typed one after another in a field are one step.
 - The owner's rules: names at most 20 characters a field, in Arial; everything is editable, rare features included; dark skin does not turn hair black; the last one touched of the skin
   slider and the wheel decides; hair and beard change together or separately (the link); the dice leave a name that was typed, and roll one that was rolled or emptied.
 - **Names:** no swear words "spelled plainly and singly", and no n-word in any form, even nested. Longer names that contain a swear word are fine, so are "A55hole", bastard and crap. The words
   are from two public lists (MIT), less the mild ones, in base64 (`SWEARS`).
 - Colours and height change the wizard only when the mouse is let go.
-- The button above the wizard turns them round: an instant cut behind a fade to black and back, a fifth of a second in all. The button's arrows are bent round a soft hexagon, drawn from a maquette. The owner tried a turn like a playing card and found it "too paper-mario".
+- The button above the wizard turns them round: an instant cut behind a fade to black and back, a fifth of a second in all. The button's arrows are bent round a soft hexagon, drawn from a maquette, with a black line round each whole arrow and none on its inner edges. The owner tried a turn like a playing card and found it "too paper-mario".
 - Height goes from 15% smaller to 15% larger. Anything drawn round a wizard has to leave room for that.
 - The list shows seven whole buttons at a time and stops at whole ones; the + under it does not scroll; the trash cans always show.
 - The cave behind both screens is a room with `plain` (`HALL`).
@@ -325,7 +329,7 @@ Settled by looking, and to stay as they are:
 - The lantern and the staff's gem both give off light. Only the lantern casts any: a circle on the floor (`floorLight`) that stops at the walls and has the wizard's shadow in it. Neither happens in the
   meadow, which is in daylight.
 - Whatever is carried goes in the favoured hand (`mirrored`). In a celebration the wand stays in the raised hand; a staff or lantern stands on the floor on the side where it is held as seen from behind.
-- When the spider takes someone, what they carried falls and stays on the floor (`lying`), without a sound: the owner had the noises removed.
+- When the spider or the Minotaur takes someone, what they carried falls and stays on the floor (`lying`), without a sound: the owner had the noises removed.
 
 **Shadows from the wizard's own lantern** (opening cutscene): they keep their normal colours in the dark, except where their own body blocks the lantern, which is as dark as a wizard without one. This is worked
 out from the parts' silhouettes (`shadeOn`, `FORM`), so new hats, hair and robes get it from `inked`. Noses, brows and the pointed hat have their own rules (`shadeNose`, `shadeHat`).
