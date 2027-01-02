@@ -254,7 +254,7 @@ def custom_wizards(b):
     g.click('#clink')
     check('the link gives hair and beard one colour', g.evaluate("creator.now.c.hair==creator.now.c.beard"))
     g.fill('#cheight', '115')
-    g.click('#cturn')
+    g.click('#cturn', position={'x': 215, 'y': 60})  # the part of the mirror beside the wizard
     check('the height is saved at once', g.evaluate("JSON.parse(localStorage['wizlab-custom'])[0].w.size") == 1.15)
     g.click('.cplus')
     check('the + adds a wizard to the list at once', g.evaluate("creator.list.length") == 2 and g.locator('.cw').count() == 2 and g.locator('.cw.on').count() == 1)
@@ -264,7 +264,7 @@ def custom_wizards(b):
     check('changing it leaves the first one alone', g.evaluate("creator.list[1].first!='Copy'&&creator.list[2].first=='Copy'"))
     g.click('#cundo')
     check('undo takes back a whole word', g.evaluate("creator.list[2].first==creator.list[1].first") and g.input_value('#cfirst') != 'Copy')
-    g.keyboard.press('Control+y')
+    g.click('#credo')
     check('and redo brings it back', g.input_value('#cfirst') == 'Copy')
     g.click('.cw:nth-child(3) .cdel')
     g.click('#qyes')
@@ -309,6 +309,12 @@ def custom_wizards(b):
     g.click('#usew')
     g.click('#rmake')
     check('Create New Wizard starts a new one', g.is_visible('#create') and g.evaluate("creator.list.length==3&&creator.now.at==2"))
+    name = g.evaluate("creator.look.name")
+    g.click('#csend')
+    g.wait_for_selector('#iskip', state='visible')
+    g.keyboard.press('Space')
+    g.wait_for_function("!intro.on && W && W.state=='room'", timeout=8000)
+    check('a wizard goes into the labyrinth straight from the creation screen', g.evaluate("W.w.name") == name and not g.is_visible('#create'))
 
 
 def one_ratio(b):

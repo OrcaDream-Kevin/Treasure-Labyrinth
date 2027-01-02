@@ -52,12 +52,12 @@ possible someday, not current work.
 4. Shade whatever was left flat, by the rules under "How wizards are drawn".
 
 **Maquettes.** For anything with real depth: build a small 3-D model first, look at it through the game's camera, and draw the 2-D art from its measurements. Sculptors and animators call such a model a maquette. Done so far
-for the title screen's building, the tunnels and the turn button (`tools/*-3d.html`).
+for the title screen's building and the tunnels (`tools/*-3d.html`).
 
 ## Where things stand
 
-**Now:** the pedestal is the slender one with gold mouldings, with a burgundy velvet mat on it; ten variations of the mat wait for the owner's choice (`tools/draw.py pedestals`). They are drawing new references for the treasures. Also waiting for their eye: the fire
-going out in the opening cutscene, the larger arrowheads of the turn button and a dozen other ideas for it by a second agent, and the new end and choosing screens. Settled: undo, the falls, the splitting Minotaur, the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
+**Now:** the pedestal is the slender one with gold mouldings, with a burgundy velvet mat on it; ten variations of the mat wait for the owner's choice (`tools/draw.py pedestals`). They are drawing new references for the treasures. Also waiting for their eye: the mirror that
+turns a wizard round, above all how far to the side it hangs, and the new end and choosing screens. Settled: the fire going out in the opening cutscene ("GOATed"), crowding, undo, the falls, the splitting Minotaur, the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
 the first room, the tunnels ("really solid now"), their light, the shapes and heights of the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
@@ -95,7 +95,6 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 | `tools/pedestals.js` | Ten variations of the pedestal. The chosen one moves into the game, and then this file goes |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
 | `tools/title-3d.html` | The title screen's building as a 3-D model (Three.js, used only in `tools`) |
-| `tools/turn-3d.html` | The button that turns a wizard round, as a 3-D model |
 | `tools/tunnels-3d.html` | A room and its three tunnels as a 3-D model, through the game's camera, to see how torchlight falls |
 
 ## Testing
@@ -181,7 +180,7 @@ grow louder over the last 5 seconds. He can only catch people in a room, and in 
 When the wizards part ways for different tunnels he splits into one Minotaur for each, overlapping at first (`minotaurs`). It doesn't need to make sense, says the owner. While they walk
 from the front row to their tunnels (`leave`) his clock stands still: he comes no nearer and is not heard.
 
-**Taken down.** Struck by the Minotaur or caught by the spider, a wizard falls over to the left, 90 degrees, and lies there (`topple`; the middle of the hem stays where it was when the Minotaur strikes); what they carried drops (`lying`). The spider pulls them up lying down.
+**Taken down.** Struck by the Minotaur or caught by the spider, a wizard falls over, 90 degrees, and lies there, to the left when struck and to either side (a coin flip) when caught (`topple`; the middle of the hem stays where it was when the Minotaur strikes); what they carried drops (`lying`). The spider pulls them up lying down.
 
 **Hallways.** All three are always shown. An unchosen treasure still stands on its pedestal, and an unchosen spider slides halfway down in falling dust. Everyone freezes while
 someone celebrates a treasure.
@@ -226,14 +225,17 @@ Kept in `wizlab-custom`, apart from the records, so resetting those does not del
 into an ordinary wizard with two more fields: `custom`, and `beard`, a colour of its own for all facial hair. Each change makes a new object, because pictures are kept by object.
 
 - **Everything is live; there is no saving and no "are you sure"** except for deleting. The + rolls a wizard and puts them in the list at once, every change goes straight into the list and its button (`commit`), a click on a button
-  switches to that wizard, and Duplicate puts a copy right below and switches to it. While a name will not do, the last good one is kept, and red words say so in place of Duplicate. **Undo** (a button, Ctrl+Z; redo is Ctrl+Y or Ctrl+Shift+Z) takes back every step,
+  switches to that wizard, and Duplicate puts a copy right below and switches to it. While a name will not do, the last good one is kept, and red words say so in place of Duplicate. **Undo** (a button, Ctrl+Z; redo is the one beside it, Ctrl+Y or Ctrl+Shift+Z) takes back every step,
   deleting included, without a limit, until the page is closed (`past`, `future`). Letters typed one after another in a field are one step.
 - The owner's rules: names at most 20 characters a field, in Arial; everything is editable, rare features included; dark skin does not turn hair black; the last one touched of the skin
   slider and the wheel decides; hair and beard change together or separately (the link); the dice leave a name that was typed, and roll one that was rolled or emptied.
 - **Names:** no swear words "spelled plainly and singly", and no n-word in any form, even nested. Longer names that contain a swear word are fine, so are "A55hole", bastard and crap. The words
   are from two public lists (MIT), less the mild ones, in base64 (`SWEARS`).
 - Colours and height change the wizard only when the mouse is let go.
-- The button above the wizard turns them round: an instant cut behind a fade to black and back, a fifth of a second in all. The button's arrows are bent round a soft hexagon, drawn from a maquette, with a black line round each whole arrow and none on its inner edges. The owner tried a turn like a playing card and found it "too paper-mario".
+- **The mirror turns them round** (the owner's idea, on trial): an oval mirror on the wall behind them (`MIRROR`, `mirror`), which always shows the side we don't see. A mirror doesn't swap left and right, so the reflection is the other view turned over, and what
+  they hold stays on the same side; the wizard themselves does swap. Blue-white haze, a diagonal glint like that on spectacles, a yellow outline when pointed at. A click is an instant cut behind a fade to black and back, a fifth of a second in all. Before it there was a button
+  of two arrows bent round a hexagon (up to 5ec26f3, with its maquette). The owner tried a turn like a playing card and found it "too paper-mario".
+- "Send to the Labyrinth!" starts a run with the wizard on the screen.
 - Height goes from 15% smaller to 15% larger. Anything drawn round a wizard has to leave room for that.
 - The list shows seven whole buttons at a time and stops at whole ones; the + under it does not scroll; the trash cans always show.
 - The choosing screen ends with "Random Wizard", a black shape with a question mark (`stranger`), and has a "Create New Wizard" box.
