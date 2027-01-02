@@ -951,7 +951,7 @@ const canvas=(y0=0,tall=720)=>{const s=sheet(view.W*RES,tall*RES),c=s.getContext
 // ---- a room. The far wall is an arc from one edge of the screen to the other. It has three parts, one for each tunnel and the wider the larger it is, and in each of them the tunnel lies on the
 // left, in the middle or on the right (`rm.spots`). All are high enough for a wizard of full size (ROOMY). The wall knows nothing of the tunnels: their mouths are separate pieces, laid on top of it (`paintMouth`). They are between once and twice
 // (`rm.sizes`) BIG times the size of ARCHES
-const BIG=1.5,ROOMY=198,EDGE=16,APART=66,TOP=400,BACK=318,DEEP=255,LEAN=.0006,UP=.8;
+const BIG=1.5,ROOMY=198,EDGE=16,APART=66,TOP=400,FOOT=.17,BACK=318,DEEP=255,LEAN=.0006,UP=.8;
 // the outline of a tunnel: along the wall, and up. After six sketches by the owner. Each one is also bent out of shape a little, and may be flipped
 const ARCHES=[
  [[-58,-2],[-66,41],[-68,81],[-41,105],[-2,101],[29,113],[44,79],[67,59],[66,32],[60,-2]],                                   // broad, with a raised corner
@@ -989,7 +989,9 @@ function geo(rm){let q=geos.get(rm);if(q&&q.W==view.W)return q;const W=view.W,rn
    centre=hung.slice(0,4).reduce((t,[a,b])=>t+(a+b)/8,0),middle=clamp(centre,Math.min(free[0]+need,(free[0]+free[1])/2),Math.max(free[1]-need,(free[0]+free[1])/2)),tight=free[1]-free[0]<2*need,gate=[middle,line(middle)],under=roof(inner,middle),peg=[middle,(under+roof(shape,middle))/2],edges=[Math.min(...shape.map(q=>q[0])),Math.max(...shape.map(q=>q[0]))];
   const walls=LEVELS.map(up=>p.floor(up).map(q=>q+x)),shows=[Math.min(...sides.map(([a],j)=>walls[j][0]-a)),Math.min(...sides.map(([,b],j)=>b-walls[j][1]))]; // how much of the tunnel's walls can be seen
   const off=middle-centre; // how much nearer the banner is to one side than to the other
-  return{x,y,slope,wide,shape,inner,peg,gate,shows,tight,off,lean:i==1?clamp(slope,-.05,.05):slope, // the middle banner hangs nearly level
+  // the feet of the rim slant up towards the opening: a sharp corner outside and a blunt one inside
+  const soft=inner.map((q,j)=>{const f=j==0?shape[0]:j==inner.length-1?shape.at(-1):0;return f?[q[0],f[1]-FOOT*Math.abs(q[0]-f[0])]:q});
+  return{x,y,slope,wide,shape,inner:soft,peg,gate,shows,tight,off,lean:i==1?clamp(slope,-.05,.05):slope, // the middle banner hangs nearly level
    tunnel:[x,y],half:(edges[1]-edges[0])/2,sign:[middle,(gate[1]+under)/2],high:gate[1]-under,floorAt:yAt,edges,across}};
  const fitted=(i,round)=>{const more=[0,0,0,0];let m=mouth(i,more);for(let k=0;k<25&&(Math.min(...m.shows)<SHOWS-.5||m.high<ROOMY-4||m.tight||Math.abs(m.off)>7);k++){for(const d of[0,1])if(m.shows[d]<SHOWS-.5)more[d]+=Math.min(12,SHOWS-m.shows[d]+1);if(m.high<ROOMY-4)more[2]+=8;if(Math.abs(m.off)>7)more[3]+=6;if(m.tight){more[0]+=4;more[1]+=4;more[2]+=5;more[3]+=4}m=mouth(i,more)}
   if(!round&&(Math.abs(m.off)>7||Math.min(...m.shows)<SHOWS-5)){arches[i]=ARCHES[3].map(p=>[...p]);nicks[i]=arches[i].map(()=>[.13,.11]);return fitted(i,true)}return m}; // the few that cannot be made to fit become round ones
@@ -1033,9 +1035,9 @@ function tinted(pic,col){const q=sheet(pic.width,pic.height),c=q.getContext('2d'
 // puts the picture of tunnel i in its place
 function behind(c,m,i,pic){c.save();c.transform(1,m.slope-passages[i].slope,0,1,...m.tunnel);c.drawImage(pic,-TX,-TY,TX*2,TY+40);c.restore()}
 // what can be seen through a mouth, down to where the floor of the room goes on
-const gap=m=>{const o=m.inner,a=o[0],b=o.at(-1),low=[];for(let j=0;j<=12;j++){const x=b[0]+(a[0]-b[0])*j/12;low.push([x,Math.max(a[1],b[1],m.floorAt(x))+9])}return[...o,...low]};
+const gap=m=>{const o=m.inner,a=o[0],b=o.at(-1),low=[m.shape.at(-1)];for(let j=0;j<=12;j++){const x=b[0]+(a[0]-b[0])*j/12;low.push([x,Math.max(a[1],b[1],m.floorAt(x))+9])}return[...o,...low,m.shape[0]]};
 // the mouth of a tunnel, a piece of its own that can lie on any wall: broken stone all round it, lit where it faces a torch. `bare`: the floor of the room as it was before there were walls on it, which runs on through the mouth
-function paintMouth(c,m,i,bare,fires,base,dim,rnd){const s=m.shape,o=m.inner,n=s.length;c.lineJoin=c.lineCap='round';c.beginPath();s.forEach((p,j)=>j?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=INKY;c.lineWidth=5;c.stroke();
+function paintMouth(c,m,i,bare,fires,base,dim,rnd){const s=m.shape,o=m.inner,n=s.length;c.lineJoin=c.lineCap='round';c.beginPath();s.forEach((p,j)=>j?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=INKY;c.lineWidth=5;c.lineCap='butt';c.stroke();c.lineCap='round';
  c.save();trace(c,gap(m));c.clip();c.drawImage(bare,view.L,0,view.W,720);const{l}=lightAt(fires,dim,m.x,m.y+20,30);behind(c,m,i,tinted(tunnels.made[i].dim,base.map((v,j)=>v*l[j]*1.2)));c.restore();let last;
  for(let i=0;i<n-1;i++){const quad=[s[i],s[i+1],o[i+1],o[i]],X=(s[i][0]+s[i+1][0])/2,Y=(s[i][1]+s[i+1][1])/2,h=(m.y-Y)/UP,{l,d}=lightAt(fires,dim,X,m.y,h),L=Math.hypot(m.sign[0]-X,m.sign[1]-Y)||1,face=(d[0]*(m.sign[0]-X)+d[1]*(m.sign[1]-Y))/L,v=(.64+.26*face)*(.82+rnd()*.36)*(1-.5*smooth(clamp((h/TOP-.35)/.65)));
   trace(c,quad);c.fillStyle=c.strokeStyle=rgbOf(base,l,v);c.lineWidth=.8;c.fill();c.stroke();
@@ -1216,8 +1218,8 @@ const WIDE=90,NARROW=64,dip=(y,w)=>Math.exp(-((y/w)**2)),KINDS=[
  y=>WIDE-13+22*dip(y,130)];                                   // tight, but for one roomier stretch
 const middle=i=>360+(i-1)*view.W/3,hallX=(rm,i)=>middle(i);
 const hallWall=(rm,i,d,y)=>{const{kind,flip,at}=rm.halls[i];return KINDS[kind](y-(210+at*.3),d*flip)};
-// they are painted from FARTHEST to NEAREST, which is more than the screen shows, because they are seen at an angle at first (`drawHalls`)
-const FARTHEST=-340,NEAREST=870,HTOP=150,HOUT=.36,HUP=.42,hallGeos=new WeakMap();
+// they are painted from FARTHEST to NEAREST, a little more than the screen shows
+const FARTHEST=-20,NEAREST=740,HTOP=150,HOUT=.36,HUP=.42,hallGeos=new WeakMap();
 function hallGeo(rm){let q=hallGeos.get(rm);if(q&&q.W==view.W)return q;const rnd=dice(rm.rock+2);
  q={W:view.W,halls:[0,1,2].map(i=>{const side=d=>{const a=waves(rnd),b=waves(rnd),p=[];for(let y=NEAREST+45;y>=FARTHEST-45;y-=9)p.push([middle(i)+d*Math.max(NARROW,hallWall(rm,i,d,y)+a(y/75)*7+b(y/24)*4),y]);return p};const L=side(-1),R=side(1),on=(p,y)=>p[clamp(Math.round((NEAREST+45-y)/9),0,p.length-1)][0];
   const fires=[175,525,-175,875].flatMap(y=>[[on(L,y),-1],[on(R,y),1]].map(([x,d])=>({x:x-d*6,y,h:70,i:.62,r:112,at:[x+d*64*HOUT,y-64*HUP]})));return{L,R,fires:fires.slice(0,4),all:fires,floor:[...L,...[...R].reverse()]}})};hallGeos.set(rm,q);return q}
@@ -1882,17 +1884,17 @@ function mloop(dt,t){
 const bob=(p,t)=>p.walking?Math.sin(t*14+p.id*2):0;
 function flat(p,fn){g.save();g.translate(p.x,p.y);g.scale(1.25,.35);g.translate(-p.x,-p.y);fn();g.restore()}
 // `lit`: which hallways someone walks through. Those have torches and stand upright; the others lie in the dark, but can be made out.
-// In single player the hallways lead off in different directions at first (`T`, in seconds): the two dark ones lean away from the lit one. They drift upright in SWING seconds, slowing
-// down half as much as they could, while they come out of the black. In multiplayer all three are in place from the start
+// In single player (`T`, in seconds) the two dark ones start a little further out than they belong and glide into place in SWING seconds, slowing
+// down half as much as they could, while they come out of the black. They never turn. In multiplayer all three are in place from the start
 const DARK=[116,123,158],SWING=.25,SWING_LEAD=.05, // the lead: how long the hallways can be seen before anybody moves
- LEANS=[0,5,8],ASIDE=[0,8,25],BORDER_ASIDE=[0,18]; // by how many places away from a lit one: degrees, and how far its foot, and the border beyond it, are moved outwards
-function views(lit,T){const u=Math.max(0,Math.min(1,T/SWING)),e=1-u*(1+.5*(1-u)),lo=Math.min(...lit),hi=Math.max(...lit),by=(list,i)=>(i<lo?-list[lo-i]:i>hi?list[i-hi]:0)*e,a=[0,1,2].map(i=>by(LEANS,i)*Math.PI/180);
- const border=[0,1].map(k=>({x:view.L+view.W*(k+1)/3+(k>=hi?BORDER_ASIDE[k-hi]:k<lo?-BORDER_ASIDE[lo-k-1]:0)*e,a:(a[k]+a[k+1])/2})),at=(b,y)=>b.x+Math.tan(b.a)*(720-y),R=view.L+view.W+9;
- return{border,at,near:1-e,halls:a.map((a,i)=>{const l=border[i-1],r=border[i];return{a,x:caves.middle(i)+by(ASIDE,i),area:[[l?at(l,-9):view.L-9,-9],[r?at(r,-9):R,-9],[r?at(r,729):R,729],[l?at(l,729):view.L-9,729]]}})}}
+ ASIDE=[0,8,25],BORDER_ASIDE=[0,18]; // by how many places away from a lit one: how far it, and the border beyond it, start outwards
+function views(lit,T){const u=Math.max(0,Math.min(1,T/SWING)),e=1-u*(1+.5*(1-u)),lo=Math.min(...lit),hi=Math.max(...lit),R=view.L+view.W+9;
+ const border=[0,1].map(k=>view.L+view.W*(k+1)/3+(k>=hi?BORDER_ASIDE[k-hi]:k<lo?-BORDER_ASIDE[lo-k-1]:0)*e);
+ return{near:1-e,halls:[0,1,2].map(i=>{const l=i?border[i-1]:view.L-9,r=i<2?border[i]:R;return{aside:(i<lo?-ASIDE[lo-i]:i>hi?ASIDE[i-hi]:0)*e,area:[[l,-9],[r,-9],[r,729],[l,729]]}})}}
 // `within(i)`: what stands in a dark hallway, and `shining(i)`: what can be seen there by its own light
 function drawHalls(rm,t,lit,T,within,shining){const q=caves.hallGeo(rm),v=views(lit,T),torches=i=>{for(const[j,f]of q.halls[i].fires.entries())torch(...f.at,t,j%2?1:-1)};g.fillStyle='#080606';g.fillRect(view.L,0,view.W,720);
  v.halls.forEach((h,i)=>{g.save();caves.trace(g,h.area);g.clip();if(lit.includes(i)){caves.hall(rm,i);torches(i)}
-  else{const m=caves.middle(i);g.translate(h.x,720);g.rotate(h.a);g.translate(-m,-720);caves.hall(rm,i);within(i);g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${DARK.map(k=>k*v.near|0)})`;g.fillRect(m-900,-700,1800,1900);g.globalCompositeOperation='source-over';shining(i)}g.restore()});
+  else{const m=caves.middle(i);g.translate(h.aside,0);caves.hall(rm,i);within(i);g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${DARK.map(k=>k*v.near|0)})`;g.fillRect(m-900,-9,1800,738);g.globalCompositeOperation='source-over';shining(i)}g.restore()});
  // the glow of the torches crosses over as the others come up
  if(v.near>0)for(const i of lit){g.save();g.beginPath();g.rect(view.L,0,view.W,720);v.halls[i].area.forEach((p,j)=>j?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip('evenodd');g.globalAlpha=v.near;torches(i);g.restore()}
 }

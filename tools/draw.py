@@ -16,6 +16,8 @@ below the picture). These numbers are for tools/measure.py too.
 
   python3 tools/draw.py walk out.png                 a wizard in a light robe, rolled at random, three times from the front and three from the back, to sketch a walk over
 
+  python3 tools/draw.py pedestals out.png            ten designs for the pedestal (tools/pedestals.js), each in a hallway of the game
+
 "walk" is drawn at 10 pixels per unit, with the feet at x = 700, 2000 and 3300 and y = 1550 (front) and 3350 (back).
 "scene" is drawn at twice the scene's own 1600 x 900. "view" is 8 times as large, with x = 616 and y = 208 of the scene at its top left corner.
 Needs Python with Playwright and Chromium, like the tests.
@@ -45,11 +47,15 @@ const w={name:'A the B',hat:'crown',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,ha
 SCENE="""([deg,lit])=>{const k=2,c=opening.paint(k,{deg:+deg,lit});if(lit){const f=document.createElement('canvas');f.width=c.width;f.height=c.height;const y=f.getContext('2d');y.scale(k,k);opening.flames(y,3.3);const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.drawImage(f,0,0)}return c.toDataURL()}"""
 BULL="""()=>{const c=document.createElement('canvas');c.width=5700;c.height=2000;const x=c.getContext('2d');x.fillStyle='#5b6480';x.fillRect(0,0,5700,2000);
  Object.values(bull.POSES).forEach((p,i)=>{for(const dark of[0,1]){x.save();x.translate(480+i*948,950+dark*980);x.scale(2.7,2.7);bull.draw(x,p,dark);bull.eyes(x,p);x.restore()}});return c.toDataURL()}"""
+PEDESTALS="""code=>{const P=eval(code),W=640,H=800,C=document.createElement('canvas');C.width=W*5;C.height=H*2;const x=C.getContext('2d'),rooms=newRooms();
+P.LIST.forEach(([name],i)=>{const rm=rooms[i+1],k=W/256,y=352;rm.doors.forEach(d=>d.out='go');drawHallScene(null,rm,2,0,[1],99);const px=caves.hallX(rm,1,y);P.put(px,y,i,1,i%4);
+ const X=i%5*W,Y=(i/5|0)*H;x.drawImage(cv,(px-128-view.L)*RES,130*RES,256*RES,H/k*RES,X,Y,W,H);x.fillStyle='#14100ed0';x.fillRect(X,Y+H-84,W,84);x.fillStyle='#f0c35c';x.font='600 42px Cinzel';x.textAlign='center';x.fillText((i+1)+'. '+name,X+W/2,Y+H-28);x.fillStyle='#000';x.fillRect(X+W-3,Y,6,H);x.fillRect(X,Y+H-3,W,6)});
+return C.toDataURL()}"""
 VIEW="""()=>{opening.paint(1);return opening.paint(8,{layer:'beyond'}).toDataURL()}"""
 
 def draw(script, argument, out):
     with sync_playwright() as p:
-        browser = p.chromium.launch(); page = browser.new_page()
+        browser = p.chromium.launch(); page = browser.new_page(viewport={'width': 1600, 'height': 900}, device_scale_factor=2)
         page.on('pageerror', lambda e: print('page error:', e))
         page.goto(GAME.as_uri()); page.wait_for_timeout(500)
         page.evaluate("()=>{window.requestAnimationFrame=()=>0}")  # stop the game drawing over the picture
@@ -65,4 +71,5 @@ if __name__ == '__main__':
     elif len(a) == 2 and a[0] == 'minotaur': draw(BULL, None, a[1])
     elif len(a) == 2 and a[0] == 'walk': draw(WALK, None, a[1])
     elif len(a) == 2 and a[0] == 'view': draw(VIEW, None, a[1])
+    elif len(a) == 2 and a[0] == 'pedestals': draw(PEDESTALS, pathlib.Path(__file__).with_name('pedestals.js').read_text(), a[1])
     else: sys.exit(__doc__)

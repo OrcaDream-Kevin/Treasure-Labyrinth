@@ -30,6 +30,7 @@ possible someday, not current work.
 - Show every visual change as a large PNG, not just the updated game. When a choice is a matter of taste, draw the
   versions side by side, say which you would pick and why, and leave the game as it was until they choose.
 - Look closely at your own renders before sending them: things drawn in the wrong order, detached from the hand, cut off.
+- **End every reply with 10 ideas for new titles** (`Y`), none of them on the list already, until the owner says to stop. Their next message says which ones to add, and may bring others; skip any that are on the list.
 - Roll a new wizard for every picture or video that shows one.
 - A reference is only a reference. Even out wobbles and lopsidedness in sketches, unless told they matter.
 - If a request rests on a wrong number or cannot work as worded, say so and offer the fix. They welcome bluntness.
@@ -52,14 +53,15 @@ possible someday, not current work.
 
 ## Where things stand
 
-**Now:** the runner and the wide archway in the first room, and the slighter drift of the hallways (the owner may drop it), wait for the owner's eye. Settled: the tunnels ("really solid now"), their light, the shapes and heights of
+**Now:** ten designs for the pedestal wait for the owner's choice (`tools/draw.py pedestals`); it opens the rework of the whole treasure sequence. The softer feet of the tunnel rims and the hallways
+that only glide wait for the owner's eye. Settled: the runner and the archway in the first room, the tunnels ("really solid now"), their light, the shapes and heights of
 the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal, multiplayer's still hallways. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
 **Coming from the owner, as sketches for Claude to add:**
 
 - A walk cycle to replace the hop: left step, right step and neutral, from the front and the back, drawn over `tools/draw.py walk`.
-- The treasures and the pedestal, still in their raw first form.
+- The treasures, still in their raw first form.
 - The mountains of the opening cutscene, over `tools/draw.py view`, and its Minotaur, over `tools/draw.py minotaur`.
 - The spider and the Minotaur of the rooms, to be rebuilt from the ground up.
 - The lore paragraph and the short story.
@@ -87,6 +89,7 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
 | `tests/smoke.py` | Headless browser check |
 | `tools/draw.py` | Large PNGs to look at or sketch over: random wizards, poses, the walk, the crown, the opening cutscene's hallway, view and Minotaur. Its first lines explain them |
+| `tools/pedestals.js` | Ten designs for the pedestal. The chosen one moves into the game, and then this file goes |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
 | `tools/title-3d.html` | The title screen's building as a 3-D model (Three.js, used only in `tools`) |
 | `tools/tunnels-3d.html` | A room and its three tunnels as a 3-D model, through the game's camera, to see how torchlight falls |
@@ -233,7 +236,7 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
   tunnel is narrower than any mouth, and towards the room it flares out wider than any, so no light can leak past its walls. Corners of a mouth are moved until both walls show (`SHOWS`), it is on screen and clear of its neighbours, a
   wizard fits without shrinking (`ROOMY`: **no wizard ever shrinks to fit a tunnel**) and the banner hangs in the middle (`off`). Sharp folds and long straight sides are removed. What still does not fit becomes the round one.
   After a change, roll about 100 rooms and look at the worst of them, not at a few random ones.
-- **The floor of the room goes on through the mouth, level and without a seam.** It darkens from its own brightness, never with an edge, and no line may be drawn across it, only along the walls and under the feet of the rim of a mouth. The light of a torch
+- **The floor of the room goes on through the mouth, level and without a seam.** It darkens from its own brightness, never with an edge, and no line may be drawn across it, only along the walls and under the feet of the rim of a mouth. Those feet slant up towards the opening (`FOOT`): a sharp corner outside, a blunt one inside. The light of a torch
   out of sight (`paintGlow`) is added on top when the tunnel is pointed at, and fades to nothing before the threshold: none spills into the room. Keep it from clipping, or gray stone turns olive.
 - **Banners** (`paintBanner`, `WEAR`), burgundy and gold, hang in every mouth, each with a different rune. All are one size (`BANNER`) and end just above the floor; the cord is as long as it has to be. They lie in the plane of the wall, so they slant with it (the middle one less than 4 degrees), hang in the middle of the opening, and sway a
   little, which the owner calls a great touch. Five kinds of wear, no two
@@ -247,9 +250,8 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 - **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
 - **Only a hallway that someone walks through has torches.** The others are dim (`DARK`), but a missed spider and a missed treasure can be made out. The spider's eyes shine hard and clear
   over the dark, without bloom (`spiderEyes`).
-- **In single player the hallways open at an angle** (`views`): the dark ones lean 5 degrees away from the chosen one (8 if they are two places away) and drift upright in a quarter of a second (`SWING`, easing out 50%) while they come
-  out of the black. It is meant to say: these hallways aren't parallel, and don't all lead to the same next room. The chosen one is always upright. Tried before: 30 degrees with gray borders, in 3 seconds and in half a second, and 10 degrees. The more it turned, the more uncomfortable it was. In
-  multiplayer all three are in place from the start. Hallways are painted longer than the screen for this (`FARTHEST`, `NEAREST`).
+- **In single player the dark hallways glide into place** (`views`): they start 8 units too far from the chosen one (25 if they are two places away) and move in within a quarter of a second (`SWING`, easing out 50%) while they
+  come out of the black. **They never turn.** Turning was meant to say that they don't all lead to the same next room, and was tried from 30, 10 and 5 degrees, but even 5 was slightly nauseating. In multiplayer all three are in place from the start.
 - **The pedestal vanishes in the very frame in which the treasure is held up**: the pickpocket's trick, as the owner calls it.
 - **The first room shows the end of the brick hallway of the opening cutscene** at the bottom of the screen (`paintVault`), not too prominent, 6 times as wide as the hem of an average robe (`HEMLINE`),
   with the red runner 2 hems wide lying out into the room (`paintRug`), as in the cutscene. The red and gold of the runner, the banners and the game over screen belong together. The wizard comes out from under it, so it is drawn over everybody. Not in multiplayer.

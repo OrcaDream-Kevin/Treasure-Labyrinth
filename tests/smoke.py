@@ -306,10 +306,10 @@ def every_shape(b):
 
 
 def hallways_drift(b):
-    """The dark hallways lean away from the one that was chosen, drift upright."""
+    """The dark hallways start further out than they belong, and glide into place."""
     g = fresh(b)
-    check('dark hallways start at an angle and end upright', g.evaluate("""()=>[0,1,2].every(i=>{const deg=T=>views([i],T).halls.map(h=>h.a*180/Math.PI),a=deg(0),z=deg(SWING);
-        return a.every((v,j)=>j==i?v==0:Math.sign(v)==Math.sign(j-i)&&Math.abs(v)>4.9)&&z.every(v=>Math.abs(v)<1e-9)})"""))
+    check('dark hallways start aside and end in place', g.evaluate("""()=>[0,1,2].every(i=>{const at=T=>views([i],T).halls.map(h=>h.aside),a=at(0),z=at(SWING);
+        return a.every((v,j)=>j==i?v==0:Math.sign(v)==Math.sign(j-i)&&Math.abs(v)>=8)&&z.every(v=>Math.abs(v)<1e-9)})"""))
     g.evaluate("$('title').hidden=true;start(newWiz([]));W.rooms[0].doors[0].out='go'")
     g.keyboard.press('ArrowLeft')
     g.wait_for_function("W.state=='halls'", timeout=20000)
