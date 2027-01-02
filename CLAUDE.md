@@ -56,8 +56,8 @@ for the title screen's building and the tunnels (`tools/*-3d.html`).
 
 ## Where things stand
 
-**Now:** the pedestal is the slender one with gold mouldings, with a burgundy velvet mat on it; ten variations of the mat wait for the owner's choice (`tools/draw.py pedestals`). They are drawing new references for the treasures. Also waiting for their eye: the mirror that
-turns a wizard round, above all how far to the side it hangs, and the new end and choosing screens. Settled: the fire going out in the opening cutscene ("GOATed"), crowding, undo, the falls, the splitting Minotaur, the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
+**Now:** the owner is redrawing the opening cutscene's Minotaur in their own style, over `tools/draw.py parts`, and drawing new references for the treasures. They want the creation screen to be somewhere other than the caves, since the wizard has not yet entered the
+labyrinth; the place is still to be chosen. Waiting for their eye: the pedestal in the game, the mirror's stand, the unlit torches, the bar on white robes. Settled: the mirror itself ("an excellent solution") and how far to the side it hangs, the fire going out in the opening cutscene ("GOATed"), crowding, undo, the falls, the splitting Minotaur, the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
 the first room, the tunnels ("really solid now"), their light, the shapes and heights of the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
@@ -65,7 +65,7 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 
 - A walk cycle to replace the hop: left step, right step and neutral, from the front and the back, drawn over `tools/draw.py walk`.
 - The treasures, still in their raw first form.
-- The mountains of the opening cutscene, over `tools/draw.py view`, and its Minotaur, over `tools/draw.py minotaur`.
+- The mountains of the opening cutscene, over `tools/draw.py view`, and its Minotaur, over `tools/draw.py parts`.
 - The spider and the Minotaur of the rooms, to be rebuilt from the ground up.
 - The lore paragraph and the short story.
 
@@ -91,8 +91,7 @@ are 1.5 times their first size in play (2 was too large), the tunnels have follo
 | `wizard-labyrinth.html` | The whole game: HTML, CSS and JavaScript in one file, no build step, no dependencies |
 | `nyc-skyline.html` | The Lower Manhattan illustration on its own |
 | `tests/smoke.py` | Headless browser check |
-| `tools/draw.py` | Large PNGs to look at or sketch over: random wizards, poses, the walk, the crown, the opening cutscene's hallway, view and Minotaur. Its first lines explain them |
-| `tools/pedestals.js` | Ten variations of the pedestal. The chosen one moves into the game, and then this file goes |
+| `tools/draw.py` | Large PNGs to look at or sketch over: random wizards, poses, the walk, the crown, the opening cutscene's hallway, view and Minotaur (whole, or in parts with their joints). Its first lines explain them |
 | `tools/measure.py` | Turns the shapes in a sketch into coordinates |
 | `tools/title-3d.html` | The title screen's building as a 3-D model (Three.js, used only in `tools`) |
 | `tools/tunnels-3d.html` | A room and its three tunnels as a 3-D model, through the game's camera, to see how torchlight falls |
@@ -143,7 +142,7 @@ Dense and lightly commented. Search by function name. There are five main `<scri
 | Names and looks | `X` (first names), `Y` (titles), `newWiz`, `TSUUL` |
 | Drawing basics | `path`, `poly`, `oval`, `line`, `glint`, on the game canvas's context `g` |
 | Characters | `wizard(c,w,x,y,scale,front,up,bob,pose)`, `minotaur`, `axe`, `spider` |
-| Rooms and halls | `newRooms`, `caves`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `torch` |
+| Rooms and halls | `newRooms`, `caves`, `drawRoom`, `drawHalls`, `drawHallScene`, `loot`, `pedestal`, `torch` |
 | Hallway logic (both modes) | `buildHalls`, `runGroup`, `stepHalls` |
 | Sounds | `cave` (`step`: bare feet, `stomp`: the Minotaur, which the owner likes); the older ones are `tone`, `thud`, `fanfare`, `dadum` |
 | Single player | `hud`, `bust`, `heap`, `menu`, `enterLabyrinth`, `start`, `enter`, `loop`, `walk`, `chase`, `finish` |
@@ -214,7 +213,7 @@ setup, conflicting keys pulse red and block starting, and Backspace erases. Func
 **Esc during play** asks whether to quit while the game carries on underneath; in the 33-treasure cutscene it asks whether to skip, and pauses.
 
 **Title menu.** Enter Labyrinth, High Scores, then three buttons that are locked until the high score list has a run of that many points, Merlin's not counting: Multiplayer (50), Use Custom Wizard
-(100), Create Custom Wizard (50).
+and Create Custom Wizard (100 each, and "Add to Roster?" with them).
 
 **Debug buttons** (bottom right): a match of 14 bots; floor 33 with 15 treasures; the old choice of 4 wizards, each with its view from behind (Reload re-rolls them, not the
 labyrinth); the 33-treasure scene. They record real runs and scores, as the owner wishes.
@@ -232,7 +231,7 @@ into an ordinary wizard with two more fields: `custom`, and `beard`, a colour of
 - **Names:** no swear words "spelled plainly and singly", and no n-word in any form, even nested. Longer names that contain a swear word are fine, so are "A55hole", bastard and crap. The words
   are from two public lists (MIT), less the mild ones, in base64 (`SWEARS`).
 - Colours and height change the wizard only when the mouse is let go.
-- **The mirror turns them round** (the owner's idea, on trial): an oval mirror on the wall behind them (`MIRROR`, `mirror`), which always shows the side we don't see. A mirror doesn't swap left and right, so the reflection is the other view turned over, and what
+- **The mirror turns them round** (the owner's idea, and they are proud of it): an oval mirror behind them (`MIRROR`, `mirror`) in a hinged stand of gold-painted wood after a photo (`paintStand`), which always shows the side we don't see. A mirror doesn't swap left and right, so the reflection is the other view turned over, and what
   they hold stays on the same side; the wizard themselves does swap. Blue-white haze, a diagonal glint like that on spectacles, a yellow outline when pointed at. A click is an instant cut behind a fade to black and back, a fifth of a second in all. Before it there was a button
   of two arrows bent round a hexagon (up to 5ec26f3, with its maquette). The owner tried a turn like a playing card and found it "too paper-mario".
 - "Send to the Labyrinth!" starts a run with the wizard on the screen.
@@ -266,10 +265,12 @@ Not a building but a natural or semi-natural cave system, drawn by `caves` for b
 - **Floor decorations** (`DECOR`, `DRAW`, `scatter`): 3 to 7 to a room. To add one, give it a name in `DECOR` and a drawing in `DRAW`. The present ones all count as common.
 - **Hallways** come in six styles (`KINDS`), all nearly straight. **The wizard must never have to change course to get round anything.** `hallX` is the middle.
 - **Light belongs on the floor and walls, never on top of the pedestal** or anything else that stands in a hallway, so what stands there is drawn after the light (`stand`).
-- **Only a hallway that someone walks through has torches.** The others are dim (`DARK`), but a missed spider and a missed treasure can be made out. The spider's eyes shine hard and clear
+- **Only a hallway that someone walks through has burning torches.** In the others they hang unlit, and it is dim (`DARK`), but a missed spider and a missed treasure can be made out. The spider's eyes shine hard and clear
   over the dark, without bloom (`spiderEyes`).
 - **In single player the dark hallways fade in from black** over one full second (`FADE`), and nothing moves. They used to turn or slide into place, to say that they don't all lead to the same next room, but any motion was
   slightly nauseating. In multiplayer all three can be seen from the start.
+- **The pedestal** (`pedestal`): slender, pale stone with soft edges, gold mouldings, and an octagonal mat of burgundy velvet with a gold line in it. The owner picked it from forty designs (`tools/pedestals.js` in 069e230 and before). Wizards celebrate
+  with their toes against it (`PRIZE_Y`). Treasures are 1.25 times their first size there and overhead (`LOOT`).
 - **The pedestal vanishes in the very frame in which the treasure is held up**: the pickpocket's trick, as the owner calls it.
 - **The first room shows the end of the brick hallway of the opening cutscene** at the bottom of the screen (`paintVault`), not too prominent, 6 times as wide as the hem of an average robe (`HEMLINE`),
   with the red runner 2 hems wide lying out into the room (`paintRug`), as in the cutscene. The red and gold of the runner, the banners and the game over screen belong together. The wizard comes out from under it, so it is drawn over everybody. Not in multiplayer.
@@ -294,7 +295,7 @@ curates the name and title lists; don't prune them.
 - Facial hair (`w.face`): a coin flip for any at all (3 is none), then 5 straight, 6 curly, 7 cowboy (mustache with stubble) or 8 pencil (thin mustache and soul patch).
 - Skin: 1 in 3 white, otherwise a random shade, with black hair for darker shades; 1 in 20 is green, red, blue or purple.
 - The two long beards match rare hair; brows, mustaches, stubble and soul patch keep the ordinary colour that was rolled (`w.brow`).
-- Robe (`robeColour`): nine muted hues, dark more often than bright; black and white 1 in 25 each, pastels 1 in 20. The pointed hat, the crown's middle gem and the staff's gem match it.
+- Robe (`robeColour`): nine muted hues, dark more often than bright; black and white 1 in 25 each, pastels 1 in 20. On a white or nearly white robe the bar down the middle is darker than the robe, not lighter (`barOf`): it must never look like a Klan robe. The pointed hat, the crown's middle gem and the staff's gem match it.
 - Spectacles (`w.specs`, the frame's colour) 1 in 8; left-handed (`w.left`) 1 in 10; size (`w.size`) within 5%.
 - No first name or title is repeated on screen or on the high score list.
 - 1 in 1000 is Tsuul the Observer, a fixed character: flat black robe with no bar, empty-handed. Merlin is fixed too.
@@ -374,6 +375,6 @@ To work on it:
 - `intro.step(seconds)` moves it by hand, to film it frame by frame. `opening.paint(k,{deg,lit})` paints the set and `opening.at(x,y,z)` says where a point falls (1 unit = a wizard's height). The
   light is worked out with real shadows (`seen`) as the doors open.
 - It is kept fast by blending finished paintings; see the comments above `gapAt`. The wizard is drawn at two sizes that melt into each other, and once more for the close-up (`portraitOf`).
-- The Minotaur is a set of joints in `POSES`, blended from one to the next, so new movements only need new poses. His joints move at 5 frames a second while he travels smoothly, to suit the simpler game.
+- The Minotaur is a set of joints in `POSES`, blended from one to the next, so new movements only need new poses. No point of the axe or the rag may show between his legs in any pose. His joints move at 5 frames a second while he travels smoothly, to suit the simpler game.
 - **The mountains are the main dish and the trees are the mashed potatoes:** bare stone peaks with a shape each (`mountain`), and one low band of forest. No road, moon or mist. Many bright stars, scattered, not real constellations.
 - Settled: the torches flank the door, the camera (`EYE`, `TILT`, placed by the joints of the end wall, `ROWS`), the level of light with the torches on and off, the red runner, dark outlines on the inner edges of the doors.

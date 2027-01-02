@@ -87,7 +87,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:3px 4px;bord
 <canvas id="game" width="720" height="720"></canvas>
 <div id="hud"><div id="hrow"><canvas id="bust"></canvas><canvas id="hoard"></canvas></div><div id="hname"></div></div>
 <div class="scr" id="start" hidden><h1>Emperor’s Labyrinth</h1><div>Choose your wizard.</div><div class="row" id="picks"></div><div class="row"><button id="home">Back</button><button id="reload">Reload</button></div></div>
-<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Enter Labyrinth</button><button id="hsb">High Scores</button><button id="multi" data-need="50" data-name="Multiplayer (Local)">Multiplayer (Local)</button><button id="usew" data-need="100" data-name="Use Custom Wizard">Use Custom Wizard</button><button id="makew" data-need="50" data-name="Create Custom Wizard">Create Custom Wizard</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgpick">Debug: choose from 4 wizards</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
+<div class="scr" id="title"><canvas id="entry"></canvas><canvas id="fire"></canvas><div id="tshade"></div><div id="tmenu"><h1 aria-label="Emperor’s Labyrinth"><canvas id="gold"></canvas></h1><nav><button id="choose">Enter Labyrinth</button><button id="hsb">High Scores</button><button id="multi" data-need="50" data-name="Multiplayer (Local)">Multiplayer (Local)</button><button id="usew" data-need="100" data-name="Use Custom Wizard">Use Custom Wizard</button><button id="makew" data-need="100" data-name="Create Custom Wizard">Create Custom Wizard</button></nav></div><div id="tdebug"><button id="dbg">Debug: 14 bots</button><button id="dbg33">Debug: floor 33</button><button id="dbgpick">Debug: choose from 4 wizards</button><button id="dbgcut">Debug: 33 treasure scene</button></div></div>
 <div class="scr" id="dead" hidden></div>
 <div class="scr" id="lobby" hidden><h2>Each player, choose your control buttons.</h2><div id="schemes"></div><p>Press Enter When Ready.</p><button id="lback">Back</button><small>Tip: For a large number of players, a single computer can accommodate multiple keyboards.</small></div>
 <div class="scr" id="setup" hidden><h2 id="stitle"></h2><h3 id="sprompt"></h3><div id="ssub"></div><small>Adjacent Keys Recommended</small><div class="row" id="squares"></div><div id="serr"></div><div class="row"><button id="sok">OK</button><button id="scancel">Cancel</button></div></div>
@@ -124,7 +124,7 @@ fitStage();addEventListener('resize',fitStage);
 {const own=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');Object.defineProperty(g,'shadowBlur',{get(){return own.get.call(this)/RES},set(v){own.set.call(this,v*RES)}})}
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const X=["Al", "Alex", "Alva", "Angel", "Arden", "Ari", "Ash", "Asher", "Ashton", "Aston", "Avery", "Bailey", "Bentley", "Benny", "Bernie", "Berry", "Beryl", "Blake", "Blaine", "Blair", "Blue", "Bryce", "Cam", "Camille", "Carey", "Kasey", "Cassidy", "Cass", "Charlie", "Cheyenne", "Chris", "Courtney", "Cecil", "Dakota", "Dallas", "Dale", "Darby", "Darcy", "Dawson", "Dell", "Devin", "Dru", "Dylan", "Ellis", "Elliot", "Ember", "Emery", "Finley", "Frankie", "Freddy", "Gene", "Gill", "Gussie", "Greer", "Haven", "Hadley", "Halsey", "Harrison", "Harper", "Hale", "Hollis", "Hunter", "Ivory", "Iggy", "Izzy", "Indigo", "Jay", "Jayden", "Jade", "Jazz", "Jean", "Jensen", "Jess", "Jo", "Joey", "Jordan", "Jude", "Justice", "Kai", "Kay", "Keegan", "Kelly", "Kendall", "Kennedy", "Kerry", "Kirby", "Kit", "Lee", "Leighton", "Lennox", "Leslie", "Les", "Lex", "Lin", "Lindy", "Linden", "Logan", "Loren", "Lou", "Maddox", "Mallory", "Marley", "Marty", "Max", "Matty", "Maverick", "McKinley", "Meade", "Mel", "Merrill", "Merry", "Mickey", "Montana", "Morgan", "Murphy", "Nevada", "Nat", "Nic", "Nova", "Opal", "Parker", "Patrice", "Pat", "Paxton", "Pepper", "Presley", "Piper", "Phoenix", "Quinn", "Raven", "Reagan", "Reed", "Riley", "Ridley", "Ripley", "River", "Rory", "Ronnie", "Rowan", "Royce", "Rudy", "Russi", "Rutherford", "Rylan", "Sage", "Sam", "Sawyer", "Skyler", "Scout", "Selby", "Shiloh", "Sid", "Storm", "Summer", "Sunny", "Taylor", "Tracy", "Vale", "Winter", "Whitney", "Wren", "Xan", "Yancy"];
-const Y=["Accountant", "Adequate", "Adversary", "Advisor", "Affable", "Afraid", "Alchemist", "Alleged", "Angel", "Animal Lover", "Apprentice", "Artist", "Atlantean", "Attractive", "Auctioneer", "Average", "Badger", "Banished", "Bard", "Bashful", "Bear", "Beekeeper", "Beggar", "Bewildered", "Blessed", "Blind", "Bloodhound", "Bold", "Brewer", "Bug Eater", "Bureaucratic", "Butcher", "Candlemaker", "Carpenter", "Cartographer", "Cave-Dweller", "Champion", "Charismatic", "Chatty", "Cheese Monger", "Clairvoyant", "Clammy", "Clever", "Cobbler", "Collector", "Comedian", "Comely", "Comfy", "Competent", "Conductor", "Confused", "Conjurer", "Conqueror", "Constable", "Cosmic", "Craftsman", "Creative", "Creepy", "Cryptic", "Cryptkeeper", "Cunning", "Damp", "Dangerous", "Daydreamer", "Debt Collector", "Deceased", "Delicate", "Demure", "Destructive", "Disgraced", "Disinherited", "Distracted", "Dog", "Dolphin", "Doomed", "Dragon", "Dramatic", "Dreamer", "Dry-Mouthed", "Dubious", "Dumpling", "Eighth", "Elusive", "Embarrassed", "Embarrassing", "Escapee", "Eternal", "Exceptional", "Executioner", "Exile", "Falconer", "Fallen", "Famous", "Fecund", "Feral", "Ferret Enthusiast", "Ferryman", "Fifth", "Fighter", "First", "Fletcher", "Florid", "Florist", "Flustered", "Focused", "Forgetful", "Fortune Teller", "Fourth", "Fragrant", "Friend", "Friendly", "Funkmaster", "Funky", "Gatekeeper", "Genius", "Gentle", "Glassblower", "Gnome", "GOAT", "Goat Thief", "Goose", "Goose Whisperer", "Gorgeous", "Graceful", "Grasshopper", "Grateful", "Grave Robber", "Gravedigger", "Greasy", "Great", "Griffon", "Gullible", "Haggler", "Hairy", "Half-Asleep", "Hard Worker", "Healer", "Heavy", "Herbalist", "Hermit", "Hilarious", "Honorable", "Hopeful", "Hornet", "Hybrid", "Illusionist", "Immovable", "Impostor", "Impressive", "Inconvenient", "Inevitable", "Insidious", "Insufferable", "Intense", "Intern", "Invader", "Inventor", "Invisible", "Irritable", "Itchy", "Jaded", "Jerk", "Jester", "Judge", "Juggernaut", "Juggler", "Kangaroo", "Keymaker", "King", "King of Pop", "Kraken", "Lamplighter", "Large", "Late", "Laughing Storm", "Lemurian", "Lesser", "Lighthouse Keeper", "Likeable", "Lion Hearted", "Local", "Locksmith", "Loony", "Loud", "Lovely", "Lucky", "Lynx", "Maestro", "Magical", "Magician", "Magnetic", "Magnificent", "Manic", "Mason", "Master", "Mentalist", "Merchant", "Mildly Haunted", "Misquoted", "Moderately Feared", "Mole", "Mongrel", "Moonstruck", "Mortician", "Moth Breeder", "Mushroom", "Musician", "Naggy", "Narrator", "Nervous", "Newt", "Night Owl", "Nocturnal", "Normal", "Nosey", "Oblivious", "Obnoxious", "Obtuse", "Odd", "Odious", "Old", "Ominous", "Onerous", "Original", "Otter", "Outlander", "Overconfident", "Overdressed", "Overqualified", "Owl Trainer", "Painter", "Palm Reader", "Pardoned", "Party Animal", "Peaceful", "Peacock", "Person", "Petulant", "Pickpocket", "Pilot", "Pleasant", "Plucky", "Poet", "Pork Pie", "Possum", "Postman", "Powerful", "Precise", "Prescient", "Pretender", "Professor", "Protector", "Psychic", "Punctual", "Pungent", "Puppeteer", "Quarrelsome", "Queen", "Questionable", "Quiet", "Rabbit", "Raconteur", "Radiant", "Raider", "Rat Friend", "Ravenous", "Rebel", "Reluctant", "Replacement", "Resurrected", "Rhino", "Robust", "Rogue", "Rumored", "Salesman", "Salty", "Satisfied", "Scarab", "Scientist", "Scribe", "Sculptor", "Second", "Seer", "Seventh", "Shipwrecked", "Sixth", "Skunk", "Sleepy", "Smarmy", "Smith", "Smug", "Soggy", "Sommelier", "Sorcerer", "Soup Enthusiast", "Star-Crossed", "Stargazer", "Substitute", "Suspicious", "Sweaty", "Sweet", "Swift", "Swine", "Tailor", "Talented", "Tame", "Tasteful", "Tasteless", "Tax Collector", "Tea Drinker", "Teacher", "Terrible", "Thespian", "Thief", "Third", "Thrice-Married", "Thunderous", "Ticklish", "Timid", "Tired", "Tiresome", "Toad", "Tough", "Tragic", "Trainer", "Turnip Farmer", "Twice-Cursed", "Unbothered", "Undertaker", "Unexpected", "Unimpressed", "Uninhibited", "Uninvited", "Unique", "Universe", "Unpredictable", "Unprepared", "Unsupervised", "Unwed", "Vague", "Ventriloquist", "Vexed", "Vindicated", "Violent", "Viper", "Virtuoso", "Visitor", "Wanted", "Warlike", "Warlock", "Warrior", "Weasel", "Well-Intentioned", "Well-Rested", "Whale", "Wild", "Windswept", "Winner", "Wise", "Wizard", "Woodsman", "Yak Breeder", "Young", "Youthful", "Zealous"];
+const Y=["Accountant", "Adequate", "Adversary", "Advisor", "Affable", "Afraid", "Alchemist", "Alleged", "Angel", "Animal Lover", "Apprentice", "Arrogant", "Artist", "Astral", "Atlantean", "Attractive", "Auctioneer", "Average", "Badger", "Banished", "Barber", "Bard", "Bashful", "Bear", "Beekeeper", "Beggar", "Bewildered", "Blessed", "Blind", "Bloodhound", "Bold", "Brewer", "Bug Eater", "Bureaucratic", "Butcher", "Candlemaker", "Carpenter", "Cartographer", "Cave-Dweller", "Champion", "Charismatic", "Chatty", "Cheese Monger", "Chill", "Clairvoyant", "Clammy", "Clever", "Cobbler", "Collector", "Comedian", "Comely", "Comfy", "Competent", "Conductor", "Confused", "Conjurer", "Conqueror", "Constable", "Cool", "Cosmic", "Craftsman", "Creative", "Creepy", "Cryptic", "Cryptkeeper", "Cunning", "Damp", "Dangerous", "Daydreamer", "Debt Collector", "Deceased", "Delicate", "Demure", "Destructive", "Disgraced", "Disinherited", "Distracted", "Dog", "Dolphin", "Doomed", "Dragon", "Dramatic", "Dreamer", "Dry-Mouthed", "Dubious", "Dumpling", "Eighth", "Elusive", "Embarrassed", "Embarrassing", "Escapee", "Eternal", "Exceptional", "Executioner", "Exile", "Falconer", "Fallen", "Famous", "Fecund", "Feral", "Ferret Enthusiast", "Ferryman", "Fifth", "Fighter", "Fire Eater", "First", "Flamboyant", "Fletcher", "Florid", "Florist", "Flustered", "Focused", "Forgetful", "Fortune Teller", "Fourth", "Fragrant", "Friend", "Friendly", "Funkmaster", "Funky", "Gatekeeper", "Genius", "Gentle", "Glassblower", "Gnome", "GOAT", "Goat Thief", "Goose", "Goose Whisperer", "Gorgeous", "Graceful", "Grasshopper", "Grateful", "Grave Robber", "Gravedigger", "Greasy", "Great", "Griffon", "Gullible", "Haggler", "Hairy", "Half-Asleep", "Handy", "Hard Worker", "Healer", "Heated", "Heavy", "Herbalist", "Hermit", "Hilarious", "Honorable", "Hopeful", "Hornet", "Hot", "Humble", "Hybrid", "Hypnotist", "Icky", "Icy", "Illusionist", "Immovable", "Impostor", "Impressive", "Inconvenient", "Inevitable", "Insidious", "Insufferable", "Intense", "Intern", "Invader", "Inventor", "Invisible", "Irritable", "Itchy", "Jaded", "Jerk", "Jester", "Judge", "Juggernaut", "Juggler", "Kangaroo", "Keymaker", "King", "King of Pop", "Kraken", "Lamplighter", "Large", "Late", "Laughing Storm", "Lemurian", "Lesser", "Lighthearted", "Lighthouse Keeper", "Likeable", "Lion Hearted", "Local", "Locksmith", "Loony", "Loud", "Lovely", "Lucky", "Lunar", "Lynx", "Maestro", "Magical", "Magician", "Magnetic", "Magnificent", "Manic", "Mason", "Master", "Mentalist", "Merchant", "Mildly Haunted", "Misquoted", "Moderately Feared", "Mole", "Mongrel", "Moonstruck", "Mortician", "Moth Breeder", "Mushroom", "Musician", "Naggy", "Narrator", "Nervous", "Newt", "Night Owl", "Nocturnal", "Normal", "Nosey", "Oblivious", "Obnoxious", "Obtuse", "Odd", "Odious", "Old", "Ominous", "Onerous", "Original", "Otter", "Outlander", "Overconfident", "Overdressed", "Overqualified", "Owl Trainer", "Painter", "Palm Reader", "Pardoned", "Party Animal", "Peaceful", "Peacock", "Peppery", "Person", "Petulant", "Pickpocket", "Pilot", "Pleasant", "Plucky", "Poet", "Pork Pie", "Possum", "Postman", "Powerful", "Precise", "Prescient", "Pretender", "Professor", "Protector", "Psychic", "Punctual", "Pungent", "Puppeteer", "Quarrelsome", "Queen", "Questionable", "Quiet", "Rabbit", "Raconteur", "Radiant", "Raider", "Rat Friend", "Ravenous", "Rebel", "Reluctant", "Replacement", "Resurrected", "Rhino", "Robust", "Rogue", "Rumored", "Salesman", "Salty", "Satisfied", "Scarab", "Scientist", "Scribe", "Sculptor", "Second", "Seer", "Seventh", "Shipwrecked", "Sixth", "Skunk", "Sleepy", "Smarmy", "Smith", "Smug", "Soggy", "Sommelier", "Sorcerer", "Soup Enthusiast", "Sour", "Star-Crossed", "Stargazer", "Storyteller", "Substitute", "Suspicious", "Sweaty", "Sweet", "Swift", "Swine", "Tailor", "Talented", "Tame", "Tasteful", "Tasteless", "Tax Collector", "Tea Drinker", "Teacher", "Telepath", "Terrible", "Thespian", "Thief", "Third", "Thrice-Married", "Thunderous", "Ticklish", "Timid", "Tired", "Tiresome", "Toad", "Tough", "Tragic", "Trainer", "Turnip Farmer", "Twice-Cursed", "Unbothered", "Undertaker", "Unexpected", "Unimpressed", "Uninhibited", "Uninvited", "Unique", "Universe", "Unpredictable", "Unprepared", "Unsupervised", "Unwed", "Vague", "Ventriloquist", "Vexed", "Vindicated", "Violent", "Viper", "Virtuoso", "Visitor", "Wanted", "Warlike", "Warlock", "Warrior", "Weasel", "Well-Intentioned", "Well-Rested", "Whale", "Wild", "Windswept", "Winner", "Wise", "Witcher", "Wizard", "Woodsman", "Yak Breeder", "Young", "Youthful", "Zealous"];
 // what a wizard can have: four of each, equally likely, and a fifth that 1 in 20 has instead. The numbers with gaps
 // belonged to retired styles; they are not reused, because saved wizards may still have them
 const HATS=['pointy','hood','none'],EYE_KINDS=[0,1,3,4],RARE_EYES=5,NOSES=[0,1,2,4],SMIRK=5,MOUTHS=[0,1,2,SMIRK],NO_BEARD=3,STRAIGHT=5,CURLY=6,COWBOY=7,PENCIL=8,BEARDS=[STRAIGHT,CURLY,COWBOY,PENCIL],EMPTY=0,WAND=1,STAFF=2,LANTERN=3,ITEMS=[EMPTY,WAND,STAFF,LANTERN],RARE_HAT='crown',RARE_NOSE=5,RARE_MOUTH=4,LENGTHS=[0,1,2,3]; // hair lengths (w.len): bald, ears, shoulders, back
@@ -210,6 +210,7 @@ function shadeHat(shape){const{x,k,m,side}=shading,Y=m.d*BRIM+m.f,q=newSheet(sha
 const BRIM=-76.8; // where the cone meets the brim
 const outlined=(c,p)=>{const q=like(c);path(q,p);q.fill();return q.canvas},part=(c,role,p,mx)=>{if(shading&&!masking)shadeOn(role,outlined(c,p),mx)};
 const PALE='#ffffff38'; // laid over the robe colour for the bar and other lighter parts
+const barOf=w=>brightness(w.robe)>.85?'#3f47553d':PALE; // on a white or nearly white robe the bar down the middle is darker instead, so that it is never a plain white sheet
 // circle skull + angular jaw, ears, shading, bald shine
 const HEAD_W=.85;
 const HAT_DROP=3.5,BEND_AT=.375,TIP_LEAN=30,DROOP=1; // degrees of tip bend; brim droop multiplier
@@ -489,7 +490,7 @@ function robe(c,w,front,up,sit,hold){
   glow(c,[12.6,-43],[half*.76,floor],.8,half*.38);
   if(!up){const{at}=arms[1];c.beginPath();for(const[j,q]of[at(.2,5),at(1.2,5),at(1.2,10),at(.5,9.5)].entries())j?c.lineTo(...q):c.moveTo(...q);c.closePath();
    c.fillStyle=SHADE;c.fill()} // the right arm's shadow
-  if(front&&w.hat!='hood'){poly(c,[[-4.6,-55],[4.6,-55],[half*.354,floor],[-half*.354,floor]],PALE);line(c,[[0,-55],[0,floor]],'#000',1.3)}
+  if(front&&w.hat!='hood'){poly(c,[[-4.6,-55],[4.6,-55],[half*.354,floor],[-half*.354,floor]],barOf(w));line(c,[[0,-55],[0,floor]],'#000',1.3)}
   c.restore()}
  for(const{d,R,E,at,sleeve,h,turn}of arms){
   const open=(along,dx=0,dy=0)=>{c.moveTo(E[0]+dx+along*Math.cos(turn),E[1]+dy+along*Math.sin(turn));c.ellipse(E[0]+dx,E[1]+dy,along,5.6,turn,0,Math.PI*2)}; // the end of the sleeve
@@ -538,7 +539,7 @@ const OPENING=[CORNER,[16.4,-64.9],[14.7,-61],[11.7,-56.5],[6.4,-51.6],[.65,-44]
 function hoodSides(c,w,up,sit){const half=sit?31:24,floor=sit?-SINK:0,edge=hoodEdge(up);
  poly(c,both([...edge,[up?12.5:14,-42]]),w.robe);
  poly(c,both([[16,-76],...OPENING,[.65,floor]]),'#000'); // the dark inside, narrowing to the line down the front
- for(const d of[-1,1])poly(c,mirror([...OPENING,[.65,floor],[half*.354,floor],...HOOD_BAR.slice().reverse()],d),PALE);
+ for(const d of[-1,1])poly(c,mirror([...OPENING,[.65,floor],[half*.354,floor],...HOOD_BAR.slice().reverse()],d),barOf(w));
  poly(c,mirror([...OPENING.slice(0,4),...edge.slice(1,4).reverse()],-1),SHADE); // the left side, down to the neck
  poly(c,[...edge.slice(1,4),...HOOD_BAR.slice(1,3).reverse()],'#ffffff0c')}
 function hoodBrow(c,w){const shape=[...both([CORNER,[23,-65.8],[24.2,-68.4],[24.1,-71.4],[22.6,-72.4],[14.6,-87],[4,-95.4]]),[7.1,-72.8],[-7.1,-72.8]];
@@ -1226,7 +1227,7 @@ const FARTHEST=-20,NEAREST=740,HTOP=150,HOUT=.36,HUP=.42,hallGeos=new WeakMap();
 function hallGeo(rm){let q=hallGeos.get(rm);if(q&&q.W==view.W)return q;const rnd=dice(rm.rock+2);
  q={W:view.W,halls:[0,1,2].map(i=>{const side=d=>{const a=waves(rnd),b=waves(rnd),p=[];for(let y=NEAREST+45;y>=FARTHEST-45;y-=9)p.push([middle(i)+d*Math.max(NARROW,hallWall(rm,i,d,y)+a(y/75)*7+b(y/24)*4),y]);return p};const L=side(-1),R=side(1),on=(p,y)=>p[clamp(Math.round((NEAREST+45-y)/9),0,p.length-1)][0];
   const fires=[175,525,-175,875].flatMap(y=>[[on(L,y),-1],[on(R,y),1]].map(([x,d])=>({x:x-d*6,y,h:70,i:.62,r:112,at:[x+d*64*HOUT,y-64*HUP]})));return{L,R,fires:fires.slice(0,4),all:fires,floor:[...L,...[...R].reverse()]}})};hallGeos.set(rm,q);return q}
-function*paintHalls(rm){if(!ground)yield*paintFloor();const q=hallGeo(rm),LONG=NEAREST-FARTHEST,c=canvas(FARTHEST,LONG),rnd=dice(rm.rock+3),base=rm.base.map(v=>v*1.12),every=q.halls.flatMap(h=>h.all),dim=.42;
+function*paintHalls(rm){if(!ground)yield*paintFloor();pedestal.ready();yield;const q=hallGeo(rm),LONG=NEAREST-FARTHEST,c=canvas(FARTHEST,LONG),rnd=dice(rm.rock+3),base=rm.base.map(v=>v*1.12),every=q.halls.flatMap(h=>h.all),dim=.42;
  layFloor(c,base,rnd,every,.55,()=>1,FARTHEST,LONG);yield;c.save();c.beginPath();c.rect(view.L-9,FARTHEST-9,view.W+18,LONG+18);for(const h of q.halls){h.floor.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath()}c.fillStyle='#080606';c.fill('evenodd');c.restore();
  for(let i=0;i<3;i++){const h=q.halls[i];
   for(const[line,d]of[[h.L,-1],[h.R,1]]){c.save();c.beginPath();c.rect(middle(i)-view.W/6+(i?0:-9),FARTHEST-9,view.W/3+(i==1?0:9),LONG+18);c.clip();yield*wall(c,{line,put:(x,y,H)=>[x+d*H*HOUT,y-H*HUP],top:HTOP,base,fires:h.all,dim,rnd,size:44,tall:1.1});c.restore();
@@ -1245,9 +1246,9 @@ return{geo,hallGeo,hallX,middle,trace,prepare,drawVault,drawRug,forget:()=>{art.
  // one of the three hallways, in its own third of the screen and beyond the top and bottom of it
  hall:(rm,i)=>{const p=get(rm,'halls'),w=p.width/3;g.drawImage(p,w*i,0,w,p.height,view.L+view.W*i/3,FARTHEST,view.W/3,NEAREST-FARTHEST)},halls:rm=>get(rm,'halls')}})();
 // a torch wedged into the rock: a glow that wavers, a stick bound with cloth, and a flame of three flat shapes. d: which way it leans
-function torch(x,y,t,d=0){const f=Math.sin(t*9+x)*.5+Math.sin(t*23+x*3)*.3,s=1+f*.07;g.save();g.globalCompositeOperation='lighter';const r=g.createRadialGradient(x,y,4,x,y,150+f*12);r.addColorStop(0,'#ff9a3048');r.addColorStop(1,'#ff6a0000');g.fillStyle=r;g.fillRect(x-170,y-170,340,340);g.restore();
- g.save();g.translate(x,y);g.rotate(d*.16);line(g,[[0,8],[0,44]],'#0d0908',10);line(g,[[0,8],[0,43]],'#6b4322',6);line(g,[[1.6,12],[1.6,40]],'#94612f',1.6);poly(g,[[-7.5,-2],[7.5,-2],[5.5,13],[-5.5,13]],'#0d0908');poly(g,[[-5.6,0],[5.6,0],[4,11],[-4,11]],'#4d3a2c');g.rotate(-d*.16);
- for(const[k,c,sway]of[[1,'#f0781a',1],[.66,'#ffb52e',1.5],[.36,'#fff0a8',2]]){const h=37*k*s,w=11.5*k,q=Math.sin(t*7+x+k*2)*3*sway*k;g.beginPath();g.moveTo(0,4);g.bezierCurveTo(-w*1.5,1,-w*1.1,-h*.45,-w*.25+q*.5,-h*.62);g.quadraticCurveTo(q*.4,-h*.8,q,-h);g.bezierCurveTo(w*.6+q*.5,-h*.6,w*1.6,-h*.2,0,4);g.fillStyle=c;g.fill()}
+function torch(x,y,t,d=0,lit=true){const f=Math.sin(t*9+x)*.5+Math.sin(t*23+x*3)*.3,s=1+f*.07;if(lit){g.save();g.globalCompositeOperation='lighter';const r=g.createRadialGradient(x,y,4,x,y,150+f*12);r.addColorStop(0,'#ff9a3048');r.addColorStop(1,'#ff6a0000');g.fillStyle=r;g.fillRect(x-170,y-170,340,340);g.restore()}
+ g.save();g.translate(x,y);g.rotate(d*.16);line(g,[[0,8],[0,44]],'#0d0908',10);line(g,[[0,8],[0,43]],'#6b4322',6);line(g,[[1.6,12],[1.6,40]],'#94612f',1.6);poly(g,[[-7.5,-2],[7.5,-2],[5.5,13],[-5.5,13]],'#0d0908');poly(g,[[-5.6,0],[5.6,0],[4,11],[-4,11]],'#4d3a2c');g.rotate(-d*.16);if(!lit){oval(g,0,-1.4,7.4,3,'#0d0908');oval(g,0,-1.6,5.6,1.9,'#2c2421')} // burnt out: only the charred top of the cloth
+ else for(const[k,c,sway]of[[1,'#f0781a',1],[.66,'#ffb52e',1.5],[.36,'#fff0a8',2]]){const h=37*k*s,w=11.5*k,q=Math.sin(t*7+x+k*2)*3*sway*k;g.beginPath();g.moveTo(0,4);g.bezierCurveTo(-w*1.5,1,-w*1.1,-h*.45,-w*.25+q*.5,-h*.62);g.quadraticCurveTo(q*.4,-h*.8,q,-h);g.bezierCurveTo(w*.6+q*.5,-h*.6,w*1.6,-h*.2,0,4);g.fillStyle=c;g.fill()}
  g.restore()}
 // a browser that is short of memory may throw away what has been painted. Then the game's canvas has lost its scale, and the caves have to be painted again
 cv.addEventListener('contextrestored',()=>{g.setTransform(RES,0,0,RES,-view.L*RES,0);caves.forget()});
@@ -1262,6 +1263,52 @@ function drawRoom(rm,t,n){const q=caves.geo(rm);caves.room(rm);
  q.fires.forEach(f=>torch(...f.at,t,0))}
 // light falls on the floor of a room, and stops where the walls stand
 function onFloor(rm,draw){g.save();caves.trace(g,caves.geo(rm).floor);g.clip();draw();g.restore()}
+// ---- the pedestal: slender, of pale stone with soft edges, with gold mouldings and a mat of burgundy velvet that has a gold line in it. The owner picked it out of forty designs
+// (the others are in the commit history of tools/pedestals.js). It is painted once, with the middle of its foot at 0,0. u: the camera's squeeze of everything that lies flat
+const pedestal=(()=>{
+const u=.5,ink='#0d0908',TOPMOST=85,X=78,UP=104,DOWN=40;
+const col=(b,v)=>`rgb(${b.map(q=>Math.max(0,Math.min(255,q*v))|0)})`,STONE=[176,160,146],GOLD=['#e0ab45','#b98328','#f6cd6e'],GOLDS=[236,178,72];
+const mix2=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+let c,rnd;const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shape=(p,f,w=.9,s=ink)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath();if(f){c.fillStyle=f;c.fill()}if(w){c.strokeStyle=s;c.lineWidth=w;c.stroke()}};
+const ln=(p,s=ink,w=.9)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.strokeStyle=s;c.lineWidth=w;c.stroke()};
+// ---- turned shapes: a profile swept round a plan, smoothly shaded, so that edges can be round. Gold takes a sharper light than stone
+// plan: 'oct', an octagon with soft corners, or 'mat', one with sharp corners
+const reach=(a,plan)=>plan=='mat'?.94/[0,45,90,135].reduce((t,n)=>t+Math.abs(Math.cos(a-n*Math.PI/180))**60,0)**(1/60):.965/[0,45,90,135].reduce((t,n)=>t+Math.abs(Math.cos(a-n*Math.PI/180))**16,0)**(1/16);
+const spot=(a,r,h,plan='oct')=>{const q=a*Math.PI/180,k=r*reach(q,plan);return[Math.cos(q)*k,-h+Math.sin(q)*k*u]}; // a point of the surface: 90 is the front, 0 the right
+const LIGHT=[.5,.74,.42],HALF=[.3,.6,.74],toneOf=(m,nx,up,ny)=>{const d=nx*LIGHT[0]+up*LIGHT[1]+ny*LIGHT[2];if(m==GOLDS){const p=Math.max(0,nx*HALF[0]+up*HALF[1]+ny*HALF[2]);return .5+.5*Math.max(-.2,d)+.62*p**9}return .62+.62*Math.max(-.22,d)};
+function turned(pts,{m=STONE,plan='oct',v=1,top=true,front=false}={}){const N=96,ang=[...Array(N)].map((_,i)=>i*360/N).filter(a=>!front||a<180);
+ for(let j=0;j<pts.length-1;j++){const[r0,h0]=pts[j],[r1,h1]=pts[j+1],L=Math.hypot(r1-r0,h1-h0)||1,out=(h1-h0)/L,up=(r0-r1)/L,quads=[];
+  for(const a of ang){const b=a+360/N,p=spot(a,100,0,plan),q=spot(b,100,0,plan),ex=q[0]-p[0],ey=(q[1]-p[1])/u,l=Math.hypot(ex,ey),nx=ey/l,ny=-ex/l;if(ny*out*.866+up*.5<=0)continue;quads.push([ny*out,a,b,nx*out,ny*out])}
+  quads.sort((a,b)=>a[0]-b[0]);for(const[,a,b,nx,ny]of quads){const f=col(m,v*toneOf(m,nx,up,ny));shape([spot(a,r0,h0,plan),spot(b,r0,h0,plan),spot(b,r1,h1,plan),spot(a,r1,h1,plan)],f,.7,f)}}
+ if(top){const[r,h]=pts.at(-1);if(r>1)shape([...Array(N)].map((_,i)=>spot(i*360/N,r,h,plan)),col(m,v*(m==GOLDS?1.02:1.1)),0)}}
+const rim=(r,h,plan='oct',w=.8,f=ink,a=0,b=180)=>ln([...Array(49)].map((_,i)=>spot(a+(b-a)*i/48,r,h,plan)),f,w);
+const arc=(r0,h0,r1,h1,out)=>[...Array(7)].map((_,i)=>{const t=i/6*Math.PI/2;return out?[r0+(r1-r0)*(1-Math.cos(t)),h0+(h1-h0)*Math.sin(t)]:[r0+(r1-r0)*Math.sin(t),h0+(h1-h0)*(1-Math.cos(t))]}); // a quarter turn, outwards or inwards
+// a round gold moulding
+const hoop=(r,h,t,plan='oct')=>{turned([...Array(11)].map((_,i)=>{const q=-Math.PI/2+i/10*Math.PI;return[r+Math.cos(q)*t,h+Math.sin(q)*t]}),{m:GOLDS,plan,top:false,front:true});rim(r+t*.35,h-t*.95,plan,.8);rim(r+t*.2,h+t,plan,.8)};
+// ---- the stone itself: a soft octagon. Its foot, its slender shaft and its plate run into each other in hollows.
+function foot(plan='oct',v=1){turned([[46,0],[48,1.6],[48.4,4],[48,6.2],[46,7.8],[43,8.2],...arc(40,8.6,31,18,false)],{plan,v:.95*v,top:false});rim(43.4,8.2,plan,.7)}
+const shaft=(plan='oct')=>turned([[31,18],[28,66]],{plan,top:false});
+function plate(plan='oct',m=STONE){turned([...arc(28,66,40,75,false).map(([r,h],i,a)=>{const t=i/6*Math.PI/2;return[28+12*(1-Math.cos(t)),66+9*Math.sin(t)]})],{plan,v:.92,top:false});rim(40,75,plan,.7);turned([[41,75],[43.6,76.2],[44.8,78.6],[44.8,80.4],[43.6,82.4],[41,83.4]],{plan,m});shape([...Array(96)].map((_,i)=>spot(i*3.75,38.5,83.4,plan)),col(m,1.17),0)}
+const goldLine=(p,w)=>{ln(p,'#2a0a0c',w+1.1);ln(p,GOLD[0],w);ln(p.map(([x,y])=>[x+w*.14,y-w*.18]),GOLD[2],w*.35)};
+// ---- the mat: burgundy velvet, an octagon three quarters as wide as the plate. TOP: how high it lies
+const WIDE=44.8*.75,TOP=83.4,loop=(r,h=TOP+1.8,n=96)=>[...Array(n+1)].map((_,i)=>spot(i*360/n,r,h,'mat'));
+function mat(){const r=WIDE,h=TOP+1.8,low=loop(r,TOP),hi=loop(r,h);shape(low.map(([x,y])=>[x-1.6,y+1.6]),'#00000050',0);
+ shape(low,'#4a0c17',.9);
+ const top=loop(r,h);shape(top,'#8d1a2e',.9);c.save();shape(top,0,0);c.clip();const m=-h;
+ // velvet is dark where one looks straight into it and light where it turns away, and its nap is brushed in patches
+ const g1=c.createRadialGradient(-4,m+3,4,0,m,r*1.05);g1.addColorStop(0,'#64101f');g1.addColorStop(.55,'#84172b');g1.addColorStop(.85,'#a92b42');g1.addColorStop(1,'#bb4055');c.fillStyle=g1;c.save();c.translate(0,m);c.scale(1,u);c.translate(0,-m);c.fillRect(-60,m-60,120,120);c.restore();
+ for(let i=0;i<9;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*r*.8;c.save();c.translate(Math.cos(a)*d,m+Math.sin(a)*d*u);c.rotate((rnd()-.5)*.7);c.beginPath();c.ellipse(0,0,5+rnd()*8,1.6+rnd()*2.2,0,0,7);c.fillStyle=rnd()<.5?'#4c0b182e':'#d0566a26';c.fill();c.restore()}
+ for(let i=0;i<150;i++){const a=rnd()*6.3,d=Math.sqrt(rnd())*r,x=Math.cos(a)*d,y=m+Math.sin(a)*d*u;ln([[x,y],[x+.9,y-.5]],rnd()<.5?'#4c0b1855':'#d0607048',.5)}
+ const g2=c.createLinearGradient(-r,m+r*u,r,m-r*u);g2.addColorStop(0,'#2a040c66');g2.addColorStop(.5,'#2a040c00');g2.addColorStop(1,'#ff9aa020');c.fillStyle=g2;c.fillRect(-60,m-40,120,80);c.restore()}
+let kept=null;
+function ready(){if(kept&&kept.RES==RES)return kept;const k=RES,mk=()=>{const q=document.createElement('canvas');q.width=2*X*k;q.height=(UP+DOWN)*k;return q},q=mk(),sil=mk(),out=mk();c=q.getContext('2d');c.setTransform(k,0,0,k,X*k,UP*k);c.lineJoin=c.lineCap='round';rnd=dice(38);
+ foot();hoop(31.5,18.5,2.3);shaft();hoop(28.6,65.5,2.1);plate();hoop(44.2,79.6,1.9);mat();goldLine(loop(WIDE*.84),1.5);goldLine(loop(WIDE*.75),.7);
+ // the heavy line round all of it
+ const s=sil.getContext('2d'),o=out.getContext('2d');s.drawImage(q,0,0);s.globalCompositeOperation='source-in';s.fillStyle=ink;s.fillRect(0,0,q.width,q.height);for(let a=0;a<32;a++)o.drawImage(sil,Math.cos(a/16*Math.PI)*2.3*k,Math.sin(a/16*Math.PI)*2.3*k);o.drawImage(q,0,0);return kept={pic:out,RES}}
+function draw(x,y){const{pic}=ready();oval(g,x-7,y+3,64,26,'#0006');g.drawImage(pic,x-X,y-UP,2*X,UP+DOWN)}
+return{ready,draw,TOP:TOPMOST}})();
+const LOOT=1.25; // how large a treasure is on the pedestal and over somebody's head
 function loot(k,x,y,c=g,glow){c.save();c.translate(x,y);c.shadowColor=glow||'#ffd700';c.shadowBlur=glow?5:20;
  if(k==0){poly(c,[[-20,-24],[20,-24],[11,2],[-11,2]],'#f2c037');line(c,[[0,0],[0,18]],'#f2c037',7);oval(c,0,21,15,5,'#f2c037')}
  if(k==1){poly(c,[[-24,14],[-27,-18],[-12,-3],[0,-24],[12,-3],[27,-18],[24,14]],'#f2c037');oval(c,0,5,5,5,'#d33')}
@@ -1332,10 +1379,10 @@ function finish(res,skipped){$('confirmq').hidden=true;W.state='end';const s=sco
  const story=`They made it ${rooms} into the labyrinth`+(W.k?`, collecting ${many(W.k,'piece','pieces')} of treasure.`:'. But they did not find any of the treasure!');
  const who=esc(W.w.name),head=res=='dead'?`${who} has fallen!`:res=='gold'?`${who} found every single treasure!`:`${who} has escaped the labyrinth, one of the greatest wizards that has ever lived!`;
  const d=$('dead');d.style.background=res=='dead'?'':'#3d3010';
- d.innerHTML=`<div class="results"><h1>${head}</h1><div class="result">${story}</div>${s<10?'':`<h2 class="result">This is a 1 in ${s.toLocaleString()} performance!</h2>`}<div class="row"><button id="again">Enter Again</button><button id="fresh">New Wizard</button><button id="see">High Scores</button><button id="quit">Main Menu</button></div></div>${W.w.custom?'':'<label class="ctick" id="keepw"><input type="checkbox">Add to Roster?</label>'}`;
+ d.innerHTML=`<div class="results"><h1>${head}</h1><div class="result">${story}</div>${s<10?'':`<h2 class="result">This is a 1 in ${s.toLocaleString()} performance!</h2>`}<div class="row"><button id="again">Enter Again</button><button id="fresh">New Wizard</button><button id="see">High Scores</button><button id="quit">Main Menu</button></div></div>${W.w.custom||bestScore()<+$('makew').dataset.need?'':'<label class="ctick" id="keepw"><input type="checkbox">Add to Roster?</label>'}`;
  const run=W;d.hidden=false;$('again').onclick=()=>enterLabyrinth(run.w.custom?run.w:null); // whoever is on the roster goes in again as themselves, and anybody else makes way for a new random wizard
  $('fresh').onclick=()=>{if(!unlocked($('usew')))return enterLabyrinth();menu();creator.pick()}; // until custom wizards are unlocked, there is nobody else to choose
- if(!run.w.custom){const rolled=run.w;let entry;d.querySelector('#keepw input').onchange=e=>{if(e.target.checked){entry=creator.join(rolled);run.w={...entry.w}}else{creator.drop(entry);run.w=rolled}}}
+ if($('keepw')){const rolled=run.w;let entry;d.querySelector('#keepw input').onchange=e=>{if(e.target.checked){entry=creator.join(rolled);run.w={...entry.w}}else{creator.drop(entry);run.w=rolled}}}
  $('see').onclick=showScores;$('quit').onclick=toTitle;
  // after any initials, a winner who made the table gets to see it, once the news has sunk in
  askInitials([mine],()=>{if(skipped)showScores();else if(res!='dead'&&rec.list.includes(mine))setTimeout(()=>{if(W===run&&!d.hidden)showScores()},6000)})}
@@ -1847,7 +1894,8 @@ function buildHalls(rm,players,gap){const doors=rm.doors,path=(i,y)=>caves.hallX
   who.forEach((p,i)=>{p.off=(i-(who.length-1)/2)*space;p.x=gx+p.off;p.y=START_Y});
   return{door,out,who,order:who.slice().sort((a,b)=>a.z-b.z),path:y=>path(door,y),x:gx,y:START_Y,state:'walk',t:0,gap,took:false,dust:[],dustT:0,sp:-150,parts:[]}}).filter(Boolean);
   return{groups,lurk,hallT:0,clock:FADE_LEAD}}
-const GRAB_Y=275,PRIZE_Y=495; // where the spider takes them, and where they stop before the pedestal
+const GRAB_Y=275,PLINTH_Y=352,PRIZE_Y=PLINTH_Y+33; // where the spider takes them, where the pedestal stands, and where they stop, with their toes against it
+const prize=(k,x,y)=>{g.save();g.translate(x,y);g.scale(LOOT,LOOT);loot(k,0,0);g.restore()};
 function runGroup(q,dt,n){q.t+=dt;const move=ty=>{const o={x:q.x,y:q.y},there=stepTo(o,q.x,ty,dt);const moved=q.y-o.y;q.y=o.y;q.x=q.path(q.y);q.who.forEach(p=>{p.y=q.y;p.x=q.x+p.off;p.walking=!there});q.gap=creep(q.gap,dt,moved);return there};
  if(q.state=='walk'){
   if(q.out=='doom'&&q.y<=GRAB_Y+190){q.dustT-=dt;if(q.dustT<=0){q.dustT=.025;q.dust.push({x:q.path(170)-65+R(130),y:0,r:.8+Math.random()*.8,end:GRAB_Y-25+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
@@ -1894,9 +1942,9 @@ const bob=(p,t)=>p.walking?Math.sin(t*14+p.id*2):0;
 // In single player (`T`, in seconds) the two dark ones come out of the black in FADE seconds. Nothing moves. In multiplayer they can be seen from the start
 const DARK=[116,123,158],FADE=1,FADE_LEAD=.05; // the lead: how long the hallways can be seen before anybody moves
 // `within(i)`: what stands in a dark hallway, and `shining(i)`: what can be seen there by its own light
-function drawHalls(rm,t,lit,T,within,shining){const q=caves.hallGeo(rm),near=Math.max(0,Math.min(1,T/FADE)),w=view.W/3,torches=i=>{for(const[j,f]of q.halls[i].fires.entries())torch(...f.at,t,j%2?1:-1)};g.fillStyle='#080606';g.fillRect(view.L,0,view.W,720);
+function drawHalls(rm,t,lit,T,within,shining){const q=caves.hallGeo(rm),near=Math.max(0,Math.min(1,T/FADE)),w=view.W/3,torches=(i,on=true)=>{for(const[j,f]of q.halls[i].fires.entries())torch(...f.at,t,j%2?1:-1,on)};g.fillStyle='#080606';g.fillRect(view.L,0,view.W,720);
  for(const i of[0,1,2]){const x=view.L+w*i;g.save();g.beginPath();g.rect(x,0,w,720);g.clip();caves.hall(rm,i);if(lit.includes(i))torches(i);
-  else{within(i);g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${DARK.map(k=>k*near|0)})`;g.fillRect(x-9,-9,w+18,738);g.globalCompositeOperation='source-over';shining(i)}g.restore()}
+  else{torches(i,false);within(i);g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${DARK.map(k=>k*near|0)})`;g.fillRect(x-9,-9,w+18,738);g.globalCompositeOperation='source-over';shining(i)}g.restore()}
  // the glow of the torches crosses over as the others come up
  if(near>0)for(const i of lit){const x=view.L+w*i;g.save();g.beginPath();g.rect(view.L,0,view.W,720);g.rect(x,0,w,720);g.clip('evenodd');g.globalAlpha=near;torches(i);g.restore()}
 }
@@ -1929,10 +1977,10 @@ function lying(p,y,T){const w=p.w,d=mirrored(w)?-1:1,put=(x,y,turn,flip)=>{g.sav
  if(w.item==LANTERN){const[x,b]=lyingLantern(p,y),u=Math.min(1,T/.14),l=past(.14);put(x,b-7*(1-u*u)-6*Math.abs(Math.sin(l*Math.PI/.2))*Math.exp(-l*8),.32*Math.sin(l*21)*Math.exp(-l*6),1)} // it lands on its foot, and rocks
  if(w.item==STAFF){const u=Math.min(1,T/.5),l=past(.5),a=1.1*u**2.2-.12*Math.abs(Math.sin(l*Math.PI/.17))*Math.exp(-l*9),x=p.x+d*(28.6-68*u*u),b=y+5+13*u;if(u==1)line(g,[[x,b+3],[x+d*Math.sin(a)*92,b+3-Math.cos(a)*92]],'#0004',5);put(x,b,d*a,-d)} // it topples over as its foot slides away
  if(w.item==WAND){const u=Math.min(1,T/.3),l=past(.3),x=p.x+d*(16.5+17*u),b=y-16+27*u*u-8*Math.abs(Math.sin(l*Math.PI/.2))*Math.exp(-l*9);if(u==1)line(g,[[x-14,y+13],[x+14,y+13]],'#0004',2);put(x,b,-d*(.61+(Math.PI-.8)*u),1)}}
-function drawHallScene(H,rm,t,step,lit,T=99){const l=H&&H.lurk,gd=rm.doors.findIndex(d=>d.out=='gold'),px=gd<0?0:caves.hallX(rm,gd,340),u=l?Math.max(0,Math.min(1,(H.hallT-1.3)/1.4)):0,low=-150+210*u*u*(3-2*u);
+function drawHallScene(H,rm,t,step,lit,T=99){const l=H&&H.lurk,gd=rm.doors.findIndex(d=>d.out=='gold'),px=gd<0?0:caves.hallX(rm,gd,PLINTH_Y),u=l?Math.max(0,Math.min(1,(H.hallT-1.3)/1.4)):0,low=-150+210*u*u*(3-2*u);
   const raised=H&&H.groups.some(q=>q.door==gd&&q.took&&(q.state!='burst'||q.t>.5)); // the pedestal vanishes in the very frame in which the treasure is held up, when nobody looks at it
-  const stand=()=>{if(gd<0||raised)return;oval(g,px-4,366,46,13,'#0006');g.fillStyle='#8d877c';g.fillRect(px-30,320,60,45);oval(g,px,365,30,9,'#8d877c');oval(g,px,320,38,12,'#b5ad9e');
-   if(!(H&&H.groups.some(q=>q.door==gd&&q.took)))loot(rm.loot,px,290+Math.sin(t*3)*3)};
+  const stand=()=>{if(gd<0||raised)return;pedestal.draw(px,PLINTH_Y);
+   if(!(H&&H.groups.some(q=>q.door==gd&&q.took)))prize(rm.loot,px,PLINTH_Y-pedestal.TOP-36+Math.sin(t*3)*3)};
   const dd=rm.doors.findIndex(d=>d.out=='doom');
   drawHalls(rm,t,lit,T,i=>{if(i==gd)stand();if(i==dd&&l){for(const d of l.dust)oval(g,d.x,d.y,d.r,d.r,d.c);if(u>0)spider(l.x,low)}},i=>{if(i==dd&&u>0)spiderEyes(l.x,low)});
   // the light of the lanterns, on the floor between the walls and under everything that stands there
@@ -1945,7 +1993,7 @@ function drawHallScene(H,rm,t,step,lit,T=99){const l=H&&H.lurk,gd=rm.doors.findI
    if(q.halt<920){const x=q.path(q.halt);minotaur(x,q.halt,0,0);axe(x,q.halt,0,0,q.x,q.y)}
    if(q.state=='done'){if(q.fell)for(const p of q.who)big(p.x,q.fell,()=>lying(p,q.fell,q.t-DROP_AT));continue}
    const up=q.state=='burst'&&q.t>.5;for(const p of q.order)big(p.x,p.y,()=>q.fell?topple(p,p.x,p.y,q.t-DROP_AT):wizard(g,p.w,p.x,p.y,1,up,up,bob(p,t)));if(q.fell)for(const p of q.who)big(p.x,q.fell,()=>lying(p,q.fell,q.t-DROP_AT));
-   if(q.state=='burst'){if(up)q.who.forEach((p,i)=>{const lx=p.x,ly=p.y-140*PLAY*Math.max(1,p.w.size||1)-(i%2)*30;loot(rm.loot,lx,ly);[[-28,-24],[30,-6],[-20,22],[18,-34]].forEach(([dx,dy],j)=>{const f=Math.max(0,Math.sin(t*5+j*1.7+i))**2;if(f>.05)glint(g,lx+dx,ly+dy,3+10*f,t,j)})});for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55*PLAY+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55*PLAY,100,92,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
+   if(q.state=='burst'){if(up)q.who.forEach((p,i)=>{const lx=p.x,ly=p.y-140*PLAY*Math.max(1,p.w.size||1)-(i%2)*30;prize(rm.loot,lx,ly);[[-28,-24],[30,-6],[-20,22],[18,-34]].forEach(([dx,dy],j)=>{const f=Math.max(0,Math.sin(t*5+j*1.7+i))**2;if(f>.05)glint(g,lx+dx,ly+dy,3+10*f,t,j)})});for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55*PLAY+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55*PLAY,100,92,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
    if(q.state=='grab')spider(q.x,q.sp);
    else if(!q.halt&&q.y+q.gap<920){const st=q.state=='walk'?step:0,x=q.path(q.y+q.gap);minotaur(x,q.y+q.gap,st,0);axe(x,q.y+q.gap,0,st,q.x,q.y)}}}
 // name plates along the bottom, up to five in a row
@@ -2063,14 +2111,46 @@ const CHAIN=on=>`<svg viewBox="0 0 48 24" width="48" height="24" fill="none" str
 // away: we see their back. Turning round is a cut: the picture goes black and comes back, a fifth of a second in all (TURN), and they have turned when it is darkest.
 // The button is a mirror on the wall behind them, which always shows the side that we don't see. What it shows lies under the page; `#cturn` is only the oval that can be clicked
 let away=false,turned=null;const TURN=200;$('cturn').onclick=()=>{tick();if(turned&&!turned.done)away=!away;turned={at:0,done:false}};
-const MIRROR={off:50,y:222,a:118,b:162,size:2.45}; // in the page's own units: how far to the side of the wizard, the middle, half the width and height of the glass, and the scale of the reflection
+const MIRROR={off:50,y:242,a:118,b:162,size:2.45}; // in the page's own units: how far to the side of the wizard, the middle, half the width and height of the glass, and the scale of the reflection
 {const{off,y,a,b}=MIRROR;Object.assign($('cturn').style,{left:off-a-12+'px',top:y-b-12+'px',width:a*2+24+'px',height:b*2+24+'px'})}
-function mirror(x,q){const{off,y,a,b,size}=MIRROR,el=$('cturn'),lit=el.matches(':hover')&&matchMedia('(hover:hover)').matches||el.matches(':focus-visible'),ring=(d,f,w)=>{g.beginPath();g.ellipse(0,0,a+d,b+d,0,0,7);if(w){g.strokeStyle=f;g.lineWidth=w;g.stroke()}else{g.fillStyle=f;g.fill()}};
- g.save();g.translate(x+off*q,y*q);g.scale(q,q);
- g.save();g.translate(-7,9);ring(11,'#0006');g.restore(); // its shadow on the wall
- if(lit){g.save();g.shadowColor='#ffd84a';g.shadowBlur=26*q*RES;ring(15,'#ffe14d');g.restore()}
- // the frame: old silver, lit from the upper right
- ring(12,'#0d0908');const f=g.createLinearGradient(-a,b,a,-b);f.addColorStop(0,'#3a3f49');f.addColorStop(.35,'#6d7580');f.addColorStop(.62,'#aab3bd');f.addColorStop(.8,'#e6ebf0');f.addColorStop(1,'#9aa3ae');ring(9.5,f);ring(5.6,'#4b525d');ring(4,f);ring(1.4,'#0d0908');
+// its frame and stand, after a photo from the owner, with far less carving: gold-painted wood, hinged in the middle. Painted once, and once more as a yellow shape that is a little larger, for when it is pointed at
+const SX=190,SUP=222,SDOWN=238;let stand=null;
+function paintStand(k){const{a,b}=MIRROR,mk=()=>{const c=document.createElement('canvas');c.width=Math.ceil(SX*2*k);c.height=Math.ceil((SUP+SDOWN)*k);const x=c.getContext('2d');x.setTransform(k,0,0,k,SX*k,SUP*k);x.lineJoin=x.lineCap='round';return[c,x]},[pic,x]=mk(),INKED='#0d0908',
+  across=(x0,x1)=>{const q=x.createLinearGradient(x0,0,x1,0);for(const[o,f]of[[0,'#6f4a12'],[.22,'#a8741f'],[.55,'#d9a23a'],[.74,'#f6d585'],[.88,'#d39a33'],[1,'#8d5e18']])q.addColorStop(o,f);return q},
+  put=(f,w=2.2)=>{x.lineWidth=w*2;x.strokeStyle=INKED;x.stroke();x.fillStyle=f;x.fill()},poly=p=>{x.beginPath();p.forEach((v,i)=>i?x.lineTo(...v):x.moveTo(...v));x.closePath()},round=(X,Y,W,H,r)=>{x.beginPath();x.roundRect(X-W/2,Y,W,H,r)},
+  line=(p,f,w)=>{x.beginPath();x.moveTo(p[0],p[1]);p.length>4?x.quadraticCurveTo(p[2],p[3],p[4],p[5]):x.lineTo(p[2],p[3]);x.strokeStyle=f;x.lineWidth=w;x.stroke()},
+  // a carved leaf: from X,Y, pointing along `turn`
+  leaf=(X,Y,turn,L,W)=>{x.save();x.translate(X,Y);x.rotate(turn);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(L*.25,-W,L*.7,-W*.8,L,0);x.bezierCurveTo(L*.7,W*.8,L*.25,W,0,0);x.closePath();put('#c98f2c',1.1);x.beginPath();x.moveTo(1,0);x.bezierCurveTo(L*.25,-W*.9,L*.7,-W*.7,L*.94,0);x.closePath();x.fillStyle='#efc566';x.fill();line([L*.1,0,L*.85,0],'#7a5016',.9);x.restore()},
+  // a flower of five petals
+  rose=(X,Y,r)=>{for(let i=0;i<5;i++){const q=-Math.PI/2+i*Math.PI*.4;x.beginPath();x.arc(X+Math.cos(q)*r*.58,Y+Math.sin(q)*r*.58,r*.5,0,7);put(Math.cos(q-(-.8))>0?'#eec163':'#c48a2a',1)}x.beginPath();x.arc(X,Y,r*.36,0,7);put('#ffe6a4',.9)};
+ const PX=a+33,base=b+38; // the posts, and the rail between them
+ // the rail
+ x.beginPath();x.rect(-PX,base-15,PX*2,30);{const q=x.createLinearGradient(0,base-15,0,base+15);q.addColorStop(0,'#f2cc78');q.addColorStop(.16,'#cf9733');q.addColorStop(.8,'#a9741f');q.addColorStop(1,'#77500f');put(q)}line([-PX,base-9,PX,base-9],'#7a5016',1.1);line([-PX,base+9.5,PX,base+9.5],'#7a5016',1.1);
+ for(const d of[-1,1]){leaf(d*9,base,d>0?0:Math.PI,27,7);leaf(d*32,base,d>0?0:Math.PI,20,5)}rose(0,base,10);
+ for(const d of[-1,1]){const X=d*PX;
+  // two feet, curving out
+  for(const[s,f]of[[-1,'#9a6a1d'],[1,'#d09a36']]){x.beginPath();x.moveTo(X,base-8);x.bezierCurveTo(X+s*13,base-4,X+s*11,base+20,X+s*23,base+29);x.lineTo(X+s*21,base+35);x.bezierCurveTo(X+s*8,base+34,X+s*4,base+20,X,base+17);x.closePath();put(f);line([X+s*8,base+4,X+s*10,base+20,X+s*19,base+30],s>0?'#f6d585':'#c48a2a',1.6)}
+  round(X,base-34,20,46,2);put(across(X-10,X+10));
+  // a turned post: rings, and a shaft with two grooves
+  round(X,-2,13,base-34,2);put(across(X-6.5,X+6.5));for(const g of[-2.4,1.6])line([X+g,44,X+g,base-46],'#7a5016',1.5);for(const Y of[30,(30+base-38)/2,base-42]){round(X,Y,18,7,3.5);put(across(X-9,X+9),1.6)}
+  // the block that holds the hinge, and a knob on top of it
+  round(X,-21,21,42,5);put(across(X-10.5,X+10.5));rose(X,0,7.5);round(X,-28,11,8,2);put(across(X-5.5,X+5.5),1.5);x.beginPath();x.arc(X,-35,8,0,7);{const q=x.createRadialGradient(X+3,-38,1,X,-35,9);q.addColorStop(0,'#fff0bd');q.addColorStop(.45,'#dfa83f');q.addColorStop(1,'#80561a');put(q,1.8)}
+  // the hinge: a pin of dark iron from the block to the frame
+  round(d*(a+19),-4,12,8,2);put('#8a8f98',1.5);line([d*(a+19)-4,-1.6,d*(a+19)+4,-1.6],'#d5dae0',1.3)}
+ // the frame: a broad moulding, darker in its hollow
+ const oval=d=>{x.beginPath();x.ellipse(0,0,a+d,b+d,0,0,7)},lit=(...s)=>{const q=x.createLinearGradient(-a*.8,b,a*.8,-b);s.forEach((f,i)=>q.addColorStop(i/(s.length-1),f));return q};
+ oval(16);put(lit('#7c5315','#b47f26','#dba63d','#f8dc92','#d9a23a'),2.3);oval(12.4);x.fillStyle=lit('#a8741f','#8f6119','#a06f20','#b98328','#9a6a1d');x.fill();oval(4.6);x.fillStyle=lit('#8d5e18','#c48a2a','#e3b04a','#ffe6a4','#e0ab45');x.fill();oval(1.4);x.fillStyle=INKED;x.fill();
+ for(let i=0;i<44;i++){const q=i/44*Math.PI*2+.07,up=Math.sin(q)<-.9;if(up)continue;const X=Math.cos(q)*(a+8.5),Y=Math.sin(q)*(b+8.5),turn=Math.atan2((b+8.5)*Math.cos(q),-(a+8.5)*Math.sin(q));x.save();x.translate(X,Y);x.rotate(turn+(Math.cos(q)>0?Math.PI:0));x.beginPath();x.ellipse(0,0,5.6,2.3,-.35,0,7);x.fillStyle=Math.cos(q+.9)>0?'#e9bb58':'#c08a2c';x.fill();x.restore()} // a row of small leaves
+ rose(0,b+9,9);for(const d of[-1,1]){rose(d*(a+9),0,7);leaf(d*9,b+8,d>0?-.16:Math.PI+.16,19,5)}
+ // the crest: a ribbon tied in a bow, with leaves and a flower
+ const Y=-b-15;for(const d of[-1,1]){leaf(d*27,Y+8,d>0?.5:Math.PI-.5,27,7);leaf(d*20,Y+1,d>0?-.18:Math.PI+.18,25,7);x.beginPath();x.moveTo(0,Y-4);x.bezierCurveTo(d*6,Y-25,d*27,Y-26,d*25,Y-13);x.bezierCurveTo(d*24,Y-5,d*9,Y-3,0,Y-4);x.closePath();put(d>0?'#dfa83f':'#b98328',1.6);x.beginPath();x.ellipse(d*16,Y-13,5.2,3.6,d*-.35,0,7);x.fillStyle='#5b3a0d';x.fill()}rose(0,Y-1,10.5);
+ // the paint is a little worn
+ x.globalCompositeOperation='source-atop';for(let i=0;i<70;i++){const n=j=>{const v=Math.sin((i+1)*(j*47.3+9.1))*43758.5;return v-Math.floor(v)};x.beginPath();x.ellipse((n(1)*2-1)*SX,n(2)*(SUP+SDOWN)-SUP,1+n(3)*3,.6+n(4),n(5)*3,0,7);x.fillStyle=n(6)<.6?'#5b3a0d50':'#fff0bd50';x.fill()}
+ const[halo,h]=mk(),[tint,w]=mk();oval(2);w.setTransform(1,0,0,1,0,0);w.drawImage(pic,0,0);w.setTransform(k,0,0,k,SX*k,SUP*k);w.beginPath();w.ellipse(0,0,a+4,b+4,0,0,7);w.fill();w.globalCompositeOperation='source-in';w.fillStyle='#ffef5e';w.fillRect(-SX,-SUP,SX*2,SUP+SDOWN);h.setTransform(1,0,0,1,0,0);for(let i=0;i<32;i++)h.drawImage(tint,Math.cos(i/16*Math.PI)*4*k,Math.sin(i/16*Math.PI)*4*k);
+ return stand={k,pic,halo}}
+function mirror(x,q){const{off,y,a,b,size}=MIRROR,el=$('cturn'),lit=el.matches(':hover')&&matchMedia('(hover:hover)').matches||el.matches(':focus-visible'),k=q*RES,{pic,halo}=stand&&stand.k==k?stand:paintStand(k),paste=c=>g.drawImage(c,-SX,-SUP,SX*2,SUP+SDOWN);
+ g.save();g.translate(x+off*q,y*q);g.scale(q,q);for(const d of[-1,1]){g.beginPath();g.ellipse(d*(a+33)-6,b+72,36,8,0,0,7);g.fillStyle='#0007';g.fill()}
+ if(lit){g.save();g.shadowColor='#ffe14d';g.shadowBlur=22*k;paste(halo);g.restore()}paste(pic);
  g.beginPath();g.ellipse(0,0,a,b,0,0,7);g.clip();
  // the cave on our side of it, dim: a wall, and the floor they stand on
  const w=g.createLinearGradient(0,-b,0,b);w.addColorStop(0,'#1d2836');w.addColorStop(.62,'#34465c');w.addColorStop(.63,'#3f4b5c');w.addColorStop(1,'#56657a');g.fillStyle=w;g.fillRect(-a,-b,a*2,b*2);
@@ -2484,40 +2564,42 @@ const edge=(c,p)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q
 // a stretch of arm or leg from a to b. widths: half its thickness along the way. tuft: how far the hair stands out, pointing towards b
 function limb(a,b,widths,tuft=0){const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,u=[dx/l,dy/l],n=[-u[1],u[0]],N=tuft?9:widths.length-1,side=[1,-1].map(s=>{const o=[];for(let i=0;i<=N;i++){const t=i/N,f=t*(widths.length-1),j=Math.min(widths.length-2,f|0),w=widths[j]+(widths[j+1]-widths[j])*(f-j);
   o.push([a[0]+dx*t+n[0]*w*s,a[1]+dy*t+n[1]*w*s]);if(tuft&&i<N){const q=t+.85/N;o.push([a[0]+dx*q+n[0]*(w+tuft*(i%2?1:.6))*s,a[1]+dy*q+n[1]*(w+tuft*(i%2?1:.6))*s])}}return o}),cap=(q,w,s)=>tuft||widths.length<3?[]:[[-.6,.5],[0,.72],[.6,.5]].map(([k,f])=>[q[0]+n[0]*w*k*-s+u[0]*w*f*s,q[1]+n[1]*w*k*-s+u[1]*w*f*s]);return[...side[0],...cap(b,widths.at(-1),1),...side[1].reverse(),...cap(a,widths[0],-1)]}
-function draw(c,p,dark){
- const parts=[],add=(points,colour,o={})=>parts.push({points,colour,...o}),mark=draw=>{if(!dark)parts.push({draw})};
+// `only`: just the part of that name, for tools/draw.py
+function draw(c,p,dark,only){
+ let tag='',parts=[];const add=(points,colour,o={})=>parts.push({points,colour,tag,...o}),mark=draw=>{if(!dark)parts.push({draw,tag})};
  const[X,Y]=p.chest,[PX,PY]=p.pelvis,S=[-1,1].map(d=>[X+d*58,Y-28+Math.max(-14,Math.min(6,(p.elbow[d<0?0:1][1]-Y)*.16))]);
  // the axe on his back: the handle over his right shoulder, the blades by the other hip
- const low=[X+50,Math.min(Y+62,-46)],top=[X-108,low[1]-166],al=Math.hypot(low[0]-top[0],low[1]-top[1]),u=[(low[0]-top[0])/al,(low[1]-top[1])/al],on=(a,b)=>[low[0]+u[0]*a-u[1]*b,low[1]+u[1]*a+u[0]*b];
- add(limb(top,on(16,0),[3.6,3.6]),'#6f4524');add([on(-al-3,-5),on(-al-3,5),on(-al+7,5),on(-al+7,-5)],IRON);
+ // When he crouches it is pushed up and lies flatter, so that no point of it ever shows between his legs
+ const lift=Math.max(0,Y+62+92),tip=.81-lift*.0035,low=[X+50+lift*.12,Y+62-lift],top=[low[0]-229*Math.cos(tip),low[1]-229*Math.sin(tip)],al=Math.hypot(low[0]-top[0],low[1]-top[1]),u=[(low[0]-top[0])/al,(low[1]-top[1])/al],on=(a,b)=>[low[0]+u[0]*a-u[1]*b,low[1]+u[1]*a+u[0]*b];
+ tag='axe';add(limb(top,on(16,0),[3.6,3.6]),'#6f4524');add([on(-al-3,-5),on(-al-3,5),on(-al+7,5),on(-al+7,-5)],IRON);
  for(const d of[-1,1]){add([on(-10,d*3),on(-15,d*15),on(-30,d*31),on(-17,d*39),on(0,d*42),on(17,d*39),on(30,d*31),on(15,d*15),on(10,d*3)],STEEL);mark(()=>{c.beginPath();[on(-30,d*31),on(-17,d*39),on(0,d*42),on(17,d*39),on(30,d*31)].forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.strokeStyle='#eef3f8';c.lineWidth=3;c.stroke()})}
  add([on(-12,-6),on(-12,6),on(12,6),on(12,-6)],IRON);
  // the tail, blown up as he falls
- const T=p.fly;const tail=[PX+52,Math.min(-34,PY+40-76*Math.max(0,T))];add(limb([PX+16,PY-6],tail,[4,3,3]),HIDE);add(limb([tail[0]-2,tail[1]-4],[tail[0]+12,tail[1]+26-40*Math.max(0,T)],[4,7,2],4),MANE);
+ tag='tail';const T=p.fly;const tail=[PX+52,Math.min(-34,PY+40-76*Math.max(0,T))];add(limb([PX+16,PY-6],tail,[4,3,3]),HIDE);add(limb([tail[0]-2,tail[1]-4],[tail[0]+12,tail[1]+26-40*Math.max(0,T)],[4,7,2],4),MANE);
  // legs: a shaggy shin on a hoof, and the thigh over it
  for(const i of[0,1]){const d=i?1:-1,k=p.knee[i],f=p.foot[i],h=[PX+d*21,PY+4],hock=[f[0]-d*1,f[1]-15];
-  add([[f[0]-15,f[1]],[f[0]-11,f[1]-17],[f[0]+11,f[1]-17],[f[0]+15,f[1]]],HOOF);mark(()=>line(c,[[f[0],f[1]-1],[f[0],f[1]-13]],'#000',1.6));
-  add(limb(k,hock,[17,17,13,15,19],8),MANE);add(limb(h,[k[0],k[1]+4],[25,28,25,19]),HIDE,{smooth:true});
+  tag=i&&'hoof';add([[f[0]-15,f[1]],[f[0]-11,f[1]-17],[f[0]+11,f[1]-17],[f[0]+15,f[1]]],HOOF);mark(()=>line(c,[[f[0],f[1]-1],[f[0],f[1]-13]],'#000',1.6));
+  tag=i&&'shin';add(limb(k,hock,[17,17,13,15,19],8),MANE);tag=i&&'thigh';add(limb(h,[k[0],k[1]+4],[25,28,25,19]),HIDE,{smooth:true});
   mark(()=>{c.beginPath();c.ellipse(k[0]+2,k[1]-2,10,7,0,0,7);c.fillStyle='#ffffff12';c.fill()})}
  // the body: broad across the shoulders, narrow at the waist
- const W=(PY-Y)/68;add([[X-26,Y-40],[X-56,Y-38],[X-66,Y-18],[X-54,Y+10],[PX-37,PY-28*W],[PX-34,PY+6],[PX,PY+14],[PX+34,PY+6],[PX+37,PY-28*W],[X+54,Y+10],[X+66,Y-18],[X+56,Y-38],[X+26,Y-40]],HIDE,{smooth:true,by:5});
+ tag='torso';const W=(PY-Y)/68;add([[X-26,Y-40],[X-56,Y-38],[X-66,Y-18],[X-54,Y+10],[PX-37,PY-28*W],[PX-34,PY+6],[PX,PY+14],[PX+34,PY+6],[PX+37,PY-28*W],[X+54,Y+10],[X+66,Y-18],[X+56,Y-38],[X+26,Y-40]],HIDE,{smooth:true,by:5});
  mark(()=>{c.strokeStyle='#0000004a';c.lineWidth=2.2;c.lineCap='round';const q=(...v)=>{c.beginPath();c.moveTo(v[0],v[1]);c.quadraticCurveTo(...v.slice(2));c.stroke()};
   for(const d of[-1,1]){q(X+d*52,Y-4,X+d*34,Y+12,X+d*3,Y+3);for(const[y,w]of[[20,20],[36,18]])q(X+d*w,Y+y*W-2,X+d*w*.5,Y+y*W+3,X+d*2,Y+y*W)}q(X,Y-20,X-1,Y+10,PX,PY-10)});
  // the strap that carries the axe
- const strap=[[X-50,Y-38],[X-39,Y-40],[PX+36,PY-20*W],[PX+34,PY-9*W]];add(strap,LEATHER);mark(()=>{for(const t of[.25,.5,.75]){const a=lerp(lerp(strap[0],strap[1],.5),lerp(strap[2],strap[3],.5),t);oval(c,...a,2.2,2.2,'#b9a679')}});
+ tag='strap';const strap=[[X-50,Y-38],[X-39,Y-40],[PX+36,PY-20*W],[PX+34,PY-9*W]];add(strap,LEATHER);mark(()=>{for(const t of[.25,.5,.75]){const a=lerp(lerp(strap[0],strap[1],.5),lerp(strap[2],strap[3],.5),t);oval(c,...a,2.2,2.2,'#b9a679')}});
  // a rag of cloth under a wide belt
- const F=Math.max(0,T)*34,L=38+(T<0?-6:0);add([[PX-24,PY],[PX+24,PY],[PX+27,PY+L*.6-F],[PX+17,PY+L-F*1.5],[PX+11,PY+L*.8-F],[PX+3,PY+L+7-F*1.6],[PX-5,PY+L*.85-F],[PX-14,PY+L+2-F*1.5],[PX-26,PY+L*.6-F]],CLOTH,{by:4});
- add([[PX-36,PY-8],[PX,PY-3],[PX+36,PY-8],[PX+36,PY+5],[PX,PY+11],[PX-36,PY+5]],LEATHER);add([...Array(12)].map((_,i)=>[PX+Math.cos(i*Math.PI/6)*10,PY+3.5+Math.sin(i*Math.PI/6)*10]),IRON);mark(()=>oval(c,PX,PY+3.5,5,5,'#3b3d42'));
+ tag='rag';const F=Math.max(0,T)*34,L=38+(T<0?-6:0);add([[PX-24,PY],[PX+24,PY],[PX+27,PY+L*.6-F],[PX+18,PY+L-F*1.5],[PX+11,PY+L*.82-F],[PX+5,PY+L*.93-F*1.5],[PX-3,PY+L*.78-F],[PX-9,PY+L*.95-F*1.5],[PX-13,PY+L*.84-F],[PX-19,PY+L+1-F*1.5],[PX-26,PY+L*.6-F]],CLOTH,{by:4});
+ tag='belt';add([[PX-36,PY-8],[PX,PY-3],[PX+36,PY-8],[PX+36,PY+5],[PX,PY+11],[PX-36,PY+5]],LEATHER);add([...Array(12)].map((_,i)=>[PX+Math.cos(i*Math.PI/6)*10,PY+3.5+Math.sin(i*Math.PI/6)*10]),IRON);mark(()=>oval(c,PX,PY+3.5,5,5,'#3b3d42'));
  // arms: the upper arm, a shaggy forearm in a studded cuff, and a fist
  for(const i of[1,0]){const d=i?1:-1,s=S[i],e=p.elbow[i],h=p.hand[i],l=Math.hypot(h[0]-e[0],h[1]-e[1])||1,v=[(h[0]-e[0])/l,(h[1]-e[1])/l],m=k=>[e[0]+v[0]*l*k,e[1]+v[1]*l*k],a=Math.atan2(v[1],v[0]);
   const ring=(x,y,r,q)=>[...Array(10)].map((_,j)=>{const g=j*Math.PI/5,X=Math.cos(g)*r,Y=Math.sin(g)*q;return[h[0]+(x+X)*Math.cos(a)-(y+Y)*Math.sin(a),h[1]+(x+X)*Math.sin(a)+(y+Y)*Math.cos(a)]});
-  add(limb(e,m(.95),[17,19,16,12],6),MANE);add(ring(5,0,14,14),HIDE,{smooth:true});mark(()=>{c.strokeStyle='#000000a0';c.lineWidth=1.5;for(const y of[-6,0,6]){c.beginPath();const q=(x,y)=>[h[0]+x*Math.cos(a)-y*Math.sin(a),h[1]+x*Math.sin(a)+y*Math.cos(a)];c.moveTo(...q(8,y));c.lineTo(...q(17,y*.8));c.stroke()}});
-  add(limb(m(.58),m(.88),[16.5,14.5]),LEATHER);mark(()=>{for(const y of[-7,1,8])oval(c,m(.73)[0]-v[1]*y,m(.73)[1]+v[0]*y,1.9,1.9,'#b9a679')});
-  add(limb(s,e,[23,26,23,18]),HIDE,{smooth:true})}
+  tag=i&&'forearm';add(limb(e,m(.95),[17,19,16,12],6),MANE);tag=i&&'fist';add(ring(5,0,14,14),HIDE,{smooth:true});mark(()=>{c.strokeStyle='#000000a0';c.lineWidth=1.5;for(const y of[-6,0,6]){c.beginPath();const q=(x,y)=>[h[0]+x*Math.cos(a)-y*Math.sin(a),h[1]+x*Math.sin(a)+y*Math.cos(a)];c.moveTo(...q(8,y));c.lineTo(...q(17,y*.8));c.stroke()}});
+  tag=i&&'forearm';add(limb(m(.58),m(.88),[16.5,14.5]),LEATHER);mark(()=>{for(const y of[-7,1,8])oval(c,m(.73)[0]-v[1]*y,m(.73)[1]+v[0]*y,1.9,1.9,'#b9a679')});
+  tag=i&&'upper arm';add(limb(s,e,[23,26,23,18]),HIDE,{smooth:true})}
  // the mane: a ragged collar of hair over the neck and shoulders
- const R=(x,y)=>[X+x,Y+y-Math.max(0,T)*8];add([R(-30,-58),R(-46,-44),R(-68,-42),R(-62,-32),R(-74,-22),R(-56,-20),R(-52,-4),R(-38,-14),R(-28,6),R(-18,-8),R(-8,14),R(0,-2),R(9,15),R(18,-8),R(30,6),R(38,-14),R(54,-4),R(56,-20),R(75,-22),R(62,-32),R(69,-42),R(46,-44),R(30,-58),R(22,-70),R(13,-64),R(6,-75),R(-3,-66),R(-12,-74),R(-19,-63)],MANE,{by:4});
+ tag='mane';const R=(x,y)=>[X+x,Y+y-Math.max(0,T)*8];add([R(-30,-58),R(-46,-44),R(-68,-42),R(-62,-32),R(-74,-22),R(-56,-20),R(-52,-4),R(-38,-14),R(-28,6),R(-18,-8),R(-8,14),R(0,-2),R(9,15),R(18,-8),R(30,6),R(38,-14),R(54,-4),R(56,-20),R(75,-22),R(62,-32),R(69,-42),R(46,-44),R(30,-58),R(22,-70),R(13,-64),R(6,-75),R(-3,-66),R(-12,-74),R(-19,-63)],MANE,{by:4});
  // the head
- const[HX,HY]=p.head,n=p.nod*7,H=(x,y,k=1)=>[HX+x,HY+y+n*k];
+ tag='head';const[HX,HY]=p.head,n=p.nod*7,H=(x,y,k=1)=>[HX+x,HY+y+n*k];
  for(const d of[-1,1]){add([H(d*15,-22),H(d*38,-24),H(d*58,-36),H(d*66,-62),H(d*63,-78),H(d*78,-58),H(d*76,-34),H(d*60,-14),H(d*38,-6),H(d*18,-6)],HORN,{smooth:true,by:3.4});
   mark(()=>{c.strokeStyle='#8c774e';c.lineWidth=1.5;for(const[a,b]of[[H(d*28,-22.5),H(d*30,-7)],[H(d*36,-23),H(d*39,-7)],[H(d*45,-27),H(d*49,-10)]]){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()}});
   add([H(d*20,-6),H(d*36,-6),H(d*50,2),H(d*38,8),H(d*22,6)],HIDE,{smooth:true})}
@@ -2526,6 +2608,7 @@ function draw(c,p,dark){
  mark(()=>{for(const d of[-1,1]){c.beginPath();c.ellipse(...H(d*8,29,1.5),4.2,2.9,d*.5,0,7);c.fillStyle='#120907';c.fill();c.beginPath();c.moveTo(...H(d*22,-13));c.lineTo(...H(d*5,-2.5));c.lineTo(...H(d*6,1));c.lineTo(...H(d*23,-7));c.closePath();c.fillStyle=MANE;c.fill()}
   c.beginPath();c.moveTo(...H(-9,38,1.6));c.quadraticCurveTo(...H(0,35.5,1.6),...H(9,38,1.6));c.strokeStyle='#120907';c.lineWidth=1.6;c.stroke();c.beginPath();c.arc(...H(0,33.5,1.6),6,.15,Math.PI-.15);c.strokeStyle='#000';c.lineWidth=4;c.stroke();c.strokeStyle='#d6a636';c.lineWidth=2.2;c.stroke()});
  add([H(-17,-25),H(-10,-37),H(-3,-33),H(2,-39),H(8,-33),H(16,-34),H(19,-23),H(12,-17),H(8,-7),H(3,-15),H(-2,-3),H(-7,-15),H(-13,-9)],MANE);
+ if(only)parts=parts.filter(q=>q.tag==only);
  // the outline round all of him first, then part by part
  c.save();c.lineJoin=c.lineCap='round';const trace=q=>(q.smooth?curve:edge)(c,q.points);c.strokeStyle=dark?NIGHT:INK;c.lineWidth=dark?3:5.4;for(const q of parts)if(q.points){trace(q);c.stroke();if(dark){c.fillStyle=NIGHT;c.fill()}}
  if(!dark)for(const q of parts){if(q.draw){c.save();q.draw();c.restore();continue}const by=q.by||2.6;trace(q);c.strokeStyle=INK;c.lineWidth=2.4;c.stroke();c.save();trace(q);c.fillStyle=q.colour;c.fill();c.fillStyle='#00000052';c.fill();c.clip();c.translate(by,-by*.8);trace(q);c.fillStyle=q.colour;c.fill();c.restore()}

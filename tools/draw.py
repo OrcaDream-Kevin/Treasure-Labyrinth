@@ -16,7 +16,7 @@ below the picture). These numbers are for tools/measure.py too.
 
   python3 tools/draw.py walk out.png                 a wizard in a light robe, rolled at random, three times from the front and three from the back, to sketch a walk over
 
-  python3 tools/draw.py pedestals out.png            ten variations of the pedestal (tools/pedestals.js), each in a hallway of the game
+  python3 tools/draw.py parts out.png                that Minotaur taken apart, to draw anew. 7 pixels per unit; the joint of each part lies where LIST in PARTS says
 
 "walk" is drawn at 10 pixels per unit, with the feet at x = 700, 2000 and 3300 and y = 1550 (front) and 3350 (back).
 "scene" is drawn at twice the scene's own 1600 x 900. "view" is 8 times as large, with x = 616 and y = 208 of the scene at its top left corner.
@@ -47,9 +47,20 @@ const w={name:'A the B',hat:'crown',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,ha
 SCENE="""([deg,lit])=>{const k=2,c=opening.paint(k,{deg:+deg,lit});if(lit){const f=document.createElement('canvas');f.width=c.width;f.height=c.height;const y=f.getContext('2d');y.scale(k,k);opening.flames(y,3.3);const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.drawImage(f,0,0)}return c.toDataURL()}"""
 BULL="""()=>{const c=document.createElement('canvas');c.width=5700;c.height=2000;const x=c.getContext('2d');x.fillStyle='#5b6480';x.fillRect(0,0,5700,2000);
  Object.values(bull.POSES).forEach((p,i)=>{for(const dark of[0,1]){x.save();x.translate(480+i*948,950+dark*980);x.scale(2.7,2.7);bull.draw(x,p,dark);bull.eyes(x,p);x.restore()}});return c.toDataURL()}"""
-PEDESTALS="""code=>{const P=eval(code),W=640,H=800,C=document.createElement('canvas');C.width=W*5;C.height=H*2;const x=C.getContext('2d'),rooms=newRooms();
-P.LIST.forEach(([name],i)=>{const rm=rooms[i+1],k=W/186,y=352;rm.doors.forEach(d=>d.out='go');drawHallScene(null,rm,2,0,[1],99);const px=caves.hallX(rm,1,y);P.put(px,y,i);
- const X=i%5*W,Y=(i/5|0)*H;x.drawImage(cv,(px-93-view.L)*RES,166*RES,186*RES,H/k*RES,X,Y,W,H);x.fillStyle='#14100ed0';x.fillRect(X,Y+H-84,W,84);x.fillStyle='#f0c35c';x.font='600 34px Cinzel';x.textAlign='center';x.fillText((i+1)+'. '+name,X+W/2,Y+H-28);x.fillStyle='#000';x.fillRect(X+W-3,Y,6,H);x.fillRect(X,Y+H-3,W,6)});
+PARTS="""()=>{const K=7,C=document.createElement('canvas');C.width=5800;C.height=4500;const x=C.getContext('2d');x.fillStyle='#77757c';x.fillRect(0,0,C.width,C.height);
+// every limb hangs straight down, and nothing blows about
+const p={...bull.POSES.stand,nod:.35,fly:0,elbow:[[-58,-146],[58,-146]],hand:[[-58,-78],[58,-78]],knee:[[-21,-58],[21,-58]],foot:[[-21,0],[21,0]]},S=[58,-214],H=p.head;
+const text=(t,X,Y,size=54,col='#fff',align='center')=>{x.fillStyle=col;x.textAlign=align;x.font=`600 ${size}px Cinzel`;x.fillText(t,X,Y)},dot=(X,Y,to)=>{x.lineCap='round';for(const[c,w]of[['#000',12],['#3df0ff',6]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(X-22,Y);x.lineTo(X+22,Y);x.moveTo(X,Y-22);x.lineTo(X,Y+22);x.stroke()}};
+// name, note, where its joint lies in the game's units, where that joint goes on the sheet, how far below it the label stands; then other joints that hang from it
+const LIST=[['head','',H,[2250,1080],470],['mane','',[0,-188],[3700,1000],330,[[0,-234]]],['torso','',[0,-120],[5000,1260],220,[S,[-58,-214],[0,-234],[21,-116],[-21,-116]]],
+['upper arm','x2, mirrored',S,[1900,2000],800],['forearm','x2, mirrored',[58,-146],[2430,2130],670],['fist','x2, mirrored',[58,-78],[2930,2330],470],['thigh','x2, mirrored',[21,-116],[3430,2000],800],['shin','x2, mirrored',[21,-58],[3960,2130],670],['hoof','x2, mirrored',[21,-15],[4470,2330],470],['belt','',[0,-116],[5230,2050],220],['rag','',[0,-120],[5230,2480],430],
+['axe','',[0,-200],[2300,3550],800],['strap','',[0,-160],[3900,3620],560],['tail','',[16,-126],[4950,3330],800]];
+text('The Minotaur of the opening cutscene, in parts',2900,130,84,'#f6cd6e');text('The crosses are the joints: each part turns about its own.  10 parts make up the body; the axe, strap, belt and rag are laid over and under it.',2900,215,46);
+LIST.forEach(([name,note,o,[X,Y],down,more=[]])=>{x.save();x.translate(X-o[0]*K,Y-o[1]*K);x.scale(K,K);bull.draw(x,p,false,name);if(name=='head')bull.eyes(x,p);x.restore();
+ if(!['belt','rag','axe','strap'].includes(name))dot(X,Y);for(const q of more)dot(X+(q[0]-o[0])*K,Y+(q[1]-o[1])*K);text(name[0].toUpperCase()+name.slice(1),X,Y+down);if(note)text(note,X,Y+down+56,40,'#dcdce2')});
+// all of it together, standing, with the same joints
+const k=5.2,A=[760,2200],q=bull.POSES.stand;x.save();x.translate(...A);x.scale(k,k);bull.draw(x,q);bull.eyes(x,q);x.restore();for(const v of[q.head,[-58,-214],[58,-214],...q.elbow,...q.hand,[-21,-116],[21,-116],...q.knee,...q.foot.map(f=>[f[0],f[1]-15])])dot(A[0]+v[0]*k,A[1]+v[1]*k);text('Put together',A[0],A[1]+110);
+['fall','reach','squat'].forEach((n,i)=>{x.save();x.translate(260+i*480,3900-i%2*0);x.scale(1.9,1.9);bull.draw(x,bull.POSES[n]);bull.eyes(x,bull.POSES[n]);x.restore();text(['Falling','Landing','Squatting'][i],260+i*480,4000,42)});
 return C.toDataURL()}"""
 VIEW="""()=>{opening.paint(1);return opening.paint(8,{layer:'beyond'}).toDataURL()}"""
 
@@ -71,5 +82,5 @@ if __name__ == '__main__':
     elif len(a) == 2 and a[0] == 'minotaur': draw(BULL, None, a[1])
     elif len(a) == 2 and a[0] == 'walk': draw(WALK, None, a[1])
     elif len(a) == 2 and a[0] == 'view': draw(VIEW, None, a[1])
-    elif len(a) == 2 and a[0] == 'pedestals': draw(PEDESTALS, pathlib.Path(__file__).with_name('pedestals.js').read_text(), a[1])
+    elif len(a) == 2 and a[0] == 'parts': draw(PARTS, None, a[1])
     else: sys.exit(__doc__)

@@ -200,7 +200,7 @@ def unlocking(b):
     shut = "[...document.querySelectorAll('#title nav .locked')].map(e=>e.id).join()"
     check('Merlin unlocks nothing', fresh(b).evaluate(shut) == 'multi,usew,makew')
     check('49 points unlock nothing', fresh(b, 49).evaluate(shut) == 'multi,usew,makew')
-    check('50 points unlock multiplayer and creating a wizard', fresh(b, 50).evaluate(shut) == 'usew')
+    check('50 points unlock multiplayer', fresh(b, 50).evaluate(shut) == 'usew,makew')
     g = fresh(b, 100)
     check('100 points unlock everything', g.evaluate(shut) == '')
     g.click('#hsb')
@@ -355,7 +355,7 @@ def hallways(b):
     g.evaluate("W.H=null;W.rooms[0].doors[0].out='gold';W.n=0;enter()")
     g.keyboard.press('ArrowLeft')
     g.wait_for_function("W.H && W.H.groups[0].took && W.H.groups[0].t>.55", timeout=20000)
-    check('the pedestal is gone once the treasure is raised', g.evaluate("""()=>{let n=0;const f=g.fillRect;g.fillRect=function(...a){if(a[2]==60&&a[3]==45)n++;return f.apply(this,a)};drawHallScene(W.H,W.rooms[0],1,0,[0],9);g.fillRect=f;return n==0}"""))
+    check('the pedestal is gone once the treasure is raised', g.evaluate("""()=>{let n=0;const d=pedestal.draw;pedestal.draw=()=>n++;drawHallScene(W.H,W.rooms[0],1,0,[0],9);pedestal.draw=d;return n==0}"""))
 
 
 def bots(b):
