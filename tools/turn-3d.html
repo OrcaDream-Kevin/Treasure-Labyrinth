@@ -5,15 +5,15 @@ Drag to turn it. Change a measurement here and in the game. model.view(tilt) set
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import*as THREE from'three';import{OrbitControls}from'three/addons/controls/OrbitControls.js';
-// A: from the middle to a flat side. SOFT: how sharp the corners are (2 is a circle). THICK: an eighth of an arrow's length from side to side. H: half the height of the band, HEAD: of the arrowhead
-const M={A:23.6,SOFT:14,THICK:6.5,H:8.8,HEAD:17.6,TILT:26.2};
+// A: from the middle to a flat side. SOFT: how sharp the corners are (2 is a circle). THICK: an eighth of an arrow's length from side to side. H: half the height of the band, HEAD: of the arrowhead, which begins at NECK degrees
+const M={A:23.6,SOFT:14,THICK:6.5,H:8.8,HEAD:21.1,NECK:108.4,TILT:26.2};
 const reach=q=>1/[30,90,150].reduce((s,n)=>s+Math.abs(Math.cos((q-n)*Math.PI/180))**M.SOFT,0)**(1/M.SOFT); // how far out the hexagon is in direction q
 const at=(q,h,r)=>{const k=reach(q)*r,a=q*Math.PI/180;return[Math.cos(a)*k,h,Math.sin(a)*k]};
-function arrow(from,color){const pos=[],quad=(a,b,c,d)=>pos.push(...a,...b,...c,...a,...c,...d),R=M.A,r=M.A-M.THICK,half=a=>a<=120?M.H:M.HEAD*(178-a)/58;
- const steps=[];for(let a=3;a<178;a+=a<120&&a+1.5>120?120-a:1.5)steps.push(a);steps.push(178);
- const P=(a,h,rr)=>at(from-a,h,rr);for(let i=0;i<steps.length-1;i++){const a=steps[i],b=steps[i+1],ha=a==120?M.HEAD:half(a),hb=half(b);
+function arrow(from,color){const pos=[],quad=(a,b,c,d)=>pos.push(...a,...b,...c,...a,...c,...d),R=M.A,r=M.A-M.THICK,half=a=>a<=M.NECK?M.H:M.HEAD*(178-a)/(178-M.NECK);
+ const steps=[];for(let a=3;a<178;a+=a<M.NECK&&a+1.5>M.NECK?M.NECK-a:1.5)steps.push(a);steps.push(178);
+ const P=(a,h,rr)=>at(from-a,h,rr);for(let i=0;i<steps.length-1;i++){const a=steps[i],b=steps[i+1],ha=a==M.NECK?M.HEAD:half(a),hb=half(b);
   quad(P(a,-ha,R),P(b,-hb,R),P(b,hb,R),P(a,ha,R));quad(P(a,ha,r),P(b,hb,r),P(b,-hb,r),P(a,-ha,r));quad(P(a,ha,R),P(b,hb,R),P(b,hb,r),P(a,ha,r));quad(P(a,-ha,r),P(b,-hb,r),P(b,-hb,R),P(a,-ha,R))}
- quad(P(3,M.H,R),P(3,M.H,r),P(3,-M.H,r),P(3,-M.H,R));for(const s of[-1,1])quad(P(120,s*M.H,R),P(120,s*M.HEAD,R),P(120,s*M.HEAD,r),P(120,s*M.H,r));
+ quad(P(3,M.H,R),P(3,M.H,r),P(3,-M.H,r),P(3,-M.H,R));for(const s of[-1,1])quad(P(M.NECK,s*M.H,R),P(M.NECK,s*M.HEAD,R),P(M.NECK,s*M.HEAD,r),P(M.NECK,s*M.H,r));
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:.34,metalness:.55,side:THREE.DoubleSide}))}
 const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.append(ren.domElement);const scene=new THREE.Scene();scene.background=new THREE.Color('#211a16');
 scene.add(new THREE.HemisphereLight('#fff1d8','#5a3c10',2.1));const sun=new THREE.DirectionalLight('#fff',3.4);sun.position.set(30,46,60);scene.add(sun);

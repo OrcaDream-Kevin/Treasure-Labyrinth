@@ -30,7 +30,7 @@ possible someday, not current work.
 - Show every visual change as a large PNG, not just the updated game. When a choice is a matter of taste, draw the
   versions side by side, say which you would pick and why, and leave the game as it was until they choose.
 - Look closely at your own renders before sending them: things drawn in the wrong order, detached from the hand, cut off.
-- **End every reply with 10 ideas for new titles** (`Y`), none of them on the list already, until the owner says to stop. Their next message says which ones to add, and may bring others; skip any that are on the list.
+- **End every reply with 10 ideas for new titles** (`Y`), none of them on the list already, until the owner says to stop. Their next message says which ones to add, and may bring others; skip any that are on the list, **without mentioning it**.
 - Roll a new wizard for every picture or video that shows one.
 - A reference is only a reference. Even out wobbles and lopsidedness in sketches, unless told they matter.
 - If a request rests on a wrong number or cannot work as worded, say so and offer the fix. They welcome bluntness.
@@ -56,8 +56,8 @@ for the title screen's building, the tunnels and the turn button (`tools/*-3d.ht
 
 ## Where things stand
 
-**Now:** the owner picked the tall, slim rune stone as the pedestal, but without runes, with rounder edges and with gold worked in; ten variations wait for their choice (`tools/draw.py pedestals`). They are drawing new references for the treasures, and
-were sent stills of the cutscene's torches going out. Undo, the falling wizards and the splitting Minotaur wait for the owner's eye. Settled: the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
+**Now:** the pedestal is the slender one with gold mouldings, with a burgundy velvet mat on it; ten variations of the mat wait for the owner's choice (`tools/draw.py pedestals`). They are drawing new references for the treasures. Also waiting for their eye: the fire
+going out in the opening cutscene, the larger arrowheads of the turn button and a dozen other ideas for it by a second agent, and the new end and choosing screens. Settled: undo, the falls, the splitting Minotaur, the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
 the first room, the tunnels ("really solid now"), their light, the shapes and heights of the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
@@ -173,14 +173,15 @@ always assume landscape (the upright layout, `tall`, needs no more work).
 **Rooms.** 33. The number in the floor starts at 1. (`newRooms` makes 34; the extra is a spare.)
 
 **Score** is "1 in N": `3^n` divided by the number of paths that survive `n` rooms with at least `k` treasures. All 33 treasures is 3^33 (5,559,060,566,555,523). It is
-left out if it is below 10. Multiplayer results are one line each, always ending in ".", and with 14 players they fill the screen from top to bottom. The end of a single-player run has the same sizes of text (`.results`). The number of runs is no longer counted or shown, as the owner asked;
+left out if it is below 10. Multiplayer results are one line each, without a full stop at the end, and with 14 players they fill the screen from top to bottom. The end of a single-player run has the same sizes of text (`.results`). The number of runs is no longer counted or shown, as the owner asked;
 older saved records may still contain it, and it is dropped.
 
 **Minotaur.** Kept as a distance ("gap") behind the players, never more than 7 seconds. They move at 300 px/s, he at 240, and he reaches 95 px. Footsteps
 grow louder over the last 5 seconds. He can only catch people in a room, and in multiplayer only those who have not yet chosen.
-When the wizards part ways for different tunnels he splits into one Minotaur for each, overlapping at first (`minotaurs`). It doesn't need to make sense, says the owner.
+When the wizards part ways for different tunnels he splits into one Minotaur for each, overlapping at first (`minotaurs`). It doesn't need to make sense, says the owner. While they walk
+from the front row to their tunnels (`leave`) his clock stands still: he comes no nearer and is not heard.
 
-**Taken down.** Struck by the Minotaur or caught by the spider, a wizard falls over to the left, 90 degrees, and lies there (`topple`); what they carried drops (`lying`). The spider pulls them up lying down.
+**Taken down.** Struck by the Minotaur or caught by the spider, a wizard falls over to the left, 90 degrees, and lies there (`topple`; the middle of the hem stays where it was when the Minotaur strikes); what they carried drops (`lying`). The spider pulls them up lying down.
 
 **Hallways.** All three are always shown. An unchosen treasure still stands on its pedestal, and an unchosen spider slides halfway down in falling dust. Everyone freezes while
 someone celebrates a treasure.
@@ -194,6 +195,9 @@ the bottom); their bust above it (`bust`), the face over the middle of the name;
 bust is a fifth of the screen tall, so every face is the same size. They hold up their wand (light gray here, or it would vanish) or staff, not a lantern. It may cover part of the left
 hallway. Busts average 188 pixels wide on the 1600-pixel stage, or 232 with what is held up. (The owner asked how many would fit along the bottom at 70%: 12, or 9.)
 
+**After a run.** "Enter Again" plays the same wizard if they are on the roster, and a new random one if not. "New Wizard" leads to the choosing screen (until that is unlocked, to a new random wizard). "Add to Roster?", at the bottom right, is offered for a
+random wizard (`creator.join`).
+
 **Endings.** Fewer than 33 treasures: the meadow, where the wizard sits under the oak, treasure scatters, sleep, fade. All 33: the cutscene, whose timing follows from its text
 (`FADE_IN`, `WORDS_PER_SECOND`, `END_FADE`, `layout`). Its bottom line says "go to the main menu", though Esc goes to high scores, because the owner asked for that wording. Where a
 screen has two blocks of words, the first ends without punctuation, except "Congratulations!".
@@ -204,7 +208,7 @@ of 0.05 mL is a square column a mile high and about 1,360 ft wide (the caption s
 **High scores.** Top 10, with a podium of statues for the top three. A newer score goes above an equal older one. Initials are up to 3 characters. Merlin the Top Dog (MER, 3^15) is
 there from the start.
 
-**Multiplayer.** Where wizards stand in a row and overlap, who is in front is shuffled in every room (`z`). Up to 14 players on one machine, desktop only (single player must also work on mobile). Each has three keys and a list (`openPick`): "Random Wizard", then all the custom
+**Multiplayer.** Where wizards stand in a row and overlap, who is in front is shuffled in every room (`z`). As soon as somebody has chosen and stepped forward, the rest crowd together in the middle (`crowd`), where the Minotaur strikes. Up to 14 players on one machine, desktop only (single player must also work on mobile). Each has three keys and a list (`openPick`): "Random Wizard", then all the custom
 wizards. The keys go up, roll the dice and go down; clicks work too; Enter begins at once. Default keys: A S D, J K L, the arrows, Num 1 2 3, which also work in single player. In the key
 setup, conflicting keys pulse red and block starting, and Backspace erases. Function keys, modifiers, Enter, Tab, Escape, lock, system and media keys are banned.
 
@@ -232,6 +236,7 @@ into an ordinary wizard with two more fields: `custom`, and `beard`, a colour of
 - The button above the wizard turns them round: an instant cut behind a fade to black and back, a fifth of a second in all. The button's arrows are bent round a soft hexagon, drawn from a maquette, with a black line round each whole arrow and none on its inner edges. The owner tried a turn like a playing card and found it "too paper-mario".
 - Height goes from 15% smaller to 15% larger. Anything drawn round a wizard has to leave room for that.
 - The list shows seven whole buttons at a time and stops at whole ones; the + under it does not scroll; the trash cans always show.
+- The choosing screen ends with "Random Wizard", a black shape with a question mark (`stranger`), and has a "Create New Wizard" box.
 - The cave behind both screens is a room with `plain` (`HALL`).
 
 ## The caves
@@ -358,7 +363,8 @@ shippable, and likes its timing. About 27 seconds:
    They have too little detail to be seen any larger than this. The name appears in the corner, and stays for the whole run.
 4. The picture pops out to the hallway. The wizard climbs the stairs, lit by the torches outside (a deliberate fudge), and passes through the shadow of the doorway, a moment of darkness the owner is glad of.
 5. At the threshold the torches blaze up. They walk on under the camera, and their footsteps go on more quietly until the end.
-6. The Minotaur falls from the hole in the ceiling, and the wind of his fall puts out the torches. Smoke follows.
+6. The Minotaur falls from the hole in the ceiling, and the wind of his fall puts out the torches, after a sketch by the owner: the flame is laid flat, a small ball of fire curls off it (seven drawings, `torn`), and the smoke
+   splashes against the side walls and rolls away up and down (`smoke`; pasted as one picture, so that no overlaps show).
 7. He rises from a squat, a silhouette with glowing red eyes, grips his axe, snorts (he does not roar) and stomps forward until he has blacked out the screen.
 
 To work on it:

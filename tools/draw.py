@@ -48,8 +48,8 @@ SCENE="""([deg,lit])=>{const k=2,c=opening.paint(k,{deg:+deg,lit});if(lit){const
 BULL="""()=>{const c=document.createElement('canvas');c.width=5700;c.height=2000;const x=c.getContext('2d');x.fillStyle='#5b6480';x.fillRect(0,0,5700,2000);
  Object.values(bull.POSES).forEach((p,i)=>{for(const dark of[0,1]){x.save();x.translate(480+i*948,950+dark*980);x.scale(2.7,2.7);bull.draw(x,p,dark);bull.eyes(x,p);x.restore()}});return c.toDataURL()}"""
 PEDESTALS="""code=>{const P=eval(code),W=640,H=800,C=document.createElement('canvas');C.width=W*5;C.height=H*2;const x=C.getContext('2d'),rooms=newRooms();
-P.LIST.forEach(([name],i)=>{const rm=rooms[i+1],k=W/256,y=352;rm.doors.forEach(d=>d.out='go');drawHallScene(null,rm,2,0,[1],99);const px=caves.hallX(rm,1,y);P.put(px,y,i,1,i%4);
- const X=i%5*W,Y=(i/5|0)*H;x.drawImage(cv,(px-128-view.L)*RES,130*RES,256*RES,H/k*RES,X,Y,W,H);x.fillStyle='#14100ed0';x.fillRect(X,Y+H-84,W,84);x.fillStyle='#f0c35c';x.font='600 34px Cinzel';x.textAlign='center';x.fillText((i+1)+'. '+name,X+W/2,Y+H-28);x.fillStyle='#000';x.fillRect(X+W-3,Y,6,H);x.fillRect(X,Y+H-3,W,6)});
+P.LIST.forEach(([name],i)=>{const rm=rooms[i+1],k=W/186,y=352;rm.doors.forEach(d=>d.out='go');drawHallScene(null,rm,2,0,[1],99);const px=caves.hallX(rm,1,y);P.put(px,y,i);
+ const X=i%5*W,Y=(i/5|0)*H;x.drawImage(cv,(px-93-view.L)*RES,166*RES,186*RES,H/k*RES,X,Y,W,H);x.fillStyle='#14100ed0';x.fillRect(X,Y+H-84,W,84);x.fillStyle='#f0c35c';x.font='600 34px Cinzel';x.textAlign='center';x.fillText((i+1)+'. '+name,X+W/2,Y+H-28);x.fillStyle='#000';x.fillRect(X+W-3,Y,6,H);x.fillRect(X,Y+H-3,W,6)});
 return C.toDataURL()}"""
 VIEW="""()=>{opening.paint(1);return opening.paint(8,{layer:'beyond'}).toDataURL()}"""
 
