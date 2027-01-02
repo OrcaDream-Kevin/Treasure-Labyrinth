@@ -14,6 +14,9 @@ below the picture). These numbers are for tools/measure.py too.
   python3 tools/draw.py minotaur out.png              the Minotaur of the opening cutscene in every pose, lit and as a silhouette
   python3 tools/draw.py view out.png                 the view through its open doors, close up, to sketch over
 
+  python3 tools/draw.py walk out.png                 a wizard in a light robe, rolled at random, three times from the front and three from the back, to sketch a walk over
+
+"walk" is drawn at 10 pixels per unit, with the feet at x = 700, 2000 and 3300 and y = 1550 (front) and 3350 (back).
 "scene" is drawn at twice the scene's own 1600 x 900. "view" is 8 times as large, with x = 616 and y = 208 of the scene at its top left corner.
 Needs Python with Playwright and Chromium, like the tests.
 """
@@ -31,6 +34,10 @@ const w={name:'A the B',hat:'none',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,hai
 [[true,false,{}],[false,false,{}],[true,true,{}],[true,false,{sit:true}]].forEach(([front,up,pose],i)=>wizard(g,w,[500,1500,2800,4100][i],1330,10,front,up,0,pose));
 return cv.toDataURL()}"""
 
+WALK="""()=>{cv.width=4000;cv.height=3600;g.fillStyle='#77757c';g.fillRect(0,0,4000,3600);
+const light=w=>{const v=(w.robe.match(/[0-9.]+/g)||[]).map(Number);return w.robe.startsWith('hsl')&&v[1]>18&&v[2]>=62&&v[2]<90};let w;do w=newWiz([]);while(!light(w)||w.len>1||w.item!=EMPTY||w.hat=='none');w={...w,size:1};
+[1550,3350].forEach((y,row)=>['Left step','Neutral','Right step'].forEach((name,i)=>{const x=700+i*1300;wizard(g,w,x,y,10,!row,false);g.fillStyle='#fff';g.textAlign='center';g.font='60px Cinzel';g.fillText(name+(row?', back':', front'),x,y+170)}));
+return cv.toDataURL()}"""
 CROWN="""()=>{cv.width=4000;cv.height=1900;g.fillStyle='#4b4446';g.fillRect(0,0,4000,1900);
 const w={name:'A the B',hat:'crown',eyes:0,nose:4,mouth:0,face:NO_BEARD,len:1,hair:'#6b4423',skin:'#dfbb93',robe:'hsl(225,38%,30%)',item:EMPTY};
 [true,false].forEach((front,i)=>{g.save();g.beginPath();g.rect(i*2000,0,2000,1900);g.clip();wizard(g,w,1000+i*2000,4440,40,front);g.restore()});return cv.toDataURL()}"""
@@ -56,5 +63,6 @@ if __name__ == '__main__':
     elif len(a) == 2 and a[0] == 'crown': draw(CROWN, None, a[1])
     elif len(a) == 4 and a[0] == 'scene': draw(SCENE, [a[1], a[2] == 'on'], a[3])
     elif len(a) == 2 and a[0] == 'minotaur': draw(BULL, None, a[1])
+    elif len(a) == 2 and a[0] == 'walk': draw(WALK, None, a[1])
     elif len(a) == 2 and a[0] == 'view': draw(VIEW, None, a[1])
     else: sys.exit(__doc__)

@@ -372,7 +372,8 @@ const LANTERN_FIST=[[28,-32.4],[25.6,-32.2],[24.5,-29.6],[23.4,-27],[23.2,-23.6]
 // a plain cylinder from one end to the other: black, or light gray for a wizard whose robe is too dark to show it
 const DARK_ROBE=.2;
 function brightness(robe){const[h,p,q]=(robe.match(/[\d.]+/g)||[0,0,0]).map(Number);if(!robe.startsWith('hsl'))return 0;const l=q/100,a=p/100*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return f(0)*.3+f(8)*.59+f(4)*.11}
-function wand(c,w,x1,y1,x2,y2){const dark=brightness(w.robe)<DARK_ROBE;if(dark&&pen){const L=Math.hypot(x2-x1,y2-y1),u=INNER/L;line(c,[[x1-(x2-x1)*u,y1-(y2-y1)*u],[x2+(x2-x1)*u,y2+(y2-y1)*u]],'#000',1.9+INNER*2)}line(c,[[x1,y1],[x2,y2]],dark||w.pale?'#c9c9cc':'#000',1.9)}
+// it gets no outer line (`tracing`): that is black too, and once made the wand nearly three times as thick wherever there was no robe behind it
+function wand(c,w,x1,y1,x2,y2){if(tracing&&!w.pale)return;const dark=brightness(w.robe)<DARK_ROBE;if(dark&&pen){const L=Math.hypot(x2-x1,y2-y1),u=INNER/L;line(c,[[x1-(x2-x1)*u,y1-(y2-y1)*u],[x2+(x2-x1)*u,y2+(y2-y1)*u]],'#000',1.9+INNER*2)}line(c,[[x1,y1],[x2,y2]],dark||w.pale?'#c9c9cc':'#000',1.9)}
 // the staff stands in the viewer's left hand; its crook holds a gem
 const STAFF_SHAPE=[[-31.3,-93.2],[-33,-92],[-36.4,-90.6],[-37.8,-89.4],[-38.4,-88.4],[-39.7,-84],[-35.2,-74.4],[-34,-59.2],[-33.3,-47.2],[-32.8,-28.6],[-32.6,-20.8],[-30.2,3.8],[-29.1,5],[-28.3,5.4],[-27.7,4.6],[-27.6,1.8],[-29.3,-24],[-29.7,-33.6],[-30,-54.6],[-30.6,-72.8],[-30.2,-77.8],[-29.1,-84.6],[-32,-83.6],[-33.3,-81.6],[-34.9,-80.4],[-35.8,-82.4],[-36.6,-86.4],[-34.6,-89],[-34.1,-89.4],[-31.5,-89.2],[-31,-89.8]];
 const GRAIN=[[[-36.9,-88.2],[-38,-84],[-34.6,-76],[-33.4,-68]],[[-32.6,-77.6],[-31.9,-71],[-31.8,-62]],[[-33,-60],[-32.3,-50],[-32.2,-43]],[[-31,-52],[-30.8,-40],[-30.7,-34]],[[-31.3,-20],[-30.3,-11],[-29.6,-4]]];
@@ -1243,10 +1244,12 @@ function doorAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.wid
 cv.onpointermove=e=>{hover=W&&W.state=='room'&&W.door<0?doorAt(e):hover;cv.style.cursor=hover>=0?'pointer':''};
 cv.onpointerdown=e=>{if(!W||W.state!='room'||W.door>=0)return;const i=doorAt(e);if(i>=0){audio();W.door=hover=i;W.took=false}};
 // ---- the minotaur: just a distance behind the player (in pixels) until he is close enough to see
-// wizards are drawn twice as large in rooms and hallways. big(): draws something round the point (x,y) that much larger
-const PLAY=2,START_Y=900,STAND_Y=612,big=(x,y,draw,s=PLAY)=>{g.save();g.translate(x,y);g.scale(s,s);g.translate(-x,-y);draw();g.restore()};
+// wizards are drawn half as large again in rooms and hallways. big(): draws something round the point (x,y) that much larger
+const PLAY=1.5,START_Y=825,STAND_Y=588,big=(x,y,draw,s=PLAY)=>{g.save();g.translate(x,y);g.scale(s,s);g.translate(-x,-y);draw();g.restore()};
 // on the way to a tunnel they shrink as far as it takes to fit into it, since the small ones are lower than they are
 const shrink=(m,y,from)=>PLAY+(Math.min(PLAY,1.12*(1+(m.size-1)*.72))-PLAY)*Math.max(0,Math.min(1,(from-y)/(from-m.y)));
+// makes the picture of someone celebrating ahead of time, whatever awaits them, because many at once would stop the game for a moment
+const warm=w=>{g.save();g.beginPath();g.rect(0,0,0,0);g.clip();big(360,600,()=>wizard(g,w,360,600,1,true,true));g.restore()};
 const PLAYER_SPEED=300,MINO_SPEED=PLAYER_SPEED*.8,REACH=95,HEAD_START=REACH+MINO_SPEED*7;
 const FUR='#4a2a1c',FUR_DARK='#311a11',HORN='#d9cfae';
 function minoPos(){const ex=360-W.x,ey=(W.state=='room'||W.state=='fade'||W.from=='room'&&W.state=='mino'?960:W.y+400)-W.y,len=Math.hypot(ex,ey)||1;return[W.x+ex/len*W.gap,W.y+ey/len*W.gap]}
@@ -1306,7 +1309,7 @@ function loop(ms){requestAnimationFrame(loop);const dt=Math.min(.05,(ms-last)/10
  if(playing&&W.state=='room')chase(dt,Math.hypot(W.x-was[0],W.y-was[1]));
  if(W.state=='end')return;
  const inRoom=W.state=='room'||(W.state=='mino'&&W.from=='room')||(W.state=='fade'&&W.t<.375);
- if(inRoom){drawRoom(rm,t,W.n);
+ if(inRoom){drawRoom(rm,t,W.n);if(W.state=='room'&&W.t>.6&&W.warm!=W.n){W.warm=W.n;warm(W.w)}
   const s=W.door>=0?shrink(caves.geo(rm).mouths[W.door],W.y,W.stood||STAND_Y):PLAY;if(!W.hit)onFloor(rm,()=>big(W.x,W.y,()=>lanternLight(g,W.w,W.x,W.y,false,false),s));
   g.save();if(W.hit){g.translate(W.x,W.y);g.scale(1.25,.35);g.translate(-W.x,-W.y)}
   big(W.x,W.y,()=>wizard(g,W.w,W.x,W.y,1,false,false,W.walk?Math.sin(t*14):0,{shrunk:s/PLAY}),s);g.restore();
@@ -1595,7 +1598,7 @@ const keyOf=code=>find(SCHEMES,code);
 // is this key also used by a scheme other than number i?
 const usedBy=(codes,i)=>SCHEMES.findIndex((o,j)=>j!=i&&o.keys.some(c=>c.some(x=>codes.includes(x))));
 const conflicted=()=>SCHEMES.some((s,i)=>s.keys.some(c=>usedBy(c,i)>=0));
-const BACK_Y=630,FRONT_Y=500;
+const BACK_Y=615,FRONT_Y=480;
 let lobby={},picking=null,roster=[];
 const DICE='<svg viewBox="0 0 24 24"><rect x="2.2" y="2.2" width="19.6" height="19.6" rx="4.6" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="7.4" cy="7.4" r="1.9"/><circle cx="16.6" cy="7.4" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="7.4" cy="16.6" r="1.9"/><circle cx="16.6" cy="16.6" r="1.9"/></g></svg>';
 let edit=null; // the key setup popup
@@ -1679,7 +1682,7 @@ function startMulti(){roster=picking.map(p=>({id:p.id,w:p.w,k:0,n:0,alive:true})
  rec.multi+=roster.length;save();W=null;hover=-1;M={rooms:newRooms(),n:0,gap:HEAD_START,step:0,t:0,footT:0};multiRoom()}
 const living=()=>roster.filter(p=>p.alive);
 function multiRoom(){M.ref=START_Y;M.state='room';M.t=0;M.hit=false;M.target=null;roster.forEach(p=>p.struck=false);const a=living();
- a.forEach((p,i)=>{const off=i-(a.length-1)/2;Object.assign(p,{x:360+off*64,y:START_Y,slot:360+off*Math.min(156,1100/a.length),door:-1,doomed:false,struck:false,walking:false})});if(debug)botPlan()}
+ a.forEach((p,i)=>{const off=i-(a.length-1)/2;Object.assign(p,{x:360+off*48,y:START_Y,slot:360+off*Math.min(117,1060/a.length),door:-1,doomed:false,struck:false,walking:false})});if(debug)botPlan()}
 function chooseDoor(id,k){const p=living().find(q=>q.id==id);if(!p||M.state!='room'||p.door>=0||p.doomed)return;p.door=k;tone(330,.12,'triangle',.08)}
 
 function stepTo(o,tx,ty,dt){const dx=tx-o.x,dy=ty-o.y,d=Math.hypot(dx,dy),m=PLAYER_SPEED*dt;if(d<=m){o.x=tx;o.y=ty;return true}o.x+=dx/d*m;o.y+=dy/d*m;o.walking=true;return false}
@@ -1690,11 +1693,11 @@ function doorSpot(p){const same=living().filter(q=>q.door==p.door),j=same.indexO
 function buildHalls(rm,players,gap){const doors=rm.doors,path=(i,y)=>caves.hallX(rm,i,y),dd=doors.findIndex(d=>d.out=='doom');
   const lurk=dd<0||players.some(p=>p.door==dd)?null:{x:path(dd,90),dust:[],dustT:0};
   const groups=[0,1,2].map(door=>{const who=players.filter(p=>p.door==door);if(!who.length)return null;
-  const out=doors[door].out,gx=path(door,START_Y),space=Math.min(70,100/Math.max(1,who.length-1));
+  const out=doors[door].out,gx=path(door,START_Y),space=Math.min(58,105/Math.max(1,who.length-1));
   who.forEach((p,i)=>{p.off=(i-(who.length-1)/2)*space;p.x=gx+p.off;p.y=START_Y});
   return{door,out,who,path:y=>path(door,y),x:gx,y:START_Y,state:'walk',t:0,gap,took:false,dust:[],dustT:0,sp:-150,parts:[]}}).filter(Boolean);
   return{groups,lurk,hallT:0}}
-const GRAB_Y=345,PRIZE_Y=545; // where the spider takes them, and where they stop before the pedestal
+const GRAB_Y=275,PRIZE_Y=495; // where the spider takes them, and where they stop before the pedestal
 function runGroup(q,dt,n){q.t+=dt;const move=ty=>{const o={x:q.x,y:q.y},there=stepTo(o,q.x,ty,dt);const moved=q.y-o.y;q.y=o.y;q.x=q.path(q.y);q.who.forEach(p=>{p.y=q.y;p.x=q.x+p.off;p.walking=!there});q.gap=creep(q.gap,dt,moved);return there};
  if(q.state=='walk'){
   if(q.out=='doom'&&q.y<=GRAB_Y+190){q.dustT-=dt;if(q.dustT<=0){q.dustT=.025;q.dust.push({x:q.path(170)-65+R(130),y:0,r:.8+Math.random()*.8,end:GRAB_Y-25+R(14),c:rgb(mix([200,200,200],[90,90,90],Math.random()))})}}
@@ -1741,7 +1744,7 @@ function drawHalls(rm,t,lit,within){caves.halls(rm);within();const q=caves.hallG
  for(const i of lit)for(const[j,f]of q.halls[i].fires.entries())torch(...f.at,t,j%2?1:-1)}
 function drawMulti(rm,t){
  const inHalls=M.state=='halls'||M.state=='out'||(M.state=='fade'&&M.t>=.375);
- if(!inHalls){drawRoom(rm,t,M.n);
+ if(!inHalls){drawRoom(rm,t,M.n);if(M.state=='room'&&M.t>.6){const p=living().find(q=>q.warm!=M.n);if(p){p.warm=M.n;warm(p.w)}}
   const s=p=>M.state=='leave'||M.state=='fade'?shrink(caves.geo(rm).mouths[p.door],p.y,FRONT_Y):PLAY;
   onFloor(rm,()=>{for(const p of living())big(p.x,p.y,()=>lanternLight(g,p.w,p.x,p.y,false,false),s(p))});
   for(const p of roster)if(p.struck)flat(p,()=>big(p.x,p.y,()=>wizard(g,p.w,p.x,p.y,1)));
@@ -1758,7 +1761,7 @@ function drawMulti(rm,t){
 const DROP_AT=.2,lyingLantern=(p,y)=>[p.x-33*(mirrored(p.w)?-1:1),y+6];
 function lying(p,y,T){const w=p.w,d=mirrored(w)?-1:1,put=(x,y,turn,flip)=>{g.save();g.translate(x,y);g.rotate(turn);wizard(g,w,0,0,1,false,false,0,{drop:flip,noShadow:true});g.restore()},past=t=>Math.max(0,T-t);
  if(w.item==LANTERN){const[x,b]=lyingLantern(p,y),u=Math.min(1,T/.14),l=past(.14);put(x,b-7*(1-u*u)-6*Math.abs(Math.sin(l*Math.PI/.2))*Math.exp(-l*8),.32*Math.sin(l*21)*Math.exp(-l*6),1)} // it lands on its foot, and rocks
- if(w.item==STAFF){const u=Math.min(1,T/.5),l=past(.5),a=.8*u**2.2-.1*Math.abs(Math.sin(l*Math.PI/.17))*Math.exp(-l*9),x=p.x+d*(28.6-61*u*u),b=y+5+13*u;if(u==1)line(g,[[x,b+3],[x+d*Math.sin(a)*92,b+3-Math.cos(a)*92]],'#0004',5);put(x,b,d*a,-d)} // it topples over as its foot slides away
+ if(w.item==STAFF){const u=Math.min(1,T/.5),l=past(.5),a=1.1*u**2.2-.12*Math.abs(Math.sin(l*Math.PI/.17))*Math.exp(-l*9),x=p.x+d*(28.6-68*u*u),b=y+5+13*u;if(u==1)line(g,[[x,b+3],[x+d*Math.sin(a)*92,b+3-Math.cos(a)*92]],'#0004',5);put(x,b,d*a,-d)} // it topples over as its foot slides away
  if(w.item==WAND){const u=Math.min(1,T/.3),l=past(.3),x=p.x+d*(16.5+17*u),b=y-16+27*u*u-8*Math.abs(Math.sin(l*Math.PI/.2))*Math.exp(-l*9);if(u==1)line(g,[[x-14,y+13],[x+14,y+13]],'#0004',2);put(x,b,-d*(.61+(Math.PI-.8)*u),1)}}
 function drawHallScene(H,rm,t,step,lit){const l=H&&H.lurk,gd=rm.doors.findIndex(d=>d.out=='gold'),px=gd<0?0:caves.hallX(rm,gd,340),u=l?Math.max(0,Math.min(1,(H.hallT-1.3)/1.4)):0,low=-150+210*u*u*(3-2*u);
   const stand=()=>{if(gd<0)return;oval(g,px-4,366,46,13,'#0006');g.fillStyle='#8d877c';g.fillRect(px-30,320,60,45);oval(g,px,365,30,9,'#8d877c');oval(g,px,320,38,12,'#b5ad9e');
@@ -1775,7 +1778,7 @@ function drawHallScene(H,rm,t,step,lit){const l=H&&H.lurk,gd=rm.doors.findIndex(
    if(q.halt<920){const x=q.path(q.halt);minotaur(x,q.halt,0,0);axe(x,q.halt,0,0,q.x,q.y)}
    if(q.state=='done'){if(q.fell)for(const p of q.who)big(p.x,q.fell,()=>lying(p,q.fell,q.t-DROP_AT));continue}
    const up=q.state=='burst'&&q.t>.5;for(const p of q.who)big(p.x,p.y,()=>wizard(g,q.fell?p.bare:p.w,p.x,p.y,1,up,up,bob(p,t)));if(q.fell)for(const p of q.who)big(p.x,q.fell,()=>lying(p,q.fell,q.t-DROP_AT));
-   if(q.state=='burst'){if(up)q.who.forEach((p,i)=>{const lx=p.x,ly=p.y-140*PLAY*Math.max(1,p.w.size||1)-(i%2)*30;loot(rm.loot,lx,ly);[[-28,-24],[30,-6],[-20,22],[18,-34]].forEach(([dx,dy],j)=>{const f=Math.max(0,Math.sin(t*5+j*1.7+i))**2;if(f>.05)glint(g,lx+dx,ly+dy,3+10*f,t,j)})});for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55*PLAY+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55*PLAY,125,120,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
+   if(q.state=='burst'){if(up)q.who.forEach((p,i)=>{const lx=p.x,ly=p.y-140*PLAY*Math.max(1,p.w.size||1)-(i%2)*30;loot(rm.loot,lx,ly);[[-28,-24],[30,-6],[-20,22],[18,-34]].forEach(([dx,dy],j)=>{const f=Math.max(0,Math.sin(t*5+j*1.7+i))**2;if(f>.05)glint(g,lx+dx,ly+dy,3+10*f,t,j)})});for(const c of q.parts){const r=c.v*q.t;if(q.t<1.1)oval(g,q.x+Math.cos(c.a)*r,q.y-55*PLAY+Math.sin(c.a)*r,9*(1.1-q.t),9*(1.1-q.t),c.c)}if(q.t<.6)oval(g,q.x,q.y-55*PLAY,100,92,`rgba(255,235,160,${1-Math.abs(q.t-.3)*2})`)}
    if(q.state=='grab')spider(q.x,q.sp);
    else if(!q.halt&&q.y+q.gap<920){const st=q.state=='walk'?step:0,x=q.path(q.y+q.gap);minotaur(x,q.y+q.gap,st,0);axe(x,q.y+q.gap,0,st,q.x,q.y)}}}
 // name plates along the bottom, up to five in a row
@@ -1863,8 +1866,8 @@ function draft(w){const hair=hexOf(w.hair),beard=w.beard?hexOf(w.beard):HAIRY.in
 function roll(){const w=newWiz([TSUUL.name,...rec.list.map(e=>e.name),...list.map(e=>e.w.name)]),[first,title]=w.name.split(' the ');return{...draft(w),first,title}}
 const build=()=>({name:nameOf(D),robe:D.c.robe,...D.f,size:D.size,specs:D.specs&&D.c.specs,left:D.left,skin:D.c.skin,hair:D.c.hair,beard:D.c.beard,brow:D.brow,custom:true});
 function changed(dirty=true){if(dirty)D.dirty=true;look=build();show(!dirty)}
-function fresh(){away=false;D={...roll(),own:{},at:-1};part='robe';changed(false)}
-function edit(i){away=false;const e=list[i];D={...draft(e.w),c:{...draft(e.w).c,specs:e.specs},link:e.link,first:e.first,title:e.title,own:{...e.own},at:i};changed(false)}
+function fresh(){away=false;turned=null;D={...roll(),own:{},at:-1};part='robe';changed(false)}
+function edit(i){away=false;turned=null;const e=list[i];D={...draft(e.w),c:{...draft(e.w).c,specs:e.specs},link:e.link,first:e.first,title:e.title,own:{...e.own},at:i};changed(false)}
 // the dice. A name that the player typed stays; one that was rolled, or a field they have emptied, is rolled again
 function dice(){const r=roll(),{own,at,first,title,dirty}=D;D={...r,own,at,first:own.first?first:r.first,title:own.title?title:r.title,dirty};changed(dirty||at>=0)}
 function add(){const name=nameOf(D);if(!okay())return;const e={first:D.first.trim(),title:D.title.trim(),own:{...D.own},link:D.link,specs:D.c.specs,w:{...look,name}};
@@ -1887,7 +1890,8 @@ const CHAIN=on=>`<svg viewBox="0 0 48 24" width="48" height="24" fill="none" str
  const head=q=>HEAD*(178-q)/58,band=from=>'M'+[run(from,3,120,()=>-H),run(from,120,178,q=>-head(q)),run(from,178,120,head),run(from,120,3,()=>H)].join('L')+'Z',edge=(from,h)=>'M'+run(from,8,117,()=>h);
  const shine=(id,...s)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="-26" x2="26" y1="0" y2="0">${s.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
  $('cturn').innerHTML=`<svg viewBox="-29 -29 58 58"><defs>${shine('tfront',[0,'#a86f14'],[.2,'#e79f22'],[.5,'#fdb935'],[.66,'#ffd67c'],[.82,'#fbb02a'],[1,'#b87a17'])}${shine('tback',[0,'#4d340b'],[.45,'#7f5814'],[1,'#553a0d'])}</defs><path fill="url(#tback)" d="${band(360)}"/><path class="l" stroke="#3a2708" d="${edge(360,H-1.9)}"/><path fill="url(#tfront)" d="${band(180)}"/><path class="l" stroke="#ffe6ac" d="${edge(180,-H+1.9)}"/><path class="l" stroke="#96610f" d="${edge(180,H-1.9)}"/></svg>`}
-let away=false;$('cturn').onclick=()=>{tick();away=!away}; // away: we see their back
+// away: we see their back. Turning round is a cut: the picture goes black and comes back, a fifth of a second in all (TURN), and they have turned when it is darkest
+let away=false,turned=null;const TURN=200;$('cturn').onclick=()=>{tick();if(turned&&!turned.done)away=!away;turned={at:0,done:false}};
 // a line of text, made smaller if it would not fit
 function fit(e,max,size){e.style.fontSize=size+'px';const w=e.scrollWidth;if(w>max)e.style.fontSize=Math.max(7,size*max/w)+'px'}
 // head and shoulders, for the buttons on the left
@@ -1932,13 +1936,17 @@ drag($('cwheel'),([u,v])=>{const X=u*240-120,Y=v*240-120,r=Math.hypot(X,Y);retur
 drag($('ctone'),()=>1,(_,[u])=>{by='tone';tonePos=unit(u);trial=toneAt(tonePos);wheel()},choose);
 // ---- behind the page: a cave without tunnels, and in the first screen the wizard, standing in it
 const HALL={plain:true,rock:20261231,base:[132,124,118],spots:[1,1,1],sizes:[1,1,1],doors:[],decor:[],no:0};let zoom=1;
-let turn=0;function scene(ms,mine){if(mine!=turn)return;if($(open).hidden){open=null;return}requestAnimationFrame(m=>scene(m,mine));const t=ms/1000,Z=1.16;
+let turn=0;function scene(ms,mine){if(mine!=turn)return;if($(open).hidden){open=null;return}requestAnimationFrame(m=>scene(m,mine));const t=ms/1000,Z=1.16;let dark=0;
+ if(turned&&turned.at){const u=(performance.now()-turned.at)/TURN;if(u>=.5&&!turned.done){turned.done=true;away=!away}if(u>=1)turned=null;else dark=turned.done?Math.max(0,2-2*u):2*u}
  g.save();g.translate(360,300);g.scale(Z,Z);g.translate(-360,-318);if(open=='create'){const r=$('cmid').hidden?null:$('cmid').offsetLeft*zoom,q=720/STAGE.H;g.translate(((r==null?STAGE.W/2:r)-STAGE.W/2)*q/Z,0)}
  g.fillStyle='#070505';g.fillRect(view.L-300,-60,view.W+600,900);caves.room(HALL);for(const f of caves.geo(HALL).fires)torch(...f.at,t,0);g.restore();
  // darker towards the edges, where the lists are
  const v=g.createRadialGradient(360,300,120,360,300,view.W*.6);v.addColorStop(0,'#05030300');v.addColorStop(1,'#050303e0');g.fillStyle=v;g.fillRect(view.L,0,view.W,720);if(open=='roster'){g.fillStyle='#0503036e';g.fillRect(view.L,0,view.W,720)}
  if(open=='create'&&D){const q=720/STAGE.H*zoom,x=360+($('cmid').offsetLeft-STAGE.W/2/zoom)*q,z=look.size,d=mirrored(look)?-1:1;g.save();g.translate(x,574*q);g.scale(3.75*q,3.75*q);
-  const a=away?-30.3:27.7;if(look.item==LANTERN)floorLight(g,look,a*d*z,-z,[-a*d,1]);wizard(g,look,0,0,1,!away,false,0);g.restore()}}
+  const a=away?-30.3:27.7;if(look.item==LANTERN)floorLight(g,look,a*d*z,-z,[-a*d,1]);wizard(g,look,0,0,1,!away,false,0);
+  if(turned&&!turned.at){g.beginPath();g.rect(0,0,0,0);g.clip();wizard(g,look,0,0,1,away,false,0);turned.at=performance.now()} // the other side is drawn before the clock starts, unseen, so that the black lasts no longer than it should
+  g.restore()}
+ if(dark){g.fillStyle=`rgba(0,0,0,${dark})`;g.fillRect(view.L,0,view.W,720)}}
 function layout(){const S=STAGE;zoom=Math.min(S.H/900,S.W/1600);for(const id of['cbox','rbox']){const q=$(id).style;q.width=S.W/zoom+'px';q.height=S.H/zoom+'px';q.transform=`scale(${zoom})`}if(open=='create'&&D)show(true)}
 addEventListener('stagefit',layout);
 const enter=id=>{audio();document.activeElement.blur();hideAll();W=null;$(id).hidden=false;open=id;layout();const mine=++turn;requestAnimationFrame(m=>scene(m,mine))};
