@@ -56,8 +56,7 @@ for the title screen's building and the tunnels (`tools/*-3d.html`).
 
 ## Where things stand
 
-**Now:** the owner is redrawing the opening cutscene's Minotaur in their own style, over `tools/draw.py parts`, and drawing new references for the treasures. They want the creation screen to be somewhere other than the caves, since the wizard has not yet entered the
-labyrinth; the place is still to be chosen. Waiting for their eye: the pedestal in the game, the mirror's stand, the unlit torches, the bar on white robes. Settled: the mirror itself ("an excellent solution") and how far to the side it hangs, the fire going out in the opening cutscene ("GOATed"), crowding, undo, the falls, the splitting Minotaur, the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
+**Now:** the owner is redrawing the opening cutscene's Minotaur in their own style, over `tools/draw.py parts`, and drawing new references for the treasures. When the Minotaur is done is a good stopping point, they say. Waiting for their eye: the room at the inn, the wooden mirror, the unlit torches, the bar on white robes. Settled: the pedestal, the mirror itself ("an excellent solution") and how far to the side it hangs, the fire going out in the opening cutscene ("GOATed"), crowding, undo, the falls, the splitting Minotaur, the live creation screen, the fade of the hallways, the floor lines, the rims of the tunnels, the runner and the archway in
 the first room, the tunnels ("really solid now"), their light, the shapes and heights of the caves, the banners and how they hang, the unbroken floor, the vanishing pedestal. **The wizard is the star:** they
 are 1.5 times their first size in play (2 was too large), the tunnels have followed, and the rest (spider, Minotaur, treasure, pedestal) is to be scaled to suit them.
 
@@ -231,14 +230,15 @@ into an ordinary wizard with two more fields: `custom`, and `beard`, a colour of
 - **Names:** no swear words "spelled plainly and singly", and no n-word in any form, even nested. Longer names that contain a swear word are fine, so are "A55hole", bastard and crap. The words
   are from two public lists (MIT), less the mild ones, in base64 (`SWEARS`).
 - Colours and height change the wizard only when the mouse is let go.
-- **The mirror turns them round** (the owner's idea, and they are proud of it): an oval mirror behind them (`MIRROR`, `mirror`) in a hinged stand of gold-painted wood after a photo (`paintStand`), which always shows the side we don't see. A mirror doesn't swap left and right, so the reflection is the other view turned over, and what
+- **The mirror turns them round** (the owner's idea, and they are proud of it): a round mirror behind them (`MIRROR`, `mirror`) in a plain wooden frame between two posts on a vanity (`paintStand`), which always shows the side we don't see. A mirror doesn't swap left and right, so the reflection is the other view turned over, and what
   they hold stays on the same side; the wizard themselves does swap. Blue-white haze, a diagonal glint like that on spectacles, a yellow outline when pointed at. A click is an instant cut behind a fade to black and back, a fifth of a second in all. Before it there was a button
   of two arrows bent round a hexagon (up to 5ec26f3, with its maquette). The owner tried a turn like a playing card and found it "too paper-mario".
 - "Send to the Labyrinth!" starts a run with the wizard on the screen.
 - Height goes from 15% smaller to 15% larger. Anything drawn round a wizard has to leave room for that.
 - The list shows seven whole buttons at a time and stops at whole ones; the + under it does not scroll; the trash cans always show.
 - The choosing screen ends with "Random Wizard", a black shape with a question mark (`stranger`), and has a "Create New Wizard" box.
-- The cave behind both screens is a room with `plain` (`HALL`).
+- **Both screens are in a room at an inn** (`inn`), because the wizard has not yet entered the labyrinth (the owner's reason). It need only read as the inside of a wooden building. It is painted once; only the candle's flame is live.
+  The mountains are in the window. Before it there was a cave, and an oval mirror in a gold stand, whose contrast the owner disliked (up to 06d8561).
 
 ## The caves
 
